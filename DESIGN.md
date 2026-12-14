@@ -152,6 +152,27 @@ Formulir proker mendukung “Bulan saja” serta “Tanggal dan jam pasti” per
 
 Dialog perubahan jadwal menampilkan nama ruangan, interval, status, dan ormawa setiap pemakaian terdampak. Perubahan/penghapusan satu jadwal hanya membatalkan pemakaian nonterminal terkait jadwal itu sesuai D-33. Pembatalan sebelum pelaksanaan mencakup seluruh pemakaian nonterminal terkait; pembatalan sisa mempertahankan sesi terlaksana dan riwayatnya (D-49). Perubahan pengerjaan saja tidak membatalkan pemakaian. Label akhir spesifik, misalnya “Batalkan 3 pemakaian terkait” (contoh fiktif). Sesudah berhasil, tampilkan instruksi koordinasi pembatalan izin melalui jalur resmi kampus.
 
+## Gerak dan transisi premium selektif
+
+Animasi dan transisi Orka dirancang terasa **premium, taktil, kreatif, namun tetap selektif** — memperkuat kejelasan spasial dan umpan balik interaksi tanpa memperlambat alur kerja ormawa atau menambah gerak dekoratif yang mengganggu.
+
+| Titik interaksi | Pola gerak yang dipilih | Tujuan pengalaman |
+| --- | --- | --- |
+| Tab & filter (`Ringkasan \| Timeline \| Kalender`, filter jadwal) | **Sliding pill morph** — indikator aktif meluncur halus mengikuti lebar dan posisi tab | Transisi terasa fisik, responsif, dan langsung terbaca |
+| Kartu bulan → detail bulan, klik item → drawer detail | **Shared-element / origin-aware morph** — elemen mengembang halus dari titik pemicu | Menjaga konteks asal layar tanpa terasa lompat mendadak |
+| Toggle form (mis. opsi catat ruangan) & panel dampak otomatis | **Smooth container height morph** + kemunculan isi yang ringan | Form terasa rapi dan hidup tanpa loncatan layout |
+| Tombol 1-klik (`Masih jalan`, `Tandai terlaksana`) | **Icon & width morph** — label beralih ke centang dengan spring halus + toast | Konfirmasi instan tanpa perlu modal tambahan |
+| Inline status pill (`Rencana`, `Menunggu`, `Disetujui`) | **Color & badge morph** halus di tempat | Perubahan status langsung terasa nyata tanpa kedipan |
+| Modal, drawer, dan dropdown | **Spring-like easing** (`cubic-bezier(0.22, 1, 0.36, 1)`), origin-aware, backdrop blur tipis | Terasa halus dan presisi dibanding pop-in kaku bawaan |
+
+**Batas dan disiplin implementasi:**
+
+- **Selektif dan interruptible:** hanya terapkan morph pada transisi bermakna; seluruh gerak harus bisa langsung dipotong klik/input berikutnya tanpa menunggu animasi selesai.
+- **Durasi terukur:** mikro-interaksi kontrol 120–180 ms; morph layout, drawer, dan modal 200–280 ms dengan kurva spring-like yang cepat melambat.
+- **Performa GPU-only:** gunakan `transform`, `opacity`, `clip-path`, serta View Transitions API bawaan browser agar tetap mulus di perangkat HP menengah/bawah. Tambahan pustaka gerak ringan hanya digunakan jika dibutuhkan dan disetujui.
+- **Tanpa gerak idle/dekoratif:** hindari animasi berulang terus-menerus, bounce berlebihan, atau transisi masuk lambat pada daftar panjang.
+- **Wajib patuh `prefers-reduced-motion`:** saat preferensi gerak berkurang aktif, matikan morph/skala/translasi dan ganti dengan perpindahan instan atau cross-fade singkat tanpa menghilangkan indikator perubahan keadaan.
+
 ## Akses, keadaan data, dan bahasa
 
 Halaman publik terbaca tanpa login. Halaman masuk menyebut “Gunakan akun Google resmi ormawa”. Login saja tidak memberi hak tulis. Akun belum diverifikasi atau dicabut mendapat penjelasan akses yang sesuai. Kontak WhatsApp hanya ditampilkan kepada PIC/BEM terverifikasi sesuai D-35; jangan memasukkan nomor ke payload/HTML publik lalu sekadar menyembunyikannya. Audit mencatat akun resmi ormawa sesuai D-37, tanpa mengklaim identitas pengurus individual.
@@ -169,7 +190,7 @@ Bahasa antarmuka dan dokumentasi produk adalah Bahasa Indonesia. Gunakan ormawa,
 
 Target kontras teks biasa minimal 4,5:1, teks besar 3:1, serta kontrol/ikon bermakna 3:1 terhadap bidang bersebelahan. Ukur hasil aktual termasuk hover/opacity; token bukan bukti bahwa UI sudah lulus. Status memakai teks selain warna. Ikon dekoratif tidak dibacakan; tombol ikon memiliki nama aksesibel.
 
-Semua tindakan tersedia lewat keyboard. Dialog menjaga fokus, menyediakan cara menutup, dan mengembalikan fokus ke pemicu. Pesan dinamis diumumkan secara proporsional. Tidak ada interaksi yang hanya mengandalkan drag atau hover. Transisi ringan 120–160 ms; hormati reduced motion dan hindari gerak dekoratif terus-menerus.
+Semua tindakan tersedia lewat keyboard. Dialog menjaga fokus, menyediakan cara menutup, dan mengembalikan fokus ke pemicu. Pesan dinamis diumumkan secara proporsional. Tidak ada interaksi yang hanya mengandalkan drag atau hover. Gerak dan morph mengikuti bagian *Gerak dan transisi premium selektif*; selalu hormati `prefers-reduced-motion` dan hindari gerak dekoratif terus-menerus.
 
 Saat prototipe/implementasi tersedia, periksa:
 
