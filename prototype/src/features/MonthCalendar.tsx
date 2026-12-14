@@ -78,16 +78,27 @@ export function MonthCalendar({
   const [view, setView] = useState<'calendar' | 'agenda'>(() =>
     matchMedia('(max-width: 639px)').matches ? 'agenda' : 'calendar',
   )
+  const [prevFixture, setPrevFixture] = useState(fixture)
   const [dayIndex, setDayIndex] = useState<number | null>(null)
   const [focusDay, setFocusDay] = useState(() => fixture.cells.findIndex((day) => !day.outside))
   const dayRefs = useRef<(HTMLButtonElement | null)[]>([])
   const heading = useRef<HTMLHeadingElement>(null)
   const selectedHeading = useRef<HTMLHeadingElement>(null)
-  useEffect(() => {
+  const previousMonthKey = useRef(`${name}-${year}`)
+
+  if (prevFixture !== fixture) {
+    setPrevFixture(fixture)
     setDayIndex(null)
     setFocusDay(fixture.cells.findIndex((day) => !day.outside))
-    heading.current?.focus()
-  }, [fixture])
+  }
+
+  useEffect(() => {
+    const nextKey = `${name}-${year}`
+    if (previousMonthKey.current !== nextKey) {
+      previousMonthKey.current = nextKey
+      heading.current?.focus()
+    }
+  }, [name, year])
   useEffect(() => {
     if (dayIndex === null) return
     selectedHeading.current?.focus({ preventScroll: true })
@@ -110,6 +121,10 @@ export function MonthCalendar({
             {name} <span>{year}</span>
           </h1>
           <p>Rencana yang beriringan, dalam satu pandangan.</p>
+          <span className="sr-only" role="status" aria-live="polite">
+            {fixture.events.length + fixture.tentative.length} kegiatan ditampilkan pada {name}{' '}
+            {year}.
+          </span>
         </div>
         <div className="month-navigation">
           <Button
@@ -204,7 +219,7 @@ export function MonthCalendar({
                                 ArrowUp: -7,
                                 ArrowDown: 7,
                               }[event.key]
-                              let next = index
+                              let next: number
                               if (delta !== undefined)
                                 next = Math.max(
                                   0,

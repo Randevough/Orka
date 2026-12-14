@@ -1,0 +1,579 @@
+/* Gerak dan transisi premium selektif (DESIGN.md & F0_UX_SPEC.md).
+   GPU-only, interruptible, 0 dependency runtime, patuh prefers-reduced-motion. */
+
+:root {
+  --ease-spring: cubic-bezier(0.22, 1, 0.36, 1);
+  --motion-micro: 160ms;
+  --motion-pill: 180ms;
+  --motion-morph: 220ms;
+  --motion-view: 240ms;
+}
+
+/* Hook 1: Sliding pill morph untuk tab dan filter */
+.sliding-tabs {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding: 4px;
+  background: var(--subtle);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  max-width: 100%;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.sliding-tabs::-webkit-scrollbar {
+  display: none;
+}
+
+.sliding-tabs-indicator {
+  position: absolute;
+  top: 4px;
+  left: 0;
+  height: calc(100% - 8px);
+  background: var(--surface);
+  border: 1px solid var(--accent-border);
+  border-radius: 7px;
+  box-shadow: 0 1px 2px rgb(16 24 40 / 0.06);
+  transition:
+    transform var(--motion-pill) var(--ease-spring),
+    width var(--motion-pill) var(--ease-spring);
+  pointer-events: none;
+  z-index: 0;
+}
+
+.sliding-tabs > button {
+  position: relative;
+  z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  padding: 8px 14px;
+  border: 0;
+  border-radius: 7px;
+  background: transparent;
+  color: var(--muted);
+  font-size: var(--font-small);
+  font-weight: 550;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: color var(--motion-micro) ease;
+}
+
+.sliding-tabs > button:hover {
+  color: var(--text);
+}
+
+.sliding-tabs > button[aria-pressed='true'] {
+  color: var(--accent);
+}
+
+/* Hook 2: View Transitions API untuk Kartu Bulan -> Detail & Drawer */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: var(--motion-view);
+  animation-timing-function: var(--ease-spring);
+}
+
+.month-card {
+  transition:
+    background-color var(--motion-micro) ease,
+    border-color var(--motion-micro) ease,
+    transform var(--motion-micro) var(--ease-spring);
+}
+
+.month-card:active {
+  transform: scale(0.99);
+}
+
+/* Hook 3: Smooth container height morph (grid-template-rows 0fr -> 1fr) */
+.morph-collapse {
+  display: grid;
+  grid-template-rows: 0fr;
+  opacity: 0;
+  transition:
+    grid-template-rows var(--motion-morph) var(--ease-spring),
+    opacity var(--motion-morph) var(--ease-spring);
+}
+
+.morph-collapse[data-open='true'] {
+  grid-template-rows: 1fr;
+  opacity: 1;
+}
+
+.morph-collapse-inner {
+  overflow: hidden;
+  min-height: 0;
+}
+
+/* Hook 4: Tombol 1-klik morph & Toast */
+.button {
+  transition:
+    background-color var(--motion-micro) ease,
+    border-color var(--motion-micro) ease,
+    color var(--motion-micro) ease,
+    transform var(--motion-micro) var(--ease-spring);
+}
+
+.button:active:not(:disabled) {
+  transform: scale(0.98);
+}
+
+.one-click-btn[data-confirmed='true'] {
+  background: var(--success-bg);
+  color: var(--success-text);
+  border-color: var(--success-text);
+}
+
+.toast-region {
+  position: fixed;
+  right: 20px;
+  bottom: 20px;
+  z-index: 60;
+  display: grid;
+  gap: 8px;
+  max-width: min(400px, calc(100vw - 32px));
+  pointer-events: none;
+}
+
+.toast-item {
+  pointer-events: auto;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 14px;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--text);
+  font-size: var(--font-small);
+  font-weight: 500;
+  box-shadow: 0 8px 24px rgb(16 24 40 / 0.12);
+  animation: toast-in var(--motion-micro) var(--ease-spring);
+}
+
+.toast-item--success {
+  border-color: var(--success-text);
+  background: var(--success-bg);
+  color: var(--success-text);
+}
+
+.toast-item--warning {
+  border-color: var(--warning-text);
+  background: var(--warning-bg);
+  color: var(--warning-text);
+}
+
+.toast-item--danger {
+  border-color: var(--danger-text);
+  background: var(--danger-bg);
+  color: var(--danger-text);
+}
+
+.toast-dismiss {
+  margin-left: auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 32px;
+  min-height: 32px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+}
+
+@keyframes toast-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* Hook 5: Inline status pill morph */
+.status-select-inline {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  border: 1px solid var(--control-border);
+  background: var(--surface);
+  color: var(--text);
+  font-size: var(--font-small);
+  font-weight: 600;
+  cursor: pointer;
+  transition:
+    background-color var(--motion-micro) ease-out,
+    color var(--motion-micro) ease-out,
+    border-color var(--motion-micro) ease-out;
+}
+
+.status-select-inline[data-tone='info'] {
+  background: var(--info-bg);
+  color: var(--info-text);
+  border-color: var(--accent-border);
+}
+
+.status-select-inline[data-tone='warning'] {
+  background: var(--warning-bg);
+  color: var(--warning-text);
+  border-color: var(--warning-text);
+}
+
+.status-select-inline[data-tone='success'] {
+  background: var(--success-bg);
+  color: var(--success-text);
+  border-color: var(--success-text);
+}
+
+.status-select-inline[data-tone='danger'] {
+  background: var(--danger-bg);
+  color: var(--danger-text);
+  border-color: var(--danger-text);
+}
+
+/* Hook 6: Modal, drawer & dropdown spring-like entrance + backdrop blur */
+.dialog::backdrop {
+  backdrop-filter: blur(4px);
+}
+
+.dialog--drawer {
+  margin: 0 0 0 auto;
+  height: 100dvh;
+  max-height: 100dvh;
+  width: min(640px, 100vw);
+  border-radius: 16px 0 0 16px;
+  animation: drawer-in var(--motion-morph) var(--ease-spring);
+}
+
+.dialog--drawer.is-closing {
+  animation: drawer-out 140ms ease forwards;
+}
+
+@keyframes drawer-in {
+  from {
+    opacity: 0;
+    transform: translateX(20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@keyframes drawer-out {
+  from {
+    opacity: 1;
+    transform: translateX(0);
+  }
+  to {
+    opacity: 0;
+    transform: translateX(16px);
+  }
+}
+
+/* Overflow menu (...) */
+.overflow-menu-wrap {
+  position: relative;
+  display: inline-flex;
+}
+
+.overflow-menu-trigger {
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0 10px;
+}
+
+.overflow-menu-popover {
+  position: absolute;
+  right: 0;
+  top: calc(100% + 6px);
+  z-index: 30;
+  min-width: 210px;
+  padding: 6px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  box-shadow: 0 10px 28px rgb(16 24 40 / 0.14);
+  display: grid;
+  gap: 2px;
+  animation: popover-in var(--motion-micro) var(--ease-spring);
+}
+
+@keyframes popover-in {
+  from {
+    opacity: 0;
+    transform: translateY(4px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.overflow-menu-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  min-height: 44px;
+  padding: 8px 12px;
+  border: 0;
+  border-radius: 7px;
+  background: transparent;
+  color: var(--text);
+  font-size: var(--font-small);
+  font-weight: 500;
+  text-align: left;
+  cursor: pointer;
+}
+
+.overflow-menu-item:hover,
+.overflow-menu-item:focus-visible {
+  background: var(--subtle);
+}
+
+.overflow-menu-item--danger {
+  color: var(--danger-text);
+}
+
+.overflow-menu-item--danger:hover,
+.overflow-menu-item--danger:focus-visible {
+  background: var(--danger-bg);
+}
+
+/* Urgent strip Perlu dicek & Unified Agenda cards */
+.urgent-strip {
+  display: grid;
+  gap: 14px;
+  padding: 18px 20px;
+  margin-bottom: 24px;
+  background: var(--accent-soft);
+  border: 1px solid var(--accent-border);
+  border-radius: var(--radius-panel);
+}
+
+.urgent-strip-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.urgent-strip-head h2 {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 18px;
+  font-weight: 650;
+}
+
+.urgent-strip-list {
+  display: grid;
+  gap: 10px;
+}
+
+.urgent-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 14px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+}
+
+.urgent-row-info {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+}
+
+.urgent-row-info strong {
+  font-size: var(--font-body);
+}
+
+.urgent-row-info span {
+  font-size: var(--font-small);
+  color: var(--muted);
+}
+
+.agenda-unified-list {
+  display: grid;
+  gap: 12px;
+  padding: 0 24px 24px;
+}
+
+.agenda-unified-card {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 18px 20px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+}
+
+.agenda-unified-main {
+  display: grid;
+  gap: 8px;
+  min-width: 0;
+  flex: 1 1 320px;
+}
+
+.agenda-unified-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  font-size: var(--font-small);
+  color: var(--muted);
+}
+
+.agenda-unified-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.agenda-room-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.inline-conflict-banner {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 12px 14px;
+  border-radius: 10px;
+  font-size: var(--font-small);
+  border: 1px solid var(--border);
+  background: var(--subtle);
+  color: var(--text);
+}
+
+.inline-conflict-banner--warning {
+  background: var(--warning-bg);
+  color: var(--warning-text);
+  border-color: var(--warning-text);
+}
+
+.inline-conflict-banner--danger {
+  background: var(--danger-bg);
+  color: var(--danger-text);
+  border-color: var(--danger-text);
+}
+
+.inline-conflict-banner strong {
+  display: block;
+  margin-bottom: 2px;
+}
+
+.wa-inline-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 6px;
+  font-weight: 600;
+  color: inherit;
+  text-decoration: underline;
+  min-height: 44px;
+}
+
+.not-found-page {
+  max-width: 560px;
+  margin: 48px auto;
+  padding: 32px 24px;
+  text-align: center;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-panel);
+  display: grid;
+  gap: 14px;
+  justify-items: center;
+}
+
+.route-fallback {
+  padding: 40px 24px;
+  text-align: center;
+  color: var(--muted);
+  font-size: var(--font-body);
+}
+
+.session-action-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 12px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--surface);
+}
+
+.session-action-controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.manage-header-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
+@media (max-width: 639px) {
+  .dialog--drawer {
+    width: 100vw;
+    border-radius: 0;
+  }
+  .agenda-unified-list {
+    padding: 0 16px 16px;
+  }
+  .toast-region {
+    left: 16px;
+    right: 16px;
+    bottom: 16px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-old(root),
+  ::view-transition-new(root),
+  .sliding-tabs-indicator,
+  .morph-collapse,
+  .month-card,
+  .button,
+  .status-select-inline,
+  .dialog--drawer,
+  .toast-item,
+  .overflow-menu-popover {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+  .month-card:active,
+  .button:active:not(:disabled) {
+    transform: none;
+  }
+}

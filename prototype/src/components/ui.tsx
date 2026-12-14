@@ -1,5 +1,5 @@
 import { useEffect, useId, useRef, useState } from 'react'
-import type { ButtonHTMLAttributes, ReactNode } from 'react'
+import type { ComponentPropsWithRef, ReactNode } from 'react'
 
 const paths = {
   calendar: (
@@ -55,6 +55,15 @@ const paths = {
     </>
   ),
   plus: <path d="M12 5v14M5 12h14" />,
+  ellipsis: (
+    <>
+      <circle cx="5" cy="12" r="1.5" fill="currentColor" stroke="none" />
+      <circle cx="12" cy="12" r="1.5" fill="currentColor" stroke="none" />
+      <circle cx="19" cy="12" r="1.5" fill="currentColor" stroke="none" />
+    </>
+  ),
+  shield: <path d="M12 3 5 6v6c0 5 3.5 8 7 9 3.5-1 7-4 7-9V6l-7-3Z" />,
+  list: <path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01" />,
   warning: (
     <>
       <path d="m10.3 4-8 14a2 2 0 0 0 1.7 3h16a2 2 0 0 0 1.7-3l-8-14a2 2 0 0 0-3.4 0Z" />
@@ -87,7 +96,7 @@ export function Button({
   className = '',
   disabled,
   ...props
-}: ButtonHTMLAttributes<HTMLButtonElement> & {
+}: ComponentPropsWithRef<'button'> & {
   variant?: 'primary' | 'secondary' | 'ghost' | 'danger'
   loading?: boolean
 }) {
@@ -115,12 +124,14 @@ export function Dialog({
   children,
   onClose,
   wide = false,
+  drawer = false,
 }: {
   title: string
   description?: string
   children: ReactNode
   onClose: () => void
   wide?: boolean
+  drawer?: boolean
 }) {
   const ref = useRef<HTMLDialogElement>(null)
   const heading = useRef<HTMLHeadingElement>(null)
@@ -153,7 +164,7 @@ export function Dialog({
   return (
     <dialog
       ref={ref}
-      className={`dialog ${wide ? 'dialog--wide' : ''} ${closing ? 'is-closing' : ''}`}
+      className={`dialog ${wide ? 'dialog--wide' : ''} ${drawer ? 'dialog--drawer' : ''} ${closing ? 'is-closing' : ''}`}
       aria-labelledby={`${id}-title`}
       aria-describedby={description ? `${id}-description` : undefined}
       onCancel={(event) => {

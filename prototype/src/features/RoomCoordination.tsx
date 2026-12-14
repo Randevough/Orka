@@ -3,19 +3,24 @@ import { Badge, Button, Dialog, Icon } from '../components/ui'
 import { Select } from '../components/Select'
 import { reviewPrograms } from '../timeline-scenarios'
 import type { ProgramDetail } from '../timeline-types'
+import { useToast } from '../lib/toast'
 
 export function RoomCoordination({
   role,
   onClose,
   onProgram,
+  onClearedAdjustment,
 }: {
   role: 'bem' | 'pic'
   onClose: () => void
   onProgram: (p: ProgramDetail) => void
+  onClearedAdjustment?: () => void
 }) {
+  const { showToast } = useToast()
   const [screen, setScreen] = useState<'form' | 'impact' | 'done'>('form')
   const [room, setRoom] = useState('aula')
   const [reopened, setReopened] = useState(false)
+  const [adjustmentCleared, setAdjustmentCleared] = useState(false)
   const [report, setReport] = useState(false)
   return (
     <Dialog
@@ -128,23 +133,48 @@ export function RoomCoordination({
                 <p>21 November 2026 · 08.00–12.00</p>
                 <div className="status-pair">
                   <Badge tone="success">Disetujui</Badge>
-                  <Badge tone="warning">
-                    {reopened ? 'Pastikan ulang izin' : 'Perlu penyesuaian'}
-                  </Badge>
+                  {!adjustmentCleared && (
+                    <Badge tone="warning">
+                      {reopened ? 'Perlu penyesuaian · ruangan dibuka ulang' : 'Perlu penyesuaian'}
+                    </Badge>
+                  )}
                 </div>
               </div>
             </div>
             <div className="feedback-panel">
               <Icon name="warning" />
               <span>
-                {reopened
-                  ? 'Aula dibuka kembali lebih awal. Pastikan ulang izin melalui kampus; pemakaian yang dibatalkan atau diganti tetap menjadi riwayat.'
-                  : 'BEM mencatat aula tidak tersedia 20–22 November. Jadwal proker belum diubah. Pilih tindak lanjut sesuai kebutuhan kegiatan.'}
+                {adjustmentCleared
+                  ? 'Penanda Perlu penyesuaian dilepas setelah PIC memastikan izin masih berlaku (tercatat di riwayat audit).'
+                  : reopened
+                    ? 'Aula dibuka kembali lebih awal. Penanda Perlu penyesuaian tetap aktif sampai PIC/BEM memastikan ulang izin melalui kampus; catatan yang dibatalkan atau diganti tetap menjadi riwayat.'
+                    : 'BEM mencatat aula tidak tersedia 20–22 November. Jadwal proker belum diubah. Pilih tindak lanjut sesuai kebutuhan kegiatan.'}
               </span>
             </div>
-            <Button variant="primary" onClick={() => onProgram(reviewPrograms.closure)}>
-              Tentukan penyesuaian <Icon name="arrow" />
-            </Button>
+            <div className="wizard-actions">
+              {reopened && !adjustmentCleared && (
+                <Button
+                  variant="primary"
+                  onClick={() => {
+                    setAdjustmentCleared(true)
+                    onClearedAdjustment?.()
+                    showToast(
+                      'Izin dipastikan ulang & penanda Perlu penyesuaian dilepas (simulasi audit).',
+                      'success',
+                    )
+                  }}
+                >
+                  Pastikan izin masih berlaku & lepas penanda
+                  <Icon name="check" />
+                </Button>
+              )}
+              <Button
+                variant={reopened && !adjustmentCleared ? 'secondary' : 'primary'}
+                onClick={() => onProgram(reviewPrograms.closure)}
+              >
+                Ubah ruang / geser jadwal / batalkan <Icon name="arrow" />
+              </Button>
+            </div>
             <section className="report-section">
               <h3>Menemukan kendala lain?</h3>
               <p>

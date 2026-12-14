@@ -1,0 +1,484 @@
+import { useState } from 'react'
+import { Badge, Button, Dialog, Icon } from '../../components/ui'
+import { OverflowMenu } from '../../components/ui/OverflowMenu'
+import { OrgStack, organizations } from '../../components/Organizations'
+import { useToast } from '../../lib/toast'
+import type { ProgramDetail, Session } from '../../timeline-types'
+
+type EditableSession = Session & {
+  id: number
+  changed?: 'rescheduled' | 'postponed' | 'cancelled'
+}
+
+export function ProgramDrawer({
+  program,
+  onClose,
+  canEdit = false,
+  archive = false,
+}: {
+  program: ProgramDetail
+  onClose: () => void
+  canEdit?: boolean
+  archive?: boolean
+}) {
+  const { showToast } = useToast()
+  const editable = canEdit && !archive
+
+  const [name, setName] = useState(program.name)
+  const [work, setWork] = useState(program.work)
+  const [openEnd, setOpenEnd] = useState(program.openEnd)
+  const [collabBem, setCollabBem] = useState(program.orgIds.includes('bem'))
+  const [collabArt, setCollabArt] = useState(program.orgIds.includes('art'))
+  const [sessions, setSessions] = useState<EditableSession[]>(
+    program.occurrences.map((s, idx) => ({ ...s, id: idx + 1 })),
+  )
+  const [rescheduleId, setRescheduleId] = useState<number | null>(null)
+  const [rescheduleWhen, setRescheduleWhen] = useState('')
+  const [showImpact, setShowImpact] = useState(false)
+  const [cancelRemaining, setCancelRemaining] = useState(false)
+  const [staleConflict, setStaleConflict] = useState(false)
+  const [refreshed, setRefreshed] = useState(false)
+
+  const hasRoomImpact =
+    cancelRemaining || (program.rooms.length > 0 && sessions.some((s) => s.changed !== undefined))
+
+  const executedSessions = sessions.filter((s) => s.status === 'Terlaksana')
+  const remainingSessions = sessions.filter(
+    (s) => s.status !== 'Terlaksana' && s.status !== 'Dibatalkan',
+  )
+
+  const markSessionExecuted = (id: number) => {
+    setSessions((prev) =>
+      prev.map((s) => (s.id === id ? { ...s, status: 'Terlaksana', tone: 'success' } : s)),
+    )
+    showToast('Sesi ditandai terlaksana (simulasi).', 'success')
+  }
+
+  const handleSave = () => {
+    if (!name.trim()) {
+      showToast('Nama proker tidak boleh kosong.', 'danger')
+      return
+    }
+    if (hasRoomImpact) {
+      setShowImpact(true)
+      return
+    }
+    showToast('Perubahan proker tersimpan tanpa membatalkan ruangan (simulasi).', 'success')
+    onClose()
+  }
+
+  const handleConfirmImpact = () => {
+    if (staleConflict && !refreshed) return
+    const msg = cancelRemaining
+      ? executedSessions.length > 0
+        ? 'Selesai sebagian — sisa kegiatan & ruangan terkait dibatalkan; sesi terlaksana dipertahankan (simulasi).'
+        : 'Sisa kegiatan & pemakaian ruangan terkait dibatalkan (simulasi).'
+      : 'Perubahan jadwal & pembatalan pemakaian ruangan terdampak disimpan (simulasi).'
+    showToast(msg, 'success')
+    onClose()
+  }
+
+  return (
+    <Dialog
+      title={showImpact ? 'Tinjau dampak pemakaian ruangan' : name || program.name}
+      drawer
+      onClose={onClose}
+    >
+      {showImpact ? (
+        <div className="room-form">
+          <div className="feedback-panel feedback-panel--warning">
+            <Icon name="warning" />
+            <span>
+              <strong>Konfirmasi dampak wajib</strong>
+              {cancelRemaining
+                ? executedSessions.length > 0
+                  ? `${executedSessions.length} sesi yang sudah terlaksana beserta riwayat ruangannya tetap dipertahankan. ${remainingSessions.length} sesi tersisa dan pemakaian nonterminal terkait akan dibatalkan.`
+                  : 'Seluruh sesi tersisa dan pemakaian ruangan nonterminal terkait akan dibatalkan dan slot dilepas.'
+                : 'Perubahan, penundaan, atau pembatalan sesi ini akan membatalkan pemakaian ruangan nonterminal terkait.'}
+            </span>
+          </div>
+
+          {program.rooms.length > 0 ? (
+            <div style={{ display: 'grid', gap: 10 }}>
+              <h3>Pemakaian ruangan terdampak ({program.rooms.length})</h3>
+              {program.rooms.map((room) => (
+                <div className="program-room" key={`${room.name}-${room.when}`}>
+                  <Icon name="room" />
+                  <div>
+                    <strong>{room.name}</strong>
+                    <p>{room.when}</p>
+                    <div className="status-pair">
+                      <Badge tone={room.tone}>{room.status}</Badge>
+                      <Badge tone="danger">Akan dibatalkan</Badge>
+                    </div>
+                  </div>
+                </div>
+              ))}
+            </div>
+          ) : (
+            <p className="field-help">Tidak ada pemakaian ruangan aktif yang terdampak.</p>
+          )}
+
+          {staleConflict && !refreshed && (
+            <div className="inline-conflict-banner inline-conflict-banner--danger" role="alert">
+              <Icon name="warning" />
+              <div>
+                <strong>Data proker atau ruangan berubah sejak pratinjau dibuka</strong>
+                <p>Muat ulang dampak terbaru sebelum mengonfirmasi perubahan.</p>
+                <Button
+                  style={{ marginTop: 8 }}
+                  onClick={() => {
+                    setRefreshed(true)
+                    showToast('Dampak terbaru dimuat ulang (simulasi).', 'info')
+                  }}
+                >
+                  Muat ulang dampak terbaru
+                </Button>
+              </div>
+            </div>
+          )}
+
+          <p className="field-help">
+            Jika izin sudah diajukan atau disetujui pihak kampus, koordinasikan pembatalannya lewat
+            jalur resmi kampus setelah konfirmasi.
+          </p>
+
+          <details className="internal-scenario">
+            <summary>Ruang uji UI</summary>
+            <label className="choice">
+              <input
+                type="checkbox"
+                checked={staleConflict}
+                onChange={(e) => {
+                  setStaleConflict(e.target.checked)
+                  setRefreshed(false)
+                }}
+              />
+              Simulasi konflik versi (stale) saat konfirmasi
+            </label>
+          </details>
+
+          <div className="wizard-actions">
+            <Button
+              onClick={() => {
+                setShowImpact(false)
+                setCancelRemaining(false)
+              }}
+            >
+              Kembali ke editor
+            </Button>
+            <Button
+              variant="danger"
+              disabled={staleConflict && !refreshed}
+              onClick={handleConfirmImpact}
+            >
+              {cancelRemaining
+                ? `Batalkan sisa kegiatan (${program.rooms.length} ruangan terkait)`
+                : `Konfirmasi & batalkan ${program.rooms.length} ruangan terkait`}
+            </Button>
+          </div>
+        </div>
+      ) : (
+        <div className="program-detail">
+          <div className="manage-section-heading" style={{ marginBottom: 4 }}>
+            <div className="program-org">
+              <OrgStack ids={program.orgIds} />
+              <span>{program.orgIds.map((id) => organizations[id].name).join(' + ')}</span>
+            </div>
+            {editable && (
+              <OverflowMenu
+                label="Aksi lanjutan proker"
+                items={[
+                  {
+                    label:
+                      executedSessions.length > 0
+                        ? 'Batalkan sisa kegiatan'
+                        : 'Batalkan seluruh proker',
+                    danger: true,
+                    onSelect: () => {
+                      setCancelRemaining(true)
+                      setShowImpact(true)
+                    },
+                  },
+                ]}
+              />
+            )}
+          </div>
+
+          <div className="status-pair">
+            <Badge tone={program.tone}>{program.status}</Badge>
+            {archive && <Badge>Arsip · hanya baca</Badge>}
+            {!editable && !archive && canEdit === false && <Badge tone="neutral">Mode baca</Badge>}
+          </div>
+
+          {editable ? (
+            <section style={{ display: 'grid', gap: 14 }}>
+              <div className="field">
+                <label htmlFor="drawer-program-name">Nama proker</label>
+                <input
+                  id="drawer-program-name"
+                  value={name}
+                  onChange={(e) => setName(e.target.value)}
+                />
+              </div>
+
+              <div className="field">
+                <label htmlFor="drawer-program-work">Rentang pengerjaan (termasuk persiapan)</label>
+                <input
+                  id="drawer-program-work"
+                  value={work}
+                  onChange={(e) => setWork(e.target.value)}
+                />
+                <label className="choice" style={{ marginTop: 6 }}>
+                  <input
+                    type="checkbox"
+                    checked={openEnd}
+                    onChange={(e) => setOpenEnd(e.target.checked)}
+                  />
+                  Akhir pengerjaan belum pasti
+                </label>
+                <p className="field-help">
+                  Mengubah rentang pengerjaan saja tidak membatalkan pemakaian ruangan (D-46).
+                </p>
+              </div>
+
+              <fieldset className="room-link-choice">
+                <legend>Penyelenggara kolaborasi</legend>
+                <label className="choice">
+                  <input
+                    type="checkbox"
+                    checked={collabBem}
+                    onChange={(e) => setCollabBem(e.target.checked)}
+                  />
+                  BEM Contoh
+                </label>
+                <label className="choice">
+                  <input
+                    type="checkbox"
+                    checked={collabArt}
+                    onChange={(e) => setCollabArt(e.target.checked)}
+                  />
+                  UKM Seni Contoh
+                </label>
+              </fieldset>
+            </section>
+          ) : (
+            <section className="program-work">
+              <span className="section-kicker">
+                <Icon name="clock" /> Pengerjaan
+              </span>
+              <h3>{program.work}</h3>
+              <p>{program.precision} · termasuk persiapan</p>
+              {program.column !== null && (
+                <div
+                  className="detail-mini-timeline"
+                  aria-label={`Pengerjaan dalam periode: ${program.work}`}
+                >
+                  <span
+                    style={{ gridColumn: `${program.column} / span ${program.width}` }}
+                    className={program.openEnd ? 'is-open' : ''}
+                  >
+                    {program.before && '←'}
+                    {program.openEnd ? 'Akhir belum pasti' : 'Pengerjaan'}
+                    {program.after && ' →'}
+                  </span>
+                </div>
+              )}
+              {(program.before || program.after) && (
+                <span className="continuation-label">
+                  {program.before ? '← Dimulai sebelum periode ini' : ''}
+                  {program.before && program.after ? ' · ' : ''}
+                  {program.after ? 'Berlanjut ke periode berikutnya →' : ''}
+                </span>
+              )}
+            </section>
+          )}
+
+          <section>
+            <div className="manage-section-heading" style={{ marginBottom: 12 }}>
+              <h3 className="section-title" style={{ margin: 0 }}>
+                Pelaksanaan <span>{sessions.length} sesi</span>
+              </h3>
+              {editable && (
+                <Button
+                  onClick={() =>
+                    setSessions((prev) => [
+                      ...prev,
+                      {
+                        id: prev.length + 1,
+                        when: '19 Desember 2026 · 09.00–11.00',
+                        status: 'Terjadwal',
+                        tone: 'neutral',
+                      },
+                    ])
+                  }
+                >
+                  <Icon name="plus" />
+                  Tambah sesi
+                </Button>
+              )}
+            </div>
+
+            <div className="session-list">
+              {sessions.map((s, idx) => (
+                <div className="session-action-row" key={s.id}>
+                  <div>
+                    <strong>
+                      Sesi {String(idx + 1).padStart(2, '0')} · {s.when}
+                    </strong>
+                    <div className="status-pair" style={{ marginTop: 4 }}>
+                      <Badge tone={s.tone}>{s.status}</Badge>
+                      {s.changed && <Badge tone="warning">Perlu konfirmasi dampak</Badge>}
+                    </div>
+                  </div>
+                  {editable && s.status !== 'Dibatalkan' && (
+                    <div className="session-action-controls">
+                      {s.status !== 'Terlaksana' && (
+                        <Button className="one-click-btn" onClick={() => markSessionExecuted(s.id)}>
+                          <Icon name="check" />
+                          Tandai terlaksana
+                        </Button>
+                      )}
+                      {s.status !== 'Terlaksana' && (
+                        <OverflowMenu
+                          label={`Aksi sesi ${idx + 1}`}
+                          items={[
+                            {
+                              label: 'Ubah jadwal sesi',
+                              onSelect: () => {
+                                setRescheduleId(s.id)
+                                setRescheduleWhen(s.when)
+                              },
+                            },
+                            {
+                              label: 'Tunda (tanggal belum pasti)',
+                              onSelect: () =>
+                                setSessions((prev) =>
+                                  prev.map((item) =>
+                                    item.id === s.id
+                                      ? {
+                                          ...item,
+                                          when: 'Tanggal pengganti belum ditentukan',
+                                          status: 'Ditunda',
+                                          tone: 'warning',
+                                          changed: 'postponed',
+                                        }
+                                      : item,
+                                  ),
+                                ),
+                            },
+                            {
+                              label: 'Batalkan sesi ini',
+                              danger: true,
+                              onSelect: () =>
+                                setSessions((prev) =>
+                                  prev.map((item) =>
+                                    item.id === s.id
+                                      ? {
+                                          ...item,
+                                          status: 'Dibatalkan',
+                                          tone: 'neutral',
+                                          changed: 'cancelled',
+                                        }
+                                      : item,
+                                  ),
+                                ),
+                            },
+                          ]}
+                        />
+                      )}
+                    </div>
+                  )}
+                </div>
+              ))}
+            </div>
+
+            <div className="morph-collapse" data-open={rescheduleId !== null}>
+              <div className="morph-collapse-inner">
+                {rescheduleId !== null && (
+                  <div
+                    className="feedback-panel"
+                    style={{ marginTop: 10, display: 'grid', gap: 10 }}
+                  >
+                    <div className="field">
+                      <label htmlFor="reschedule-session-input">Jadwal pengganti sesi (WIB)</label>
+                      <input
+                        id="reschedule-session-input"
+                        value={rescheduleWhen}
+                        onChange={(e) => setRescheduleWhen(e.target.value)}
+                      />
+                    </div>
+                    <div className="wizard-actions">
+                      <Button onClick={() => setRescheduleId(null)}>Batal</Button>
+                      <Button
+                        variant="primary"
+                        onClick={() => {
+                          setSessions((prev) =>
+                            prev.map((item) =>
+                              item.id === rescheduleId
+                                ? {
+                                    ...item,
+                                    when: rescheduleWhen || item.when,
+                                    status: 'Jadwal diubah',
+                                    tone: 'info',
+                                    changed: 'rescheduled',
+                                  }
+                                : item,
+                            ),
+                          )
+                          setRescheduleId(null)
+                        }}
+                      >
+                        Terapkan jadwal sesi
+                      </Button>
+                    </div>
+                  </div>
+                )}
+              </div>
+            </div>
+          </section>
+
+          <section>
+            <h3 className="section-title">Pemakaian ruangan terkait</h3>
+            {program.rooms.length === 0 ? (
+              <p className="field-help">Belum ada pemakaian ruangan tercatat.</p>
+            ) : (
+              program.rooms.map((room) => (
+                <div className="program-room" key={`${room.name}-${room.when}`}>
+                  <Icon name="room" />
+                  <div>
+                    <strong>{room.name}</strong>
+                    <p>{room.when}</p>
+                    <div className="status-pair">
+                      <Badge tone={room.tone}>{room.status}</Badge>
+                      {room.attention && <Badge tone="warning">Perlu penyesuaian</Badge>}
+                    </div>
+                  </div>
+                </div>
+              ))
+            )}
+          </section>
+
+          <section>
+            <h3 className="section-title">Riwayat perubahan</h3>
+            <ul className="program-history">
+              {program.history.map((item) => (
+                <li key={item}>{item}</li>
+              ))}
+            </ul>
+          </section>
+
+          {editable && (
+            <div className="wizard-actions">
+              <Button onClick={onClose}>Batal</Button>
+              <Button variant="primary" onClick={handleSave}>
+                {hasRoomImpact ? 'Tinjau dampak & simpan' : 'Simpan perubahan'}
+                <Icon name="check" />
+              </Button>
+            </div>
+          )}
+        </div>
+      )}
+    </Dialog>
+  )
+}
