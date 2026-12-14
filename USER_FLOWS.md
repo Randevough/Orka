@@ -1,6 +1,6 @@
 # Alur pengguna
 
-Setiap alur merujuk aturan di BUSINESS_RULES.md dan fitur di PRD.md.
+Setiap alur merujuk aturan di BUSINESS_RULES.md dan fitur di PRD.md. Rincian penyederhanaan interaksi Fase 0 (form terpadu, aksi 1-klik, pemeriksaan bentrok inline, dan editor proker 1 pintu tanpa mengubah aturan bisnis) ada pada [F0_UX_SPEC.md](F0_UX_SPEC.md).
 
 ## UF-01: mahasiswa membaca kepadatan proker
 
