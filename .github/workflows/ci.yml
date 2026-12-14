@@ -1,0 +1,56 @@
+name: Prototype CI
+
+on:
+  push:
+    paths:
+      - '.gitattributes'
+      - '.github/workflows/ci.yml'
+      - 'prototype/**'
+  pull_request:
+    paths:
+      - '.gitattributes'
+      - '.github/workflows/ci.yml'
+      - 'prototype/**'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: prototype-ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: prototype
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: prototype/package-lock.json
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Check prototype fixtures and boundaries
+        run: npm run check
+
+      - name: Check formatting
+        run: npm run format:check
+
+      - name: Run lint when available
+        run: npm run --if-present lint
+
+      - name: Run tests when available
+        run: npm run --if-present test
+
+      - name: Build prototype
+        run: npm run build
