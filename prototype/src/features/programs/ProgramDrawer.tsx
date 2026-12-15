@@ -1,14 +1,16 @@
 import { useState } from 'react'
 import { Badge, Button, Dialog, Icon } from '../../components/ui'
 import { OverflowMenu } from '../../components/ui/OverflowMenu'
-import { OrgStack, organizations } from '../../components/Organizations'
-import { useToast } from '../../lib/toast'
-import type { ProgramDetail, Session } from '../../timeline-types'
-
-type EditableSession = Session & {
-  id: number
-  changed?: 'rescheduled' | 'postponed' | 'cancelled'
-}
+import { OrgStack } from '../../components/Organizations'
+import { organizations } from '../../components/organizations-data'
+import { useToast } from '../../lib/toast-context'
+import type { ProgramDetail } from '../../timeline-types'
+import {
+  buildRefreshedImpactSnapshot,
+  computeAffectedRoomUsages,
+  isTerminalRoomUsage,
+} from './programImpact'
+import type { EditableSession, ImpactSnapshot } from './programImpact'
 
 export function ProgramDrawer({
   program,
@@ -30,26 +32,44 @@ export function ProgramDrawer({
   const [collabBem, setCollabBem] = useState(program.orgIds.includes('bem'))
   const [collabArt, setCollabArt] = useState(program.orgIds.includes('art'))
   const [sessions, setSessions] = useState<EditableSession[]>(
-    program.occurrences.map((s, idx) => ({ ...s, id: idx + 1 })),
+    program.occurrences.map((s, idx) => ({
+      ...s,
+      sessionId: s.id ?? `${program.id}-s${idx + 1}`,
+    })),
   )
-  const [rescheduleId, setRescheduleId] = useState<number | null>(null)
+  const [rescheduleId, setRescheduleId] = useState<string | null>(null)
   const [rescheduleWhen, setRescheduleWhen] = useState('')
   const [showImpact, setShowImpact] = useState(false)
   const [cancelRemaining, setCancelRemaining] = useState(false)
   const [staleConflict, setStaleConflict] = useState(false)
-  const [refreshed, setRefreshed] = useState(false)
+  const [impactVersion, setImpactVersion] = useState(1)
+  const [impactSnapshot, setImpactSnapshot] = useState<ImpactSnapshot | null>(null)
 
-  const hasRoomImpact =
-    cancelRemaining || (program.rooms.length > 0 && sessions.some((s) => s.changed !== undefined))
+  const computedAffectedRooms = computeAffectedRoomUsages({
+    sessions,
+    rooms: program.rooms,
+    cancelRemaining,
+  })
+  const displayedAffectedRooms = impactSnapshot?.rooms ?? computedAffectedRooms
+  const hasRoomImpact = cancelRemaining || computedAffectedRooms.length > 0
+
+  const sessionHasActiveRoom = (sessionId: string) =>
+    program.rooms.some((room) => {
+      if (isTerminalRoomUsage(room)) return false
+      if (room.sessionId) return room.sessionId === sessionId
+      return sessions.length === 1 && sessions[0].sessionId === sessionId
+    })
 
   const executedSessions = sessions.filter((s) => s.status === 'Terlaksana')
   const remainingSessions = sessions.filter(
     (s) => s.status !== 'Terlaksana' && s.status !== 'Dibatalkan',
   )
 
-  const markSessionExecuted = (id: number) => {
+  const markSessionExecuted = (sessionId: string) => {
     setSessions((prev) =>
-      prev.map((s) => (s.id === id ? { ...s, status: 'Terlaksana', tone: 'success' } : s)),
+      prev.map((s) =>
+        s.sessionId === sessionId ? { ...s, status: 'Terlaksana', tone: 'success' } : s,
+      ),
     )
     showToast('Sesi ditandai terlaksana (simulasi).', 'success')
   }
@@ -59,7 +79,8 @@ export function ProgramDrawer({
       showToast('Nama proker tidak boleh kosong.', 'danger')
       return
     }
-    if (hasRoomImpact) {
+    if (computedAffectedRooms.length > 0) {
+      setImpactSnapshot(null)
       setShowImpact(true)
       return
     }
@@ -68,19 +89,20 @@ export function ProgramDrawer({
   }
 
   const handleConfirmImpact = () => {
-    if (staleConflict && !refreshed) return
+    if (staleConflict && !impactSnapshot?.refreshed) return
     const msg = cancelRemaining
       ? executedSessions.length > 0
-        ? 'Selesai sebagian — sisa kegiatan & ruangan terkait dibatalkan; sesi terlaksana dipertahankan (simulasi).'
-        : 'Sisa kegiatan & pemakaian ruangan terkait dibatalkan (simulasi).'
-      : 'Perubahan jadwal & pembatalan pemakaian ruangan terdampak disimpan (simulasi).'
+        ? `Selesai sebagian — sisa kegiatan & ${displayedAffectedRooms.length} ruangan terkait dibatalkan; sesi terlaksana dipertahankan (simulasi).`
+        : `Sisa kegiatan & ${displayedAffectedRooms.length} pemakaian ruangan terkait dibatalkan (simulasi).`
+      : `Perubahan jadwal & pembatalan ${displayedAffectedRooms.length} pemakaian ruangan terdampak disimpan (simulasi).`
     showToast(msg, 'success')
     onClose()
   }
 
   return (
     <Dialog
-      title={showImpact ? 'Tinjau dampak pemakaian ruangan' : name || program.name}
+      title={showImpact ? 'Tinjau dampak pemakaian ruangan' : program.name}
+      focusKey={showImpact ? 'impact' : 'editor'}
       drawer
       onClose={onClose}
     >
@@ -98,11 +120,21 @@ export function ProgramDrawer({
             </span>
           </div>
 
-          {program.rooms.length > 0 ? (
+          {impactSnapshot?.refreshed && (
+            <div className="feedback-panel" role="status" aria-live="polite">
+              <Icon name="info" />
+              <span>
+                <strong>Versi dampak v{impactSnapshot.version} · terbaru</strong>
+                {impactSnapshot.note}
+              </span>
+            </div>
+          )}
+
+          {displayedAffectedRooms.length > 0 ? (
             <div style={{ display: 'grid', gap: 10 }}>
-              <h3>Pemakaian ruangan terdampak ({program.rooms.length})</h3>
-              {program.rooms.map((room) => (
-                <div className="program-room" key={`${room.name}-${room.when}`}>
+              <h3>Pemakaian ruangan terdampak ({displayedAffectedRooms.length})</h3>
+              {displayedAffectedRooms.map((room) => (
+                <div className="program-room" key={`${room.id ?? room.name}-${room.when}`}>
                   <Icon name="room" />
                   <div>
                     <strong>{room.name}</strong>
@@ -119,7 +151,7 @@ export function ProgramDrawer({
             <p className="field-help">Tidak ada pemakaian ruangan aktif yang terdampak.</p>
           )}
 
-          {staleConflict && !refreshed && (
+          {staleConflict && !impactSnapshot?.refreshed && (
             <div className="inline-conflict-banner inline-conflict-banner--danger" role="alert">
               <Icon name="warning" />
               <div>
@@ -128,8 +160,15 @@ export function ProgramDrawer({
                 <Button
                   style={{ marginTop: 8 }}
                   onClick={() => {
-                    setRefreshed(true)
-                    showToast('Dampak terbaru dimuat ulang (simulasi).', 'info')
+                    const nextVersion = impactVersion + 1
+                    setImpactVersion(nextVersion)
+                    setImpactSnapshot(
+                      buildRefreshedImpactSnapshot({
+                        baseRooms: computedAffectedRooms,
+                        nextVersion,
+                      }),
+                    )
+                    showToast(`Dampak terbaru (v${nextVersion}) dimuat ulang (simulasi).`, 'info')
                   }}
                 >
                   Muat ulang dampak terbaru
@@ -151,7 +190,7 @@ export function ProgramDrawer({
                 checked={staleConflict}
                 onChange={(e) => {
                   setStaleConflict(e.target.checked)
-                  setRefreshed(false)
+                  setImpactSnapshot(null)
                 }}
               />
               Simulasi konflik versi (stale) saat konfirmasi
@@ -163,18 +202,20 @@ export function ProgramDrawer({
               onClick={() => {
                 setShowImpact(false)
                 setCancelRemaining(false)
+                setImpactSnapshot(null)
+                setStaleConflict(false)
               }}
             >
               Kembali ke editor
             </Button>
             <Button
               variant="danger"
-              disabled={staleConflict && !refreshed}
+              disabled={staleConflict && !impactSnapshot?.refreshed}
               onClick={handleConfirmImpact}
             >
               {cancelRemaining
-                ? `Batalkan sisa kegiatan (${program.rooms.length} ruangan terkait)`
-                : `Konfirmasi & batalkan ${program.rooms.length} ruangan terkait`}
+                ? `Batalkan sisa kegiatan (${displayedAffectedRooms.length} ruangan terkait)`
+                : `Konfirmasi & batalkan ${displayedAffectedRooms.length} ruangan terkait`}
             </Button>
           </div>
         </div>
@@ -197,6 +238,7 @@ export function ProgramDrawer({
                     danger: true,
                     onSelect: () => {
                       setCancelRemaining(true)
+                      setImpactSnapshot(null)
                       setShowImpact(true)
                     },
                   },
@@ -305,7 +347,7 @@ export function ProgramDrawer({
                     setSessions((prev) => [
                       ...prev,
                       {
-                        id: prev.length + 1,
+                        sessionId: `${program.id}-s${prev.length + 1}`,
                         when: '19 Desember 2026 · 09.00–11.00',
                         status: 'Terjadwal',
                         tone: 'neutral',
@@ -321,20 +363,25 @@ export function ProgramDrawer({
 
             <div className="session-list">
               {sessions.map((s, idx) => (
-                <div className="session-action-row" key={s.id}>
+                <div className="session-action-row" key={s.sessionId}>
                   <div>
                     <strong>
                       Sesi {String(idx + 1).padStart(2, '0')} · {s.when}
                     </strong>
                     <div className="status-pair" style={{ marginTop: 4 }}>
                       <Badge tone={s.tone}>{s.status}</Badge>
-                      {s.changed && <Badge tone="warning">Perlu konfirmasi dampak</Badge>}
+                      {s.changed && sessionHasActiveRoom(s.sessionId) && (
+                        <Badge tone="warning">Perlu konfirmasi dampak</Badge>
+                      )}
                     </div>
                   </div>
                   {editable && s.status !== 'Dibatalkan' && (
                     <div className="session-action-controls">
                       {s.status !== 'Terlaksana' && (
-                        <Button className="one-click-btn" onClick={() => markSessionExecuted(s.id)}>
+                        <Button
+                          className="one-click-btn"
+                          onClick={() => markSessionExecuted(s.sessionId)}
+                        >
                           <Icon name="check" />
                           Tandai terlaksana
                         </Button>
@@ -346,7 +393,7 @@ export function ProgramDrawer({
                             {
                               label: 'Ubah jadwal sesi',
                               onSelect: () => {
-                                setRescheduleId(s.id)
+                                setRescheduleId(s.sessionId)
                                 setRescheduleWhen(s.when)
                               },
                             },
@@ -355,7 +402,7 @@ export function ProgramDrawer({
                               onSelect: () =>
                                 setSessions((prev) =>
                                   prev.map((item) =>
-                                    item.id === s.id
+                                    item.sessionId === s.sessionId
                                       ? {
                                           ...item,
                                           when: 'Tanggal pengganti belum ditentukan',
@@ -373,7 +420,7 @@ export function ProgramDrawer({
                               onSelect: () =>
                                 setSessions((prev) =>
                                   prev.map((item) =>
-                                    item.id === s.id
+                                    item.sessionId === s.sessionId
                                       ? {
                                           ...item,
                                           status: 'Dibatalkan',
@@ -415,7 +462,7 @@ export function ProgramDrawer({
                         onClick={() => {
                           setSessions((prev) =>
                             prev.map((item) =>
-                              item.id === rescheduleId
+                              item.sessionId === rescheduleId
                                 ? {
                                     ...item,
                                     when: rescheduleWhen || item.when,

@@ -2,12 +2,9 @@ import { useState } from 'react'
 import { useNavigate, useParams } from 'react-router'
 import { Badge, Button, Dialog, Icon } from '../../components/ui'
 import { Select } from '../../components/Select'
-import {
-  OrgLogo,
-  filteredMonthOrganizations,
-  monthOrganizations,
-} from '../../components/Organizations'
-import type { OrgId } from '../../components/Organizations'
+import { OrgLogo } from '../../components/Organizations'
+import { filteredMonthOrganizations, monthOrganizations } from '../../components/organizations-data'
+import type { OrgId } from '../../components/organizations-data'
 import { calendarFixtures } from '../../calendar-fixtures'
 import { timelinePrograms } from '../../timeline-fixtures'
 import { archiveMonths, archiveProgramDetails } from '../../archive-fixtures'

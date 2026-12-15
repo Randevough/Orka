@@ -1,4 +1,4 @@
-import type { OrgId } from './components/Organizations'
+import type { OrgId } from './components/organizations-data'
 
 export type RoomUsage = {
   id: string

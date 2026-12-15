@@ -2,7 +2,8 @@ import { useState } from 'react'
 import { Navigate, useNavigate } from 'react-router'
 import { Badge, Button, Dialog, Icon } from '../../components/ui'
 import { SlidingTabs } from '../../components/ui/SlidingTabs'
-import { OrgLogo, organizations } from '../../components/Organizations'
+import { OrgLogo } from '../../components/Organizations'
+import { organizations } from '../../components/organizations-data'
 import { roomStatus } from '../../fixtures'
 import {
   accountStatus,
@@ -15,8 +16,8 @@ import {
   platformRooms,
 } from '../../platform-fixtures'
 import { RoomCoordination } from '../RoomCoordination'
-import { useAccess } from '../../app/AccessContext'
-import { useToast } from '../../lib/toast'
+import { useAccess } from '../../app/access-context'
+import { useToast } from '../../lib/toast-context'
 import { withViewTransition } from '../../lib/motion'
 
 type AdminTab = 'overview' | 'organizations' | 'rooms' | 'periods' | 'disputes' | 'history'

@@ -125,6 +125,7 @@ export function Dialog({
   onClose,
   wide = false,
   drawer = false,
+  focusKey,
 }: {
   title: string
   description?: string
@@ -132,9 +133,11 @@ export function Dialog({
   onClose: () => void
   wide?: boolean
   drawer?: boolean
+  focusKey?: string | number
 }) {
   const ref = useRef<HTMLDialogElement>(null)
   const heading = useRef<HTMLHeadingElement>(null)
+  const prevFocusKey = useRef(focusKey)
   const id = useId()
   const [closing, setClosing] = useState(false)
   useEffect(() => {
@@ -151,8 +154,11 @@ export function Dialog({
     }
   }, [])
   useEffect(() => {
-    heading.current?.focus()
-  }, [title])
+    if (prevFocusKey.current !== focusKey) {
+      prevFocusKey.current = focusKey
+      heading.current?.focus()
+    }
+  }, [focusKey])
   useEffect(() => {
     if (!closing) return
     const timer = window.setTimeout(

@@ -4,7 +4,8 @@ import { Badge, Button, Dialog, Icon } from '../../components/ui'
 import { SlidingTabs } from '../../components/ui/SlidingTabs'
 import { OverflowMenu } from '../../components/ui/OverflowMenu'
 import { Select } from '../../components/Select'
-import { OrgLogo, OrgStack, organizations } from '../../components/Organizations'
+import { OrgLogo, OrgStack } from '../../components/Organizations'
+import { organizations } from '../../components/organizations-data'
 import { roomStatus } from '../../fixtures'
 import { roomNames } from '../../room-fixtures'
 import type { RoomUsage } from '../../room-fixtures'
@@ -15,8 +16,9 @@ import { UsageDetail } from '../Rooms'
 import { RoomCoordination } from '../RoomCoordination'
 import { ProgramDrawer } from '../programs/ProgramDrawer'
 import { UnifiedScheduleModal } from '../room-usages/UnifiedScheduleModal'
-import { useAccess } from '../../app/AccessContext'
-import { useToast } from '../../lib/toast'
+import { ManageMonthlyCalendar } from './ManageMonthlyCalendar'
+import { useAccess } from '../../app/access-context'
+import { useToast } from '../../lib/toast-context'
 import { withViewTransition } from '../../lib/motion'
 
 type ViewMode = 'agenda' | 'calendar'
@@ -219,7 +221,7 @@ export default function ManagePage() {
 
       <section className="calendar-panel" aria-label="Ruang kerja Jadwal Ormawaku">
         <div className="manage-toolbar">
-          <div style={{ display: 'flex', flexWrap: 'wrap', gap: 12, alignItems: 'center' }}>
+          <div className="manage-toolbar-tabs">
             <SlidingTabs
               label="Tampilan Jadwal Ormawaku"
               value={viewMode}
@@ -256,9 +258,11 @@ export default function ManagePage() {
           <div>
             <h2>
               {isArchive
-                ? 'Arsip Jadwal Ormawa 2025 / 2026'
-                : viewMode === 'calendar'
-                  ? 'Kalender Bulanan · Hima A Contoh (November 2026)'
+                ? viewMode === 'calendar' && filter !== 'history'
+                  ? 'Kalender Bulanan · Arsip 2025 / 2026'
+                  : 'Arsip Jadwal Ormawa 2025 / 2026'
+                : viewMode === 'calendar' && filter !== 'history'
+                  ? 'Kalender Bulanan · Hima A Contoh'
                   : filter === 'history'
                     ? 'Riwayat akun resmi Hima A Contoh'
                     : 'Daftar Agenda kronologis'}
@@ -291,40 +295,19 @@ export default function ManagePage() {
             ))}
           </div>
         ) : viewMode === 'calendar' ? (
-          <div className="agenda-unified-list" aria-label="Kalender Bulanan ormawa">
-            <div className="feedback-panel">
-              <Icon name="calendar" />
-              <span>
-                <strong>November 2026 · Hima A Contoh</strong>
-                Menampilkan seluruh sesi proker dan pemakaian ruangan milik Hima A Contoh pada bulan
-                terpilih.
-              </span>
-            </div>
-            {(isArchive ? archiveHimaPrograms : managedPrograms.map((m) => m.program)).map(
-              (prog) => (
-                <article className="agenda-unified-card" key={`cal-${prog.id}`}>
-                  <div className="agenda-unified-main">
-                    <strong>{prog.name}</strong>
-                    <div className="agenda-unified-meta">
-                      <span>{prog.occurrences[0]?.when}</span>
-                      <span>·</span>
-                      <span>Pengerjaan: {prog.work}</span>
-                    </div>
-                  </div>
-                  <Button
-                    onClick={() =>
-                      setActiveProgram({
-                        program: prog,
-                        editable: !isArchive && prog.orgIds[0] === 'hima',
-                      })
-                    }
-                  >
-                    Buka detail
-                  </Button>
-                </article>
-              ),
-            )}
-          </div>
+          <ManageMonthlyCalendar
+            period={period}
+            isArchive={isArchive}
+            filter={filter}
+            programs={
+              isArchive
+                ? archiveHimaPrograms.map((program) => ({ program, editable: false }))
+                : managedPrograms
+            }
+            usages={isArchive ? archiveHimaUsages : currentUsages.map((item) => item.usage)}
+            onOpenProgram={(program, editable) => setActiveProgram({ program, editable })}
+            onOpenUsage={(usage) => setDetailUsage(usage)}
+          />
         ) : isArchive ? (
           <div className="agenda-unified-list">
             {(filter === 'all' || filter === 'programs') &&
@@ -612,6 +595,7 @@ export default function ManagePage() {
           title={
             confirmRevoke ? 'Konfirmasi akhiri semua sesi aktif' : 'Keamanan akses & serah terima'
           }
+          focusKey={confirmRevoke ? 'confirm' : 'info'}
           onClose={() => {
             setSecurityOpen(false)
             setConfirmRevoke(false)

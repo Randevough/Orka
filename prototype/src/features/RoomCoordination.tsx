@@ -3,7 +3,7 @@ import { Badge, Button, Dialog, Icon } from '../components/ui'
 import { Select } from '../components/Select'
 import { reviewPrograms } from '../timeline-scenarios'
 import type { ProgramDetail } from '../timeline-types'
-import { useToast } from '../lib/toast'
+import { useToast } from '../lib/toast-context'
 
 export function RoomCoordination({
   role,

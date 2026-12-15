@@ -3,21 +3,20 @@ import { useNavigate } from 'react-router'
 import { Badge, Button, Dialog, Icon } from '../../components/ui'
 import { SlidingTabs } from '../../components/ui/SlidingTabs'
 import { Select } from '../../components/Select'
+import { OrgLogo, OrgStack } from '../../components/Organizations'
 import {
-  OrgLogo,
-  OrgStack,
   organizations,
   monthOrganizations,
   filteredMonthOrganizations,
-} from '../../components/Organizations'
-import type { OrgId } from '../../components/Organizations'
+} from '../../components/organizations-data'
+import type { OrgId } from '../../components/organizations-data'
 import { himaScenario, months } from '../../fixtures'
 import type { MonthPreview } from '../../fixtures'
 import { archiveMonths } from '../../archive-fixtures'
 import { timelineSummary } from '../../timeline-fixtures'
 import { reviewPrograms, reviewOptions } from '../../timeline-scenarios'
 import type { ProgramDetail } from '../../timeline-types'
-import { useAccess } from '../../app/AccessContext'
+import { useAccess } from '../../app/access-context'
 import { getMonthParam } from '../../lib/months'
 import { withViewTransition } from '../../lib/motion'
 import { ProgramDrawer } from './ProgramDrawer'
@@ -47,17 +46,20 @@ function MonthCard({
   orgIds,
   fallback,
   working,
+  transitioning,
 }: {
   month: MonthPreview
   onOpen: () => void
   orgIds: OrgId[]
   fallback: boolean
   working: number
+  transitioning: boolean
 }) {
   return (
     <button
       type="button"
       className={`month-card ${month.count === 0 && working === 0 ? 'month-card--empty' : ''}`}
+      style={transitioning ? { viewTransitionName: 'orka-month-surface' } : undefined}
       onClick={onOpen}
       data-month-name={month.name}
       aria-label={`${month.name} ${month.year}, ${working} proker dalam pengerjaan, ${month.count} ada pelaksanaan, ${month.tentative} tentatif. Buka kalender bulan.${orgIds.length ? ` Penyelenggara: ${orgIds.map((id) => organizations[id].name).join(', ')}` : ''}`}
@@ -119,6 +121,7 @@ export default function CalendarSummaryPage() {
   const [guideOpen, setGuideOpen] = useState(false)
   const [drawerProgram, setDrawerProgram] = useState<ProgramDetail | null>(null)
   const [reviewKey, setReviewKey] = useState('revised')
+  const [activeTransitionIndex, setActiveTransitionIndex] = useState<number | null>(null)
 
   const archive = period === '2025/2026'
 
@@ -142,6 +145,7 @@ export default function CalendarSummaryPage() {
       })
 
   const openMonth = (index: number) => {
+    setActiveTransitionIndex(index)
     const param = getMonthParam(period, index)
     withViewTransition(() => navigate(`/kalender/${param}`))
   }
@@ -287,6 +291,7 @@ export default function CalendarSummaryPage() {
                       working={summaryItem.work}
                       orgIds={cardOrgs}
                       fallback={fallbackLogos}
+                      transitioning={activeTransitionIndex === index}
                       onOpen={() => openMonth(index)}
                     />
                   )

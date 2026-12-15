@@ -1,7 +1,8 @@
 import { useRef, useState } from 'react'
 import { Badge, Button, Dialog, Icon } from '../components/ui'
 import { Select } from '../components/Select'
-import { OrgLogo, organizations } from '../components/Organizations'
+import { OrgLogo } from '../components/Organizations'
+import { organizations } from '../components/organizations-data'
 import { roomStatus } from '../fixtures'
 import {
   platformOrganizations,

@@ -1,5 +1,6 @@
 import { Badge, Icon } from '../components/ui'
-import { OrgStack, organizations } from '../components/Organizations'
+import { OrgStack } from '../components/Organizations'
+import { organizations } from '../components/organizations-data'
 import { months } from '../fixtures'
 import { timelinePrograms, missingTimelines } from '../timeline-fixtures'
 import type { ProgramDetail } from '../timeline-types'

@@ -3,9 +3,10 @@ import { Button, Dialog, Icon } from '../../components/ui'
 import { SlidingTabs } from '../../components/ui/SlidingTabs'
 import { Select } from '../../components/Select'
 import { OrgLogo } from '../../components/Organizations'
-import { useToast } from '../../lib/toast'
+import { useToast } from '../../lib/toast-context'
 import { roomNames } from '../../room-fixtures'
-import { evaluateInlineConflict, InlineConflictBanner } from './InlineConflictBanner'
+import { evaluateInlineConflict } from './inlineConflict'
+import { InlineConflictBanner } from './InlineConflictBanner'
 
 type ScheduleMode = 'program' | 'room'
 

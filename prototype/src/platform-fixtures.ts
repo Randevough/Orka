@@ -1,4 +1,4 @@
-import type { OrgId } from './components/Organizations'
+import type { OrgId } from './components/organizations-data'
 import type { RoomUsage } from './room-fixtures'
 import { usageExamples } from './room-fixtures.ts'
 

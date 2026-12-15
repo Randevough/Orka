@@ -19,6 +19,7 @@
   background: var(--subtle);
   border: 1px solid var(--border);
   border-radius: 10px;
+  min-width: 0;
   max-width: 100%;
   overflow-x: auto;
   scrollbar-width: none;
@@ -71,11 +72,19 @@
   color: var(--accent);
 }
 
-/* Hook 2: View Transitions API untuk Kartu Bulan -> Detail & Drawer */
+/* Hook 2: View Transitions API untuk Kartu Bulan -> Detail & Drawer (DESIGN.md:172) */
 ::view-transition-old(root),
-::view-transition-new(root) {
+::view-transition-new(root),
+::view-transition-old(orka-month-surface),
+::view-transition-new(orka-month-surface),
+::view-transition-old(orka-drawer),
+::view-transition-new(orka-drawer) {
   animation-duration: var(--motion-view);
   animation-timing-function: var(--ease-spring);
+}
+
+.detail-calendar-panel {
+  view-transition-name: orka-month-surface;
 }
 
 .month-card {
@@ -89,24 +98,35 @@
   transform: scale(0.99);
 }
 
-/* Hook 3: Smooth container height morph (grid-template-rows 0fr -> 1fr) */
+/* Hook 3: GPU-only container reveal morph (transform, opacity, clip-path) */
 .morph-collapse {
-  display: grid;
-  grid-template-rows: 0fr;
-  opacity: 0;
-  transition:
-    grid-template-rows var(--motion-morph) var(--ease-spring),
-    opacity var(--motion-morph) var(--ease-spring);
+  display: block;
 }
 
-.morph-collapse[data-open='true'] {
-  grid-template-rows: 1fr;
-  opacity: 1;
+.morph-collapse[data-open='false'] {
+  display: none;
+}
+
+.morph-collapse[data-open='true'] .morph-collapse-inner {
+  animation: morph-reveal var(--motion-morph) var(--ease-spring);
+  will-change: transform, opacity, clip-path;
 }
 
 .morph-collapse-inner {
   overflow: hidden;
-  min-height: 0;
+}
+
+@keyframes morph-reveal {
+  from {
+    opacity: 0;
+    transform: translateY(-6px);
+    clip-path: inset(0 0 100% 0);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+    clip-path: inset(0 0 0 0);
+  }
 }
 
 /* Hook 4: Tombol 1-klik morph & Toast */
@@ -253,6 +273,7 @@
   max-height: 100dvh;
   width: min(640px, 100vw);
   border-radius: 16px 0 0 16px;
+  view-transition-name: orka-drawer;
   animation: drawer-in var(--motion-morph) var(--ease-spring);
 }
 
@@ -433,7 +454,7 @@
   display: grid;
   gap: 8px;
   min-width: 0;
-  flex: 1 1 320px;
+  flex: 1 1 220px;
 }
 
 .agenda-unified-meta {
@@ -544,6 +565,9 @@
 }
 
 @media (max-width: 639px) {
+  .sliding-tabs > button {
+    padding: 8px 10px;
+  }
   .dialog--drawer {
     width: 100vw;
     border-radius: 0;
@@ -561,8 +585,13 @@
 @media (prefers-reduced-motion: reduce) {
   ::view-transition-old(root),
   ::view-transition-new(root),
+  ::view-transition-old(orka-month-surface),
+  ::view-transition-new(orka-month-surface),
+  ::view-transition-old(orka-drawer),
+  ::view-transition-new(orka-drawer),
   .sliding-tabs-indicator,
   .morph-collapse,
+  .morph-collapse-inner,
   .month-card,
   .button,
   .status-select-inline,

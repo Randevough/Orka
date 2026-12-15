@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { Badge, Button, Dialog, Icon } from '../components/ui'
-import { OrgStack, organizations } from '../components/Organizations'
+import { OrgStack } from '../components/Organizations'
+import { organizations } from '../components/organizations-data'
 import { Select } from '../components/Select'
 import type { ProgramDetail } from '../timeline-types'
 

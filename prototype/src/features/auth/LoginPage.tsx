@@ -1,6 +1,6 @@
 import { useNavigate } from 'react-router'
 import { LoginPreview } from '../LoginPreview'
-import { useAccess } from '../../app/AccessContext'
+import { useAccess } from '../../app/access-context'
 import { withViewTransition } from '../../lib/motion'
 
 export default function LoginPage() {

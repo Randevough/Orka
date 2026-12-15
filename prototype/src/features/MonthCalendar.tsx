@@ -1,8 +1,9 @@
 import { useEffect, useRef, useState } from 'react'
 import type { ReactNode } from 'react'
 import { Badge, Button, Icon } from '../components/ui'
-import { OrgLogo, OrgStack, organizations } from '../components/Organizations'
-import type { OrgId } from '../components/Organizations'
+import { OrgLogo, OrgStack } from '../components/Organizations'
+import { organizations } from '../components/organizations-data'
+import type { OrgId } from '../components/organizations-data'
 import type { EventPreview } from '../fixtures'
 
 export type CalendarEvent = EventPreview & {

@@ -13,14 +13,19 @@ const base: ProgramDetail = {
   openEnd: false,
   before: true,
   after: false,
-  occurrences: [{ when: '12 Desember 2026 · 08.00–15.00', status: 'Terjadwal', tone: 'neutral' }],
+  occurrences: [
+    { id: 'rev-s1', when: '12 Desember 2026 · 08.00–15.00', status: 'Terjadwal', tone: 'neutral' },
+  ],
   rooms: [
     {
+      id: 'rev-r1',
+      sessionId: 'rev-s1',
       name: 'Aula Contoh',
       when: '12 Desember 2026 · 07.00–16.00',
       status: 'Disetujui',
       tone: 'success',
       attention: false,
+      terminal: false,
     },
   ],
   history: [
@@ -41,14 +46,22 @@ export const reviewPrograms: Record<string, ProgramDetail> = {
     openEnd: true,
     width: 2,
     occurrences: [
-      { when: 'Tanggal pengganti belum ditentukan', status: 'Ditunda', tone: 'warning' },
+      {
+        id: 'post-s1',
+        when: 'Tanggal pengganti belum ditentukan',
+        status: 'Ditunda',
+        tone: 'warning',
+      },
     ],
     rooms: [
       {
+        id: 'post-r1',
+        sessionId: 'post-s1',
         name: 'Aula Contoh',
         when: '12 Oktober 2026 · 07.00–16.00',
         status: 'Dibatalkan',
         tone: 'neutral',
+        terminal: true,
       },
     ],
     history: [
@@ -68,23 +81,49 @@ export const reviewPrograms: Record<string, ProgramDetail> = {
     status: 'Selesai sebagian—sisa dibatalkan',
     tone: 'warning',
     occurrences: [
-      { when: '12 September 2026 · 09.00–11.00', status: 'Terlaksana', tone: 'success' },
-      { when: '26 September 2026 · 09.00–11.00', status: 'Terlaksana', tone: 'success' },
-      { when: '10 Oktober 2026 · 09.00–11.00', status: 'Dibatalkan', tone: 'neutral' },
-      { when: '24 Oktober 2026 · 09.00–11.00', status: 'Dibatalkan', tone: 'neutral' },
+      {
+        id: 'part-s1',
+        when: '12 September 2026 · 09.00–11.00',
+        status: 'Terlaksana',
+        tone: 'success',
+      },
+      {
+        id: 'part-s2',
+        when: '26 September 2026 · 09.00–11.00',
+        status: 'Terlaksana',
+        tone: 'success',
+      },
+      {
+        id: 'part-s3',
+        when: '10 Oktober 2026 · 09.00–11.00',
+        status: 'Dibatalkan',
+        tone: 'neutral',
+      },
+      {
+        id: 'part-s4',
+        when: '24 Oktober 2026 · 09.00–11.00',
+        status: 'Dibatalkan',
+        tone: 'neutral',
+      },
     ],
     rooms: [
       {
+        id: 'part-r1',
+        sessionId: 'part-s1',
         name: 'Ruang A Contoh · sesi 1 dan 2',
         when: '12 dan 26 September 2026',
         status: 'Disetujui · riwayat',
         tone: 'success',
+        terminal: true,
       },
       {
+        id: 'part-r2',
+        sessionId: 'part-s3',
         name: 'Ruang A Contoh · sesi 3 dan 4',
         when: '10 dan 24 Oktober 2026',
         status: 'Dibatalkan',
         tone: 'neutral',
+        terminal: true,
       },
     ],
     history: [
@@ -111,21 +150,35 @@ export const reviewPrograms: Record<string, ProgramDetail> = {
     status: 'Aktif · perlu penyesuaian',
     tone: 'warning',
     occurrences: [
-      { when: '14 November 2026 · 09.00–11.00', status: 'Terjadwal', tone: 'neutral' },
       {
+        id: 'closure-s1',
+        when: '14 November 2026 · 09.00–11.00',
+        status: 'Terjadwal',
+        tone: 'neutral',
+      },
+      {
+        id: 'closure-s2',
         when: '21 November 2026 · 09.00–11.00',
         status: 'Ruang perlu penyesuaian',
         tone: 'warning',
       },
-      { when: '28 November 2026 · 09.00–11.00', status: 'Terjadwal', tone: 'neutral' },
+      {
+        id: 'closure-s3',
+        when: '28 November 2026 · 09.00–11.00',
+        status: 'Terjadwal',
+        tone: 'neutral',
+      },
     ],
     rooms: [
       {
+        id: 'closure-r2',
+        sessionId: 'closure-s2',
         name: 'Aula Contoh · sesi 2',
         when: '21 November 2026 · 08.00–12.00',
         status: 'Disetujui',
         tone: 'success',
         attention: true,
+        terminal: false,
       },
     ],
     history: [
@@ -148,7 +201,12 @@ export const reviewPrograms: Record<string, ProgramDetail> = {
     tone: 'neutral',
     rooms: [],
     occurrences: [
-      { when: 'April 2027 · tanggal belum ditentukan', status: 'Tentatif', tone: 'info' },
+      {
+        id: 'cross-s1',
+        when: 'April 2027 · tanggal belum ditentukan',
+        status: 'Tentatif',
+        tone: 'info',
+      },
     ],
     history: [
       'Satu proker dengan rentang utuh lintas periode; tampilan dipotong sesuai periode terpilih.',

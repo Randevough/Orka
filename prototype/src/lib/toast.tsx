@@ -1,22 +1,14 @@
-import { createContext, useCallback, useContext, useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import type { ReactNode } from 'react'
 import { Icon } from '../components/ui'
-
-export type ToastTone = 'info' | 'success' | 'warning' | 'danger'
+import { ToastContext } from './toast-context'
+import type { ToastTone } from './toast-context'
 
 type ToastItem = {
   id: number
   message: string
   tone: ToastTone
 }
-
-type ToastContextValue = {
-  showToast: (message: string, tone?: ToastTone) => void
-}
-
-const ToastContext = createContext<ToastContextValue>({
-  showToast: () => {},
-})
 
 export function ToastProvider({ children }: { children: ReactNode }) {
   const [toasts, setToasts] = useState<ToastItem[]>([])
@@ -81,8 +73,4 @@ export function ToastProvider({ children }: { children: ReactNode }) {
       </div>
     </ToastContext.Provider>
   )
-}
-
-export function useToast(): ToastContextValue {
-  return useContext(ToastContext)
 }

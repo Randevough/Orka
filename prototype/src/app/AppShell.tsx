@@ -1,6 +1,6 @@
 import { NavLink, Outlet, useNavigate } from 'react-router'
 import { Button, Icon } from '../components/ui'
-import { useAccess } from './AccessContext'
+import { useAccess } from './access-context'
 import { withViewTransition } from '../lib/motion'
 
 export function AppShell() {
