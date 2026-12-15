@@ -87,7 +87,7 @@ Gunakan `font-variant-numeric: tabular-nums` pada jam, tanggal, dan angka jumlah
 
 Untuk mencegah pergeseran horizontal layar di Windows akibat bentrokan `html { scrollbar-gutter: stable; }` dengan scroll-lock bawaan Radix `Select`:
 
-- **Filter toolbar** (`Periode`, `Ormawa`, `Ruangan`, `Minggu`) wajib memakai **Popover / DropdownMenu non-modal (`modal={false}`)** sehingga membuka filter tidak pernah mengunci scroll `body` dan menghasilkan **0 px layout shift**.
+- **Filter toolbar** (`Periode`, `Ormawa`, `Minggu`) wajib memakai **Popover / DropdownMenu non-modal (`modal={false}`)** dengan **auto-apply langsung saat item diklik** (tanpa tombol `Terapkan`) sehingga membuka filter tidak pernah mengunci scroll `body` dan menghasilkan **0 px layout shift**. Khusus filter `Ruangan` di `/ruangan` (3 opsi), gunakan **1-klik pill langsung** di Left Rail untuk memangkas klik dari 2 → 1.
 - Trigger hover/terbuka: surface L1 `#EFEFED` dengan `--hairline-strong`.
 - Item hover / highlight keyboard: surface `#EFEFED`; item terpilih memakai tint `#EAF4F0` dengan teks `#141514` tebal dan ikon check `#135E46`. Logo ormawa tetap berwarna alami.
 - Fokus keyboard memakai ring `#135E46` 2 px. `Escape` hanya menutup menu, tidak menutup dialog induk.
@@ -111,7 +111,7 @@ Publik melihat wordmark `orka.`, `Kalender proker`, `Pemakaian ruangan`, dan `Ma
   - **1 zona metrik ringkas (hapus angka duplikat):** Tampilkan jumlah pelaksanaan `tabular-nums` di pojok kanan atas, dan padatkan footer menjadi 1 baris (`6 pengerjaan · 1 tentatif` + `OrgStack` rapat), tanpa mengulang angka pelaksanaan dan tanpa 2 angka raksasa bertumpuk.
   - **Tinggi natural tanpa void kosong:** Kurangi `min-height` kartu agar bulan dengan 1 proker tidak menyisakan lubang kosong lebar; buang panah yatim di footer.
   - **Highlight `Bulan ini`:** Kartu bulan berjalan mendapat penanda aksen Deep Emerald halus (border aksen tipis + badge kecil `Bulan ini`).
-  - **Kontras padat vs kosong:** Bulan berisi proker memakai L2 `#FFFFFF` + hairline + shadow tipis; bulan kosong turun ke L1 `#EFEFED` datar tanpa shadow.
+  - **Kontras padat vs kosong (anti-slop):** Bulan berisi proker memakai L2 `#FFFFFF` + hairline + shadow tipis; bulan kosong turun ke L1 `#EFEFED` datar tanpa shadow dan tanpa border `dashed`. Dilarang menambah prefix angka bulan (`10 · OKT`), density pulse pips, atau hover *fan-out* pada `OrgStack`.
 
 ### 3. Mode `Timeline` (`/timeline`)
 
@@ -119,8 +119,9 @@ Publik melihat wordmark `orka.`, `Kalender proker`, `Pemakaian ruangan`, dan `Ma
   - Bungkus `.timeline-scroll` dalam `max-height: clamp(460px, calc(100dvh - 300px), 700px); overflow: auto; overscroll-behavior: contain;`.
   - **Sticky 2 arah:** Pojok kiri atas `Proker & penyelenggara` (`position: sticky; top: 0; left: 0; z-index: 5`), header bulan (`position: sticky; top: 0; z-index: 4`), kolom identitas kiri (`position: sticky; left: 0; z-index: 3`).
 - **Muat 12 bulan di desktop tanpa terpotong:** Kolom identitas kiri `230–240 px` + 12 kolom bulan `minmax(68px, 1fr)` (total `1046–1200 px`, pas di `.page-shell` `1200 px`; tetap scroll horizontal di tablet/HP).
-- **Craft baris & legend:**
-  - Tinggi baris lebih compact (`56–68 px`). Kapsul pengerjaan memakai **fill solid lembut** (`--accent-soft` + border `--accent-border` + teks `--accent`), label disingkat (`Sep` untuk 1 bulan setelah dedup, `Sep–Nov` untuk rentang; detail penuh di tooltip/drawer), dan hapus `.timeline-bar-outside-label` yang menabrak grid.
+- **Craft baris & legend (Dual-Track Runway + Milestone Pin):**
+  - Tinggi baris lebih compact (`56–68 px`). **Runway Bar** pengerjaan memakai fill solid lembut (`--accent-soft` + border `--accent-border` + start-cap kiri `3 px` `--accent` + teks `--accent`), label disingkat (`Sep` untuk 1 bulan setelah dedup, `Sep–Nov` untuk rentang; detail penuh di tooltip/drawer), dan hapus `.timeline-bar-outside-label` yang menabrak grid.
+  - **Milestone Pin** pelaksanaan memakai **diamond solid (`#135E46`)** untuk tanggal pasti dan **diamond berlubang garis putus-putus (*hollow dashed diamond*)** untuk pelaksanaan tentatif.
   - Garis `Bulan berjalan` penuh 100% tinggi (`grid-row: 1 / -1`) + highlight kolom tipis.
   - Hapus selector lama `.timeline-key > span` agar ikon legend pill, diamond, dan garis vertikal tampil presisi.
 
@@ -134,15 +135,21 @@ Publik melihat wordmark `orka.`, `Kalender proker`, `Pemakaian ruangan`, dan `Ma
 ### 5. `Pemakaian Ruangan` (`/ruangan`)
 
 - **Hapus CTA login ganda:** Tombol `Masuk sebagai PIC` di header diturunkan menjadi tombol sekunder/outline (CTA hitam solid tunggal ada di topbar).
-- **Desktop 2-kolom asimetris:** Left Rail (`280 px`) lebih rapat agar banner penutupan ruangan selalu terlihat di atas fold; Right Canvas (`1fr`) **dikelompokkan per hari** (`Senin, 16 Nov`, `Rabu, 18 Nov`).
-- **Agenda Row padat (~76–88 px):** Jam `tabular-nums` + strip status tipis di kiri | judul + metadata 1 baris (`Ruangan · Ormawa`) di tengah | status badge + chevron `›` di kanan. Seluruh baris dapat diklik untuk membuka detail (tanpa kotak tombol `Detail` polos).
+- **Desktop 2-kolom asimetris:** Left Rail (`280 px`) lebih rapat agar banner penutupan ruangan selalu terlihat di atas fold, dengan filter `Ruangan` (3 opsi) sebagai **1-klik pill toggle** langsung; Right Canvas (`1fr`) **dikelompokkan per hari** (`Senin, 16 Nov`, `Rabu, 18 Nov`).
+- **Room Ledger Row padat (~76–88 px):** Jam `tabular-nums` + 1 garis status kiri `3 px` (warna mengikuti status izin, tanpa variasi solid/putus/titik) | judul + metadata 1 baris (`Ruangan · Ormawa`) di tengah | status badge (`6 px` stamp) + chevron `›` di kanan. Seluruh baris **1-klik langsung** membuka `UsageDetail` (tanpa tombol kotak `Detail` polos dan tanpa accordion perantara).
 - Slot kosong tetap berbunyi: *"Belum ada pemakaian tercatat. Tetap cek dan urus izin melalui jalur resmi kampus."*
 
 ### 6. `Masuk` (`/masuk`), `Jadwal Ormawaku` (`/kelola`), & `Kelola Platform` (`/admin`)
 
 - **Masuk (`/masuk`):** Centered auth card editorial (wordmark `orka.`, ringkasan akses resmi ormawa, tombol Google tegas, tanpa inline style). Panel `Ruang uji akses` wajib disembunyikan di balik `?dev=1`.
-- **Jadwal Ormawaku (`/kelola`):** Seragamkan ke permukaan L0/L2 tanpa `.calendar-panel` ganda; strip `Perlu dicek` memakai amber/ink hangat; selaraskan kontrol status inline dengan custom pill menu; pertahankan alur ramping F0 (`+ Tambah jadwal`, default `Daftar Agenda` + toggle Kalender, maks 1–2 tombol aksi + menu `⋯`).
-- **Kelola Platform (`/admin`):** Tambah count pill pada tab yang butuh aksi (`Tindak lanjut`, `Ormawa & akses`, `Peninjauan`); variasikan kepadatan baris antar tab (`Ruangan` & `Riwayat` lebih ringkas); bersihkan seluruh kode `Q-xx` dan kata `simulasi`.
+- **Jadwal Ormawaku (`/kelola`):** Seragamkan ke permukaan L0/L2 tanpa `.calendar-panel` ganda; strip `Perlu dicek` memakai amber/ink hangat dengan teks deadline konkret (tanpa progress bar/ring 168h); `Masih jalan` & `Konfirmasi semua` tetap **1-klik langsung**. Area kiri kartu (Proker maupun Ruangan) **1-klik langsung** membuka drawer/detail; jenis (`Proker`/`Ruangan`) cukup teks metadata biasa (sisakan badge hanya untuk status izin & peringatan); kontrol status inline memakai custom pill menu `modal={false}` (2 klik, langsung simpan).
+- **ProgramDrawer:** Aksi `Ubah jadwal` pada sesi tampil **inline** (tidak disembunyikan di dalam `⋯`), dan perubahan field sesi langsung diterapkan saat klik `Simpan perubahan` (hapus langkah ganda `Terapkan jadwal sesi`).
+- **Kelola Platform (`/admin`):** Tambah count pill pada tab yang butuh aksi (`Tindak lanjut`, `Ormawa & akses`, `Peninjauan`); sediakan aksi cepat/langsung di `Tindak lanjut` tanpa lempar tab sia-sia; variasikan kepadatan baris antar tab (`Ruangan` & `Riwayat` lebih ringkas); bersihkan seluruh kode `Q-xx` dan kata `simulasi`.
+
+## Disiplin Badge Split & Click Budget
+
+- **Badge Split:** Pisahkan **Stempel Izin (`6 px` radius + border tipis + ikon centang untuk `Disetujui`)** dari **teks metadata polos tanpa kotak** (`Proker`/`Ruangan`, `+6 lainnya`, hitungan pengerjaan).
+- **Click Budget:** Maksimal `1 klik` untuk membuka detail dari kartu/baris mana pun (`/kalender`, `/timeline`, `/ruangan`, `/kelola`); filter dropdown auto-apply tanpa tombol `Terapkan`; form `Tambah jadwal` tetap `1-step submit` (tanpa wizard bertingkat).
 
 ## Standar copy produk & kebersihan UI
 
@@ -160,11 +167,9 @@ Pustaka **`motion`** disetujui untuk `layoutId` dan mikro-interaksi *spring*, wa
 | Tab & sub-toggle (`ProgramsLayout`, `/kelola`, `/admin`) | **`motion` `layoutId` sliding pill** | Indikator aktif meluncur mulus tanpa unmount |
 | Pilih tanggal di Detail Bulan (`/kalender/:bulan`) | **`layoutId="selected-day-pill"`** pada angka tanggal + cross-fade ringan (`140–150 ms`) di panel kanan | Menghubungkan klik kalender kiri dengan daftar kanan secara taktil |
 | Baris `Perlu dicek` & aksi 1-klik (`/kelola`) | **`AnimatePresence` + `layout` collapse** (`<= 220 ms`) + morph ikon centang Emerald | Item terkonfirmasi melipat naik mulus, tidak lenyap mendadak |
-| Pergantian filter & tab konten (`Ringkasan`, `Timeline`, `/ruangan`, `/admin`) | **Subtle content settle** (`opacity 0->1`, `y: 6px->0`, `160 ms`) pada wrapper panel | Mengurangi rasa "patah" tanpa memperlambat list panjang |
-| Timeline row & marker hover (`/timeline`) | **Sinkronisasi highlight 1 baris penuh** + `diamond-pin` scale crisp (`1,2x`) | Mata mudah melacak pasangan judul ↔ kapsul ↔ pelaksanaan |
-| Drawer, modal & filter popover | **Spring sheet** (`ProgramDrawer`), **step height morph** (`Editor <-> Tinjau Dampak`), **origin-aware popover** (`scale 0,97->1`, `130 ms`) | Transisi terkontrol tanpa loncatan layout atau lock scroll |
+| Drawer, modal & filter popover | **Spring sheet** (`ProgramDrawer`), **origin-aware popover** (`scale 0,97->1`, `120 ms`), sinkronisasi hover baris Timeline | Transisi terkontrol tanpa loncatan layout atau jeda saat ganti filter |
 
-**Disiplin implementasi:** GPU-only (`transform`, `opacity`, `clip-path`, `motion` layout projection), 100% interruptible, durasi cepat (`120–240 ms`), tanpa animasi idle/pulse berulang, dan patuh `prefers-reduced-motion`.
+**Disiplin implementasi:** Hanya 4 gerak fungsional di atas (pergantian filter/tab konten tetap instan/snappy tanpa fade-in delay). GPU-only (`transform`, `opacity`, `clip-path`, `motion` layout projection), 100% interruptible, durasi cepat (`120–220 ms`), tanpa animasi idle/pulse berulang, dan patuh `prefers-reduced-motion`.
 
 ## Akses, keadaan data, dan pemeriksaan desain
 
