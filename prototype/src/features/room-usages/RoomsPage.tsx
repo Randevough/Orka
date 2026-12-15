@@ -15,7 +15,7 @@ import { UnifiedScheduleModal } from './UnifiedScheduleModal'
 
 const periodOptions = [
   { value: '2026/2027', label: '2026 / 2027', description: 'Periode aktif' },
-  { value: '2025/2026', label: '2025 / 2026', description: 'Arsip · hanya baca' },
+  { value: '2025/2026', label: '2025 / 2026', description: 'Arsip (hanya baca)' },
 ]
 
 const roomOptions = [
@@ -52,145 +52,166 @@ export default function RoomsPage() {
       )
     : (roomViews[`${week}:${room}:${org}`] ?? []).map((index) => usageExamples[index])
 
-  return (
-    <>
-      <section className="page-heading" aria-labelledby="rooms-page-title">
-        <div>
-          <p className="page-eyebrow">PEMAKAIAN RUANGAN KAMPUS</p>
-          <h1 id="rooms-page-title">Lihat jadwal ruangan sebelum mengajukan izin.</h1>
-          <p>
-            Slot tanpa catatan bukan jaminan ruangan kosong; tetap cek dan urus izin melalui jalur
-            resmi kampus.
-          </p>
-        </div>
-        <div className="manage-header-actions">
-          {signedIn && !isArchive ? (
-            <Button variant="primary" onClick={() => setAddOpen(true)}>
-              <Icon name="plus" />
-              Catat pemakaian ruangan
-            </Button>
-          ) : !signedIn ? (
-            <Button variant="primary" onClick={() => withViewTransition(() => navigate('/masuk'))}>
-              Masuk sebagai PIC
-              <Icon name="arrow" />
-            </Button>
-          ) : null}
-        </div>
-      </section>
+  const hasFilter = room !== 'all' || org !== 'all'
 
-      <section className="rooms-panel" aria-label="Agenda pemakaian ruangan">
-        <div className="rooms-toolbar">
-          <div className="field">
-            <label htmlFor="rooms-period">Periode akademik</label>
-            <Select
-              id="rooms-period"
-              label="Periode akademik"
-              value={period}
-              onChange={(val) => setPeriod(val as '2026/2027' | '2025/2026')}
-              options={periodOptions}
-            />
+  return (
+    <div className="rooms-workspace">
+      <header className="programs-header-band">
+        <div className="programs-title-row">
+          <div className="programs-title-group">
+            <h1 id="rooms-page-title">Pemakaian Ruangan</h1>
+            {isArchive && <Badge>Arsip (hanya baca)</Badge>}
           </div>
-          {!isArchive && (
+          <div className="manage-header-actions">
+            {signedIn && !isArchive ? (
+              <Button variant="primary" onClick={() => setAddOpen(true)}>
+                <Icon name="plus" />
+                Catat pemakaian ruangan
+              </Button>
+            ) : !signedIn ? (
+              <Button
+                variant="primary"
+                onClick={() => withViewTransition(() => navigate('/masuk'))}
+              >
+                Masuk sebagai PIC
+                <Icon name="arrow" />
+              </Button>
+            ) : null}
+          </div>
+        </div>
+        <p className="programs-summary-line">
+          Slot tanpa catatan bukan jaminan ruangan kosong; tetap cek dan urus izin melalui jalur
+          resmi kampus.
+        </p>
+      </header>
+
+      <div className="rooms-layout">
+        <aside className="rooms-rail" aria-label="Filter pemakaian ruangan">
+          <div className="rooms-rail-card">
             <div className="field">
-              <label htmlFor="rooms-week">Rentang minggu</label>
+              <label htmlFor="rooms-period">Periode akademik</label>
               <Select
-                id="rooms-week"
-                label="Rentang minggu"
-                value={week}
-                onChange={setWeek}
-                options={weekOptions}
+                id="rooms-period"
+                label="Periode akademik"
+                value={period}
+                onChange={(val) => setPeriod(val as '2026/2027' | '2025/2026')}
+                options={periodOptions}
               />
             </div>
-          )}
-          <div className="field">
-            <label htmlFor="rooms-filter">Ruangan</label>
-            <Select
-              id="rooms-filter"
-              label="Filter ruangan"
-              value={room}
-              onChange={setRoom}
-              options={roomOptions}
-            />
+            {!isArchive && (
+              <div className="field">
+                <label htmlFor="rooms-week">Rentang minggu</label>
+                <Select
+                  id="rooms-week"
+                  label="Rentang minggu"
+                  value={week}
+                  onChange={setWeek}
+                  options={weekOptions}
+                />
+              </div>
+            )}
+            <div className="field">
+              <label htmlFor="rooms-filter">Ruangan</label>
+              <Select
+                id="rooms-filter"
+                label="Filter ruangan"
+                value={room}
+                onChange={setRoom}
+                options={roomOptions}
+              />
+            </div>
+            <div className="field">
+              <label htmlFor="rooms-org">Ormawa</label>
+              <Select
+                id="rooms-org"
+                label="Filter ormawa"
+                value={org}
+                onChange={setOrg}
+                options={orgOptions}
+              />
+            </div>
+            {hasFilter && (
+              <Button
+                variant="ghost"
+                onClick={() => {
+                  setRoom('all')
+                  setOrg('all')
+                }}
+              >
+                Reset filter
+              </Button>
+            )}
           </div>
-          <div className="field">
-            <label htmlFor="rooms-org">Ormawa</label>
-            <Select
-              id="rooms-org"
-              label="Filter ormawa"
-              value={org}
-              onChange={setOrg}
-              options={orgOptions}
-            />
-          </div>
-        </div>
 
-        <div className="rooms-list-heading">
-          <div>
+          {!isArchive && (room === 'all' || room === 'aula') && week === 'week1' && (
+            <div className="rooms-closure rooms-closure--rail" role="status">
+              <Icon name="warning" />
+              <div>
+                <strong>Aula Contoh ditutup 20–22 November 2026</strong>
+                <p>
+                  Dicatat BEM berdasarkan informasi perawatan kampus. Pengajuan baru pada rentang
+                  ini diblokir.
+                </p>
+              </div>
+            </div>
+          )}
+        </aside>
+
+        <section className="rooms-canvas" aria-label="Agenda pemakaian ruangan">
+          <div className="rooms-canvas-header">
             <h2>{isArchive ? 'Arsip pemakaian 2025 / 2026' : 'Daftar pemakaian tercatat'}</h2>
-            {isArchive && <Badge>Arsip · hanya baca</Badge>}
+            <span>{items.length} catatan (WIB)</span>
           </div>
-          <span>{items.length} catatan ditampilkan (WIB)</span>
-        </div>
 
-        {!isArchive && (room === 'all' || room === 'aula') && week === 'week1' && (
-          <div className="rooms-closure" role="status">
-            <Icon name="warning" />
-            <div>
-              <strong>Aula Contoh tidak tersedia 20–22 November 2026</strong>
-              <p>
-                Dicatat BEM berdasarkan informasi perawatan kampus. Pengajuan baru pada rentang ini
-                diblokir.
-              </p>
+          <div className="rooms-panel">
+            <div className="rooms-content">
+              {items.length === 0 ? (
+                <div className="page-state">
+                  <Icon name="room" />
+                  <h2>Belum ada pemakaian tercatat</h2>
+                  <p>
+                    Belum ada pemakaian tercatat. Tetap cek dan urus izin melalui jalur resmi
+                    kampus.
+                  </p>
+                </div>
+              ) : (
+                items.map((usage) => (
+                  <article className="usage-card" key={usage.id}>
+                    <div className="usage-date">
+                      <strong>{usage.time}</strong>
+                      <span>{usage.day}</span>
+                    </div>
+                    <div className="usage-body">
+                      <h3>{usage.title}</h3>
+                      <div className="usage-room">
+                        <Icon name="room" />
+                        <span>{roomNames[usage.room]}</span>
+                        {usage.program && <span>— {usage.program}</span>}
+                      </div>
+                      <div className="room-org">
+                        <OrgLogo id={usage.org} />
+                        <span>{organizations[usage.org].name}</span>
+                      </div>
+                      <div className="status-pair">
+                        <Badge tone={roomStatus[usage.status].tone}>
+                          {roomStatus[usage.status].label}
+                        </Badge>
+                        {usage.adjustment && <Badge tone="warning">Perlu penyesuaian</Badge>}
+                        {usage.dispute && <Badge tone="danger">Dalam peninjauan</Badge>}
+                      </div>
+                    </div>
+                    <Button onClick={() => setDetail(usage)}>Detail</Button>
+                  </article>
+                ))
+              )}
             </div>
           </div>
-        )}
-
-        <div className="rooms-content">
-          {items.length === 0 ? (
-            <div className="page-state">
-              <Icon name="room" />
-              <h2>Belum ada pemakaian tercatat</h2>
-              <p>Tetap cek dan urus izin melalui jalur resmi kampus.</p>
-            </div>
-          ) : (
-            items.map((usage) => (
-              <article className="usage-card" key={usage.id}>
-                <div className="usage-date">
-                  <strong>
-                    <Icon name="clock" />
-                    {usage.time}
-                  </strong>
-                  <span>{usage.day}</span>
-                </div>
-                <div className="usage-body">
-                  <h3>{usage.title}</h3>
-                  <div className="usage-room">
-                    <Icon name="room" />
-                    <span>{roomNames[usage.room]}</span>
-                    {usage.program && <span>· {usage.program}</span>}
-                  </div>
-                  <div className="room-org">
-                    <OrgLogo id={usage.org} />
-                    <span>{organizations[usage.org].name}</span>
-                  </div>
-                  <div className="status-pair">
-                    <Badge tone={roomStatus[usage.status].tone}>
-                      {roomStatus[usage.status].label}
-                    </Badge>
-                    {usage.adjustment && <Badge tone="warning">Perlu penyesuaian</Badge>}
-                    {usage.dispute && <Badge tone="danger">Dalam peninjauan</Badge>}
-                  </div>
-                </div>
-                <Button onClick={() => setDetail(usage)}>Detail</Button>
-              </article>
-            ))
-          )}
-        </div>
-      </section>
+        </section>
+      </div>
 
       {detail && <UsageDetail usage={detail} archive={isArchive} onClose={() => setDetail(null)} />}
 
       {addOpen && <UnifiedScheduleModal initialMode="room" onClose={() => setAddOpen(false)} />}
-    </>
+    </div>
   )
 }

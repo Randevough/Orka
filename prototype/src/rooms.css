@@ -358,3 +358,84 @@
     transition: none !important;
   }
 }
+
+/* Redesign: Desktop 2-col asymmetric layout (280px Left Rail + 1fr Right Canvas) */
+.rooms-workspace {
+  display: grid;
+  gap: 24px;
+}
+.rooms-layout {
+  display: grid;
+  grid-template-columns: 280px minmax(0, 1fr);
+  gap: 24px;
+  align-items: start;
+}
+.rooms-rail {
+  position: sticky;
+  top: 84px;
+  display: grid;
+  gap: 14px;
+  min-width: 0;
+}
+.rooms-rail-card {
+  display: grid;
+  gap: 14px;
+  padding: 18px;
+  background: var(--well);
+  border-radius: var(--radius-panel);
+}
+.rooms-rail-card .field {
+  margin: 0;
+}
+.rooms-rail-card .custom-select {
+  width: 100%;
+  background: var(--surface);
+}
+.rooms-closure--rail {
+  margin: 0;
+  border: 1px solid rgb(133 92 9 / 0.18);
+  border-radius: 12px;
+}
+.rooms-canvas {
+  display: grid;
+  gap: 12px;
+  min-width: 0;
+}
+.rooms-canvas-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 0 2px;
+}
+.rooms-canvas-header h2 {
+  font-size: 18px;
+  font-weight: 650;
+  letter-spacing: -0.015em;
+}
+.rooms-canvas-header > span {
+  font-size: var(--font-small);
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+.rooms-canvas .rooms-panel {
+  border-color: var(--hairline);
+  box-shadow: var(--shadow-card);
+}
+.rooms-canvas .usage-card:first-child {
+  border-top: 0;
+}
+.rooms-canvas .usage-date strong {
+  font-size: 17px;
+  font-weight: 650;
+  letter-spacing: -0.01em;
+}
+@media (max-width: 960px) {
+  .rooms-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .rooms-rail {
+    position: static;
+  }
+}

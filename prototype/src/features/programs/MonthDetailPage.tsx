@@ -1,8 +1,6 @@
 import { useState } from 'react'
 import { useNavigate, useParams } from 'react-router'
 import { Badge, Button, Dialog, Icon } from '../../components/ui'
-import { Select } from '../../components/Select'
-import { OrgLogo } from '../../components/Organizations'
 import { filteredMonthOrganizations, monthOrganizations } from '../../components/organizations-data'
 import type { OrgId } from '../../components/organizations-data'
 import { calendarFixtures } from '../../calendar-fixtures'
@@ -15,16 +13,12 @@ import { NotFoundPage } from '../../app/NotFoundPage'
 import { getMonthParam, resolveMonthParam } from '../../lib/months'
 import { withViewTransition } from '../../lib/motion'
 import { ProgramDrawer } from './ProgramDrawer'
-
-const orgOptions = [
-  { value: 'all', label: 'Semua ormawa', icon: <Icon name="filter" /> },
-  { value: 'hima', label: 'Hima A Contoh', icon: <OrgLogo id="hima" /> },
-]
+import { useProgramsOutlet } from './programs-context'
 
 export default function MonthDetailPage() {
   const { bulan } = useParams<{ bulan: string }>()
   const navigate = useNavigate()
-  const [filter, setFilter] = useState('all')
+  const { filter, devMode } = useProgramsOutlet()
   const [program, setProgram] = useState<ProgramDetail | null>(null)
   const [eventDetail, setEventDetail] = useState<EventPreview | null>(null)
 
@@ -34,6 +28,7 @@ export default function MonthDetailPage() {
   }
 
   const isArchive = info.period === '2025/2026'
+  const devQuery = devMode ? '?dev=1' : ''
 
   if (isArchive) {
     const archiveMonth = archiveMonths[info.index]
@@ -44,62 +39,46 @@ export default function MonthDetailPage() {
 
     return (
       <div className="month-detail-page">
-        <Button
-          variant="ghost"
-          className="back-to-year"
-          onClick={() => withViewTransition(() => navigate('/kalender'))}
-        >
-          <Icon name="back" />
-          Kalender tahunan
-        </Button>
-        <div className="detail-page-heading">
-          <div>
-            <p className="page-eyebrow">ARSIP KALENDER PROKER · 2025/2026</p>
-            <h1>
-              {info.name} <span>{info.year}</span>
-            </h1>
-            <div className="status-pair" style={{ marginTop: 8 }}>
-              <Badge>Arsip · hanya baca</Badge>
-            </div>
-          </div>
-          <div className="month-navigation">
+        <div className="month-subbar">
+          <div className="month-subbar-nav">
             <Button
               className="icon-button"
               aria-label="Bulan sebelumnya"
               disabled={info.index === 0}
               onClick={() =>
                 withViewTransition(() =>
-                  navigate(`/kalender/${getMonthParam('2025/2026', info.index - 1)}`),
+                  navigate(`/kalender/${getMonthParam('2025/2026', info.index - 1)}${devQuery}`),
                 )
               }
             >
               <Icon name="back" />
             </Button>
+            <h2>
+              {info.name} <span>{info.year}</span>
+            </h2>
             <Button
               className="icon-button"
               aria-label="Bulan berikutnya"
               disabled={info.index === 11}
               onClick={() =>
                 withViewTransition(() =>
-                  navigate(`/kalender/${getMonthParam('2025/2026', info.index + 1)}`),
+                  navigate(`/kalender/${getMonthParam('2025/2026', info.index + 1)}${devQuery}`),
                 )
               }
             >
               <Icon name="arrow" />
             </Button>
+            <Badge>Arsip (hanya baca)</Badge>
           </div>
+          <Button
+            variant="ghost"
+            onClick={() => withViewTransition(() => navigate(`/kalender${devQuery}`))}
+          >
+            Semua bulan
+          </Button>
         </div>
 
         <section className="calendar-panel" style={{ padding: 24 }}>
-          <div className="filter-controls" style={{ marginBottom: 16 }}>
-            <Select
-              id="archive-month-org"
-              label="Filter ormawa"
-              value={filter}
-              onChange={setFilter}
-              options={orgOptions}
-            />
-          </div>
           {filteredEvents.length === 0 ? (
             <div className="page-state">
               <Icon name="calendar" />
@@ -114,7 +93,6 @@ export default function MonthDetailPage() {
                     <strong>{ev.name}</strong>
                     <div className="agenda-unified-meta">
                       <span>{ev.org}</span>
-                      <span>·</span>
                       <span>{ev.when}</span>
                     </div>
                   </div>
@@ -144,7 +122,7 @@ export default function MonthDetailPage() {
         {eventDetail && (
           <Dialog title={eventDetail.name} onClose={() => setEventDetail(null)}>
             <div className="event-detail">
-              <Badge>Arsip · hanya baca</Badge>
+              <Badge>Arsip (hanya baca)</Badge>
               <p>
                 <strong>Penyelenggara:</strong> {eventDetail.org}
               </p>
@@ -181,29 +159,12 @@ export default function MonthDetailPage() {
         year={info.year}
         fixture={fixture}
         orgIds={orgIds}
-        controls={
-          <div className="filter-controls">
-            <Select
-              id="detail-org-filter"
-              label="Filter ormawa"
-              value={filter}
-              onChange={setFilter}
-              options={orgOptions}
-              className="org-select"
-            />
-            {filter !== 'all' && (
-              <Button variant="ghost" className="reset-filter" onClick={() => setFilter('all')}>
-                Reset
-              </Button>
-            )}
-          </div>
-        }
-        onBack={() => withViewTransition(() => navigate('/kalender'))}
+        onBack={() => withViewTransition(() => navigate(`/kalender${devQuery}`))}
         onPrevious={
           info.index > 0
             ? () =>
                 withViewTransition(() =>
-                  navigate(`/kalender/${getMonthParam('2026/2027', info.index - 1)}`),
+                  navigate(`/kalender/${getMonthParam('2026/2027', info.index - 1)}${devQuery}`),
                 )
             : undefined
         }
@@ -211,7 +172,7 @@ export default function MonthDetailPage() {
           info.index < 11
             ? () =>
                 withViewTransition(() =>
-                  navigate(`/kalender/${getMonthParam('2026/2027', info.index + 1)}`),
+                  navigate(`/kalender/${getMonthParam('2026/2027', info.index + 1)}${devQuery}`),
                 )
             : undefined
         }
@@ -236,7 +197,7 @@ export default function MonthDetailPage() {
             <p>
               <strong>Jadwal:</strong> {eventDetail.when}
             </p>
-            {eventDetail.tentative && <Badge>Tentatif · tanggal belum ditentukan</Badge>}
+            {eventDetail.tentative && <Badge>Tentatif, tanggal belum ditentukan</Badge>}
           </div>
         </Dialog>
       )}

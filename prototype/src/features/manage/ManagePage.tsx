@@ -116,26 +116,23 @@ export default function ManagePage() {
 
   const handleConfirmOne = (id: string, title: string) => {
     setConfirmedIds((prev) => (prev.includes(id) ? prev : [...prev, id]))
-    showToast(`"${title}" diperpanjang 7 hari (168 jam · simulasi).`, 'success')
+    showToast(`"${title}" diperpanjang 7 hari (168 jam).`, 'success')
   }
 
   const handleConfirmAll = () => {
     const ids = confirmableUrgent.map((u) => u.usage.id)
     setConfirmedIds((prev) => Array.from(new Set([...prev, ...ids])))
-    showToast(`${ids.length} rencana dikonfirmasi masih jalan (+168 jam · simulasi).`, 'success')
+    showToast(`${ids.length} rencana dikonfirmasi masih jalan (+168 jam).`, 'success')
   }
 
   const handleInlineStatusChange = (usage: RoomUsage, nextStatus: RoomUsage['status']) => {
-    // Skenario bentrok approved (UF-04): r2 sedang dalam konflik dengan BEM
+    // Skenario bentrok approved: r2 sedang dalam konflik dengan BEM
     if (nextStatus === 'approved' && usage.dispute) {
       setDisputeUsage(usage)
       return
     }
     setStatusMap((prev) => ({ ...prev, [usage.id]: nextStatus }))
-    showToast(
-      `Status "${usage.title}" diubah ke ${roomStatus[nextStatus].label} (simulasi).`,
-      'success',
-    )
+    showToast(`Status "${usage.title}" diubah ke ${roomStatus[nextStatus].label}.`, 'success')
   }
 
   const archiveHimaPrograms = archiveProgramDetails.filter((p) => p.orgIds.includes('hima'))
@@ -145,8 +142,7 @@ export default function ManagePage() {
     <>
       <section className="page-heading" aria-labelledby="manage-page-title">
         <div>
-          <p className="page-eyebrow">JADWAL ORMAWAKU</p>
-          <h1 id="manage-page-title">Proker dan pemakaian ruangan dalam satu ruang kerja.</h1>
+          <h1 id="manage-page-title">Jadwal Ormawaku</h1>
           <div className="manage-identity" style={{ marginTop: 14 }}>
             <OrgLogo id="hima" forceFallback={fallbackLogos} />
             <div>
@@ -269,7 +265,7 @@ export default function ManagePage() {
             </h2>
             <p>
               {isArchive
-                ? 'Periode lampau otomatis hanya baca. Hubungi BEM bila diperlukan koreksi arsip ber-audit (Q-06).'
+                ? 'Periode lampau otomatis hanya baca. Hubungi BEM bila diperlukan koreksi arsip ber-audit.'
                 : 'Klik proker untuk membuka detail & editor 1 pintu, atau perbarui status ruangan langsung di baris.'}
             </p>
           </div>
@@ -555,7 +551,7 @@ export default function ManagePage() {
                 variant="danger"
                 onClick={() => {
                   setStatusMap((prev) => ({ ...prev, [cancelUsage.id]: 'cancelled' }))
-                  showToast(`Pemakaian "${cancelUsage.title}" dibatalkan (simulasi).`, 'success')
+                  showToast(`Pemakaian "${cancelUsage.title}" dibatalkan.`, 'success')
                   setCancelUsage(null)
                 }}
               >
@@ -581,7 +577,7 @@ export default function ManagePage() {
             </div>
             <p className="field-help">
               Status sebelumnya dipertahankan dan catatan masuk antrean peninjauan BEM untuk
-              klarifikasi jalur resmi kampus (D-16, Q-05).
+              klarifikasi jalur resmi kampus.
             </p>
             <div className="wizard-actions">
               <Button onClick={() => setDisputeUsage(null)}>Tutup</Button>
@@ -604,13 +600,13 @@ export default function ManagePage() {
           {!confirmRevoke ? (
             <div className="room-form">
               <p>
-                Pergantian pengurus ormawa memakai akun Google resmi yang sama (D-37). Mengganti
-                password Google saja tidak otomatis mengeluarkan sesi Orka yang masih aktif di
-                perangkat lama.
+                Pergantian pengurus ormawa memakai akun Google resmi yang sama. Mengganti password
+                Google saja tidak otomatis mengeluarkan sesi Orka yang masih aktif di perangkat
+                lama.
               </p>
               <p className="field-help">
                 Gunakan tindakan ini saat serah terima kepengurusan atau bila akses perlu diputus
-                dari semua perangkat (UF-08 / AC-26).
+                dari semua perangkat.
               </p>
               <div className="wizard-actions">
                 <Button onClick={() => setSecurityOpen(false)}>Tutup</Button>
@@ -640,7 +636,7 @@ export default function ManagePage() {
                     setConfirmRevoke(false)
                     setAccount('public')
                     showToast(
-                      'Seluruh sesi aktif akun resmi diakhiri (simulasi). Silakan masuk ulang.',
+                      'Seluruh sesi aktif akun resmi diakhiri. Silakan masuk ulang.',
                       'info',
                     )
                     withViewTransition(() => navigate('/masuk'))

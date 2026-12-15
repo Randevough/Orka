@@ -1,4 +1,5 @@
 import { NavLink, Outlet, useNavigate } from 'react-router'
+import { motion } from 'motion/react'
 import { Button, Icon } from '../components/ui'
 import { useAccess } from './access-context'
 import { withViewTransition } from '../lib/motion'
@@ -34,23 +35,59 @@ export function AppShell() {
               to="/kalender"
               className={({ isActive }) => `nav-link ${isActive ? 'nav-link--active' : ''}`}
             >
-              <Icon name="calendar" />
-              Kalender proker
+              {({ isActive }) => (
+                <>
+                  <Icon name="calendar" />
+                  Kalender proker
+                  {isActive && (
+                    <motion.span
+                      layoutId="main-nav-indicator"
+                      className="nav-link-indicator"
+                      aria-hidden="true"
+                      transition={{ type: 'spring', stiffness: 480, damping: 36 }}
+                    />
+                  )}
+                </>
+              )}
             </NavLink>
             <NavLink
               to="/ruangan"
               className={({ isActive }) => `nav-link ${isActive ? 'nav-link--active' : ''}`}
             >
-              <Icon name="room" />
-              Pemakaian ruangan
+              {({ isActive }) => (
+                <>
+                  <Icon name="room" />
+                  Pemakaian ruangan
+                  {isActive && (
+                    <motion.span
+                      layoutId="main-nav-indicator"
+                      className="nav-link-indicator"
+                      aria-hidden="true"
+                      transition={{ type: 'spring', stiffness: 480, damping: 36 }}
+                    />
+                  )}
+                </>
+              )}
             </NavLink>
             {account !== 'public' && account !== 'bem' && (
               <NavLink
                 to="/kelola"
                 className={({ isActive }) => `nav-link ${isActive ? 'nav-link--active' : ''}`}
               >
-                <Icon name="settings" />
-                Jadwal Ormawaku
+                {({ isActive }) => (
+                  <>
+                    <Icon name="settings" />
+                    Jadwal Ormawaku
+                    {isActive && (
+                      <motion.span
+                        layoutId="main-nav-indicator"
+                        className="nav-link-indicator"
+                        aria-hidden="true"
+                        transition={{ type: 'spring', stiffness: 480, damping: 36 }}
+                      />
+                    )}
+                  </>
+                )}
               </NavLink>
             )}
             {account === 'bem' && (
@@ -58,8 +95,20 @@ export function AppShell() {
                 to="/admin"
                 className={({ isActive }) => `nav-link ${isActive ? 'nav-link--active' : ''}`}
               >
-                <Icon name="settings" />
-                Kelola platform
+                {({ isActive }) => (
+                  <>
+                    <Icon name="settings" />
+                    Kelola platform
+                    {isActive && (
+                      <motion.span
+                        layoutId="main-nav-indicator"
+                        className="nav-link-indicator"
+                        aria-hidden="true"
+                        transition={{ type: 'spring', stiffness: 480, damping: 36 }}
+                      />
+                    )}
+                  </>
+                )}
               </NavLink>
             )}
           </nav>

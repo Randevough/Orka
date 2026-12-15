@@ -5,6 +5,9 @@ import { months } from '../fixtures'
 import { timelinePrograms, missingTimelines } from '../timeline-fixtures'
 import type { ProgramDetail } from '../timeline-types'
 
+// Desember 2026 = kolom 4 (index 3) dalam tahun akademik Sep 2026–Agu 2027.
+const CURRENT_MONTH_INDEX = 3
+
 export function Timeline({
   filter,
   empty,
@@ -18,12 +21,13 @@ export function Timeline({
   return (
     <div className="timeline-view">
       <div className="timeline-intro">
-        <div>
-          <h2>Dari persiapan sampai selesai.</h2>
-          <p>Rentang pengerjaan berbeda dari jadwal pelaksanaan.</p>
-        </div>
+        <p className="timeline-lead">
+          Rentang pengerjaan (kapsul) dipisahkan dari tanggal pelaksanaan (penanda belah ketupat).
+        </p>
         <span className="timeline-key">
-          <span /> Pengerjaan <Icon name="calendar" /> Pelaksanaan
+          <span className="timeline-key-pill" /> Pengerjaan
+          <span className="timeline-key-diamond" /> Pelaksanaan
+          <span className="timeline-key-now" /> Bulan berjalan
         </span>
       </div>
       {!programs.length ? (
@@ -42,60 +46,85 @@ export function Timeline({
           >
             <div className="timeline-table" role="table" aria-label="Pengerjaan proker per bulan">
               <div className="timeline-header" role="row">
-                <span role="columnheader">Proker & penyelenggara</span>
+                <span role="columnheader">Proker &amp; penyelenggara</span>
                 <div className="timeline-months">
-                  {months.map((m) => (
-                    <span role="columnheader" key={m.name}>
+                  {months.map((m, idx) => (
+                    <span
+                      role="columnheader"
+                      key={m.name}
+                      className={idx === CURRENT_MONTH_INDEX ? 'is-current-month' : undefined}
+                    >
                       {m.name.slice(0, 3)}
                       <small>{m.year}</small>
                     </span>
                   ))}
                 </div>
               </div>
-              {programs.map((p) => (
-                <div
-                  className={`timeline-row org-${organizations[p.orgIds[0]].color}`}
-                  role="row"
-                  key={p.id}
-                >
-                  <div className="timeline-identity" role="cell">
-                    <button onClick={() => onOpen(p)}>
-                      <strong>{p.name}</strong>
-                      <span>
-                        <OrgStack ids={p.orgIds} />
-                        {organizations[p.orgIds[0]].name}
-                      </span>
-                    </button>
+              {programs.map((p) => {
+                const isNarrow = p.width === 1
+                return (
+                  <div
+                    className={`timeline-row org-${organizations[p.orgIds[0]].color}`}
+                    role="row"
+                    key={p.id}
+                  >
+                    <div className="timeline-identity" role="cell">
+                      <button onClick={() => onOpen(p)}>
+                        <strong>{p.name}</strong>
+                        <span>
+                          <OrgStack ids={p.orgIds} />
+                          {organizations[p.orgIds[0]].name}
+                        </span>
+                      </button>
+                    </div>
+                    <div className="timeline-track" role="cell">
+                      <span
+                        className="timeline-current-line"
+                        style={{ gridColumn: CURRENT_MONTH_INDEX + 1 }}
+                        aria-hidden="true"
+                      />
+                      {p.column !== null ? (
+                        <>
+                          <button
+                            className={`timeline-bar timeline-bar--capsule ${isNarrow ? 'timeline-bar--narrow' : ''}`}
+                            style={{ gridColumn: `${p.column} / span ${p.width}` }}
+                            onClick={() => onOpen(p)}
+                            title={p.work}
+                            aria-label={`${p.name}. Pengerjaan ${p.work}. ${p.precision}. Buka detail.`}
+                          >
+                            {!isNarrow && <span>{p.work}</span>}
+                          </button>
+                          {isNarrow && p.column < 12 && (
+                            <span
+                              className="timeline-bar-outside-label"
+                              style={{ gridColumn: `${p.column + 1} / span 3` }}
+                              aria-hidden="true"
+                            >
+                              {p.work}
+                            </span>
+                          )}
+                        </>
+                      ) : (
+                        <button className="timeline-unknown" onClick={() => onOpen(p)}>
+                          Timeline belum diisi <Icon name="arrow" />
+                        </button>
+                      )}
+                      {p.markers?.map((marker) => (
+                        <button
+                          key={marker.column}
+                          className={`execution-marker execution-marker--diamond ${marker.tentative ? 'is-tentative' : ''}`}
+                          style={{ gridColumn: marker.column }}
+                          onClick={() => onOpen(p)}
+                          title={`Pelaksanaan: ${marker.label}`}
+                          aria-label={`${p.name}, pelaksanaan ${marker.label}${marker.tentative ? ', tanggal belum ditentukan' : ''}. Buka detail.`}
+                        >
+                          <span className="diamond-pin" aria-hidden="true" />
+                        </button>
+                      ))}
+                    </div>
                   </div>
-                  <div className="timeline-track" role="cell">
-                    {p.column !== null ? (
-                      <button
-                        className="timeline-bar"
-                        style={{ gridColumn: `${p.column} / span ${p.width}` }}
-                        onClick={() => onOpen(p)}
-                        aria-label={`${p.name}. Pengerjaan ${p.work}. ${p.precision}. Buka detail.`}
-                      >
-                        <span>{p.work}</span>
-                      </button>
-                    ) : (
-                      <button className="timeline-unknown" onClick={() => onOpen(p)}>
-                        Timeline belum diisi <Icon name="arrow" />
-                      </button>
-                    )}
-                    {p.markers?.map((marker) => (
-                      <button
-                        key={marker.column}
-                        className={`execution-marker ${marker.tentative ? 'is-tentative' : ''}`}
-                        style={{ gridColumn: marker.column }}
-                        onClick={() => onOpen(p)}
-                        aria-label={`${p.name}, pelaksanaan ${marker.label}${marker.tentative ? ', tanggal belum ditentukan' : ''}. Buka detail.`}
-                      >
-                        <Icon name={marker.tentative ? 'clock' : 'calendar'} />
-                      </button>
-                    ))}
-                  </div>
-                </div>
-              ))}
+                )
+              })}
             </div>
           </div>
           <div className="timeline-mobile">

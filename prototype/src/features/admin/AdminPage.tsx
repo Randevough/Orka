@@ -48,8 +48,8 @@ export default function AdminPage() {
         </span>
         <h1 id="admin-guard-title">Khusus pengelola platform BEM</h1>
         <p>
-          Akun resmi ormawa tidak otomatis memiliki hak pengelola platform (D-37). Gunakan Jadwal
-          Ormawaku untuk mengelola agenda ormawamu.
+          Akun resmi ormawa tidak otomatis memiliki hak pengelola platform. Gunakan Jadwal Ormawaku
+          untuk mengelola agenda ormawamu.
         </p>
         <Button variant="primary" onClick={() => withViewTransition(() => navigate('/kelola'))}>
           Buka Jadwal Ormawaku
@@ -63,11 +63,10 @@ export default function AdminPage() {
     <>
       <section className="page-heading" aria-labelledby="admin-page-title">
         <div>
-          <p className="page-eyebrow">KELOLA PLATFORM · BEM</p>
-          <h1 id="admin-page-title">Tata kelola akun resmi, ruangan, periode, dan peninjauan.</h1>
+          <h1 id="admin-page-title">Kelola Platform</h1>
           <p>
-            CRUD rutin tersimpan langsung dengan toast; aksi berdampak lintas ormawa (penutupan
-            ruangan, pencabutan akun, pengarsipan periode) tetap menampilkan konfirmasi dampak.
+            Tata kelola akun resmi ormawa, ruangan kampus, periode akademik, dan peninjauan
+            sengketa.
           </p>
         </div>
       </section>
@@ -97,7 +96,7 @@ export default function AdminPage() {
                   <Badge tone="warning">2 akun menunggu verifikasi</Badge>
                   <strong>Verifikasi akun resmi ormawa</strong>
                   <p style={{ color: 'var(--muted)', fontSize: 'var(--font-small)' }}>
-                    Hima B Contoh dan UKM Seni Contoh menunggu pengaitan akun Google resmi (Q-02).
+                    Hima B Contoh dan UKM Seni Contoh menunggu pengaitan akun Google resmi.
                   </p>
                 </div>
                 <Button onClick={() => setTab('organizations')}>Kelola akun</Button>
@@ -105,17 +104,17 @@ export default function AdminPage() {
               <article className="agenda-unified-card">
                 <div className="agenda-unified-main">
                   <Badge tone="danger">1 peninjauan izin aktif</Badge>
-                  <strong>Laporan izin bertentangan · Ruang Rapat Contoh</strong>
+                  <strong>Laporan izin bertentangan — Ruang Rapat Contoh</strong>
                   <p style={{ color: 'var(--muted)', fontSize: 'var(--font-small)' }}>
-                    Koreksi sengketa hanya oleh pengelola BEM dan tercatat di audit (Q-05).
+                    Koreksi sengketa hanya oleh pengelola BEM dan tercatat pada riwayat audit.
                   </p>
                 </div>
                 <Button onClick={() => setDisputeOpen(true)}>Tinjau sengketa</Button>
               </article>
               <article className="agenda-unified-card">
                 <div className="agenda-unified-main">
-                  <Badge tone="warning">Penutupan aktif · Aula Contoh</Badge>
-                  <strong>Informasi ruangan tidak tersedia (D-48)</strong>
+                  <Badge tone="warning">Penutupan aktif — Aula Contoh</Badge>
+                  <strong>Informasi ruangan tidak tersedia</strong>
                   <p style={{ color: 'var(--muted)', fontSize: 'var(--font-small)' }}>
                     20–22 November 2026 karena perawatan kampus.
                   </p>
@@ -150,9 +149,7 @@ export default function AdminPage() {
                   {org.status === 'pending' && (
                     <Button
                       variant="primary"
-                      onClick={() =>
-                        showToast(`Akun resmi ${org.name} diverifikasi (simulasi).`, 'success')
-                      }
+                      onClick={() => showToast(`Akun resmi ${org.name} diverifikasi.`, 'success')}
                     >
                       Verifikasi akun
                     </Button>
@@ -193,9 +190,7 @@ export default function AdminPage() {
                     </span>
                   </div>
                   <Button
-                    onClick={() =>
-                      showToast(`Perubahan info ${r.name} tersimpan (simulasi).`, 'success')
-                    }
+                    onClick={() => showToast(`Perubahan info ${r.name} tersimpan.`, 'success')}
                   >
                     Simpan cepat info
                   </Button>
@@ -308,7 +303,7 @@ export default function AdminPage() {
                     showToast('Nama ruangan wajib diisi.', 'danger')
                     return
                   }
-                  showToast(`Ruangan "${roomName.trim()}" disimpan (simulasi).`, 'success')
+                  showToast(`Ruangan "${roomName.trim()}" disimpan.`, 'success')
                   setRoomName('')
                   setRoomLocation('')
                   setRoomFormOpen(false)
@@ -329,8 +324,8 @@ export default function AdminPage() {
               <div>
                 <strong>Cabut akses &amp; akhiri semua sesi aktif {revokeOrgName}?</strong>
                 <p>
-                  Seluruh sesi aktif akun resmi akan diakhiri (AC-26). Data proker dan riwayat
-                  ormawa tetap tersimpan.
+                  Seluruh sesi aktif akun resmi akan diakhiri. Data proker dan riwayat ormawa tetap
+                  tersimpan.
                 </p>
               </div>
             </div>
@@ -340,7 +335,7 @@ export default function AdminPage() {
                 variant="danger"
                 onClick={() => {
                   showToast(
-                    `Akses ${revokeOrgName} dicabut dan semua sesi aktif diakhiri (simulasi audit).`,
+                    `Akses ${revokeOrgName} dicabut dan semua sesi aktif diakhiri.`,
                     'success',
                   )
                   setRevokeOrgName(null)
@@ -359,7 +354,7 @@ export default function AdminPage() {
             <div className="inline-conflict-banner inline-conflict-banner--warning" role="alert">
               <Icon name="warning" />
               <div>
-                <strong>Periode {archivePeriodName} akan menjadi hanya baca (Q-06)</strong>
+                <strong>Periode {archivePeriodName} akan menjadi hanya baca</strong>
                 <p>
                   PIC tidak lagi dapat mengubah proker atau pemakaian pada periode ini. Koreksi
                   setelah arsip hanya melalui jalur khusus BEM dengan audit.
@@ -371,7 +366,7 @@ export default function AdminPage() {
               <Button
                 variant="danger"
                 onClick={() => {
-                  showToast(`Periode ${archivePeriodName} diarsipkan (simulasi).`, 'success')
+                  showToast(`Periode ${archivePeriodName} diarsipkan.`, 'success')
                   setArchivePeriodName(null)
                 }}
               >

@@ -34,6 +34,16 @@ const options: { value: Mode; label: string; description: string }[] = [
   },
 ]
 
+const MONTH_AXIS = ['S', 'O', 'N', 'D', 'J', 'F', 'M', 'A', 'M', 'J', 'J', 'A'] as const
+
+function formatWorkRange(work: string): string {
+  const parts = work.split(/\s*[–—-]\s*/)
+  if (parts.length === 2 && parts[0].trim() === parts[1].trim()) {
+    return parts[0].trim()
+  }
+  return work
+}
+
 export function ProgramDialog({
   program: p,
   onClose,
@@ -79,21 +89,31 @@ export function ProgramDialog({
             <span className="section-kicker">
               <Icon name="clock" /> Pengerjaan
             </span>
-            <h3>{p.work}</h3>
-            <p>{p.precision} · termasuk persiapan</p>
+            <h3>{formatWorkRange(p.work)}</h3>
+            <p>{p.precision}, termasuk persiapan</p>
             {p.column !== null && (
-              <div
-                className="detail-mini-timeline"
-                aria-label={`Pengerjaan dalam periode: ${p.work}`}
-              >
-                <span
-                  style={{ gridColumn: `${p.column} / span ${p.width}` }}
-                  className={p.openEnd ? 'is-open' : ''}
+              <div className="detail-mini-timeline-wrap">
+                <div
+                  className="detail-mini-timeline"
+                  aria-label={`Pengerjaan dalam periode: ${formatWorkRange(p.work)}`}
                 >
-                  {p.before && '←'}
-                  {p.openEnd ? 'Akhir belum pasti' : 'Pengerjaan'}
-                  {p.after && ' →'}
-                </span>
+                  <span
+                    style={{ gridColumn: `${p.column} / span ${p.width}` }}
+                    className={p.openEnd ? 'is-open' : ''}
+                    title={p.openEnd ? 'Akhir pengerjaan belum pasti' : formatWorkRange(p.work)}
+                  />
+                </div>
+                <div className="detail-mini-axis" aria-hidden="true">
+                  {MONTH_AXIS.map((letter, idx) => {
+                    const col = idx + 1
+                    const active = col >= p.column! && col < p.column! + p.width
+                    return (
+                      <span key={`${letter}-${idx}`} className={active ? 'is-active' : undefined}>
+                        {letter}
+                      </span>
+                    )
+                  })}
+                </div>
               </div>
             )}
             {(p.before || p.after) && (

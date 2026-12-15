@@ -22,8 +22,8 @@ describe('Phase 0 Routing', () => {
         <AppRoutes />
       </MemoryRouter>,
     )
-    expect(await screen.findByRole('heading', { name: /Satu kalender/i })).toBeInTheDocument()
-    expect(screen.getByText('September')).toBeInTheDocument()
+    expect(await screen.findByRole('heading', { name: /Kalender Proker/i })).toBeInTheDocument()
+    expect(await screen.findByText('September')).toBeInTheDocument()
     expect(screen.getByText('Agustus')).toBeInTheDocument()
   })
 
@@ -262,6 +262,7 @@ describe('ProgramDrawer Focus, Per-Session Impact & Stale Reload (P0-1, P0-3)', 
         <ProgramDrawer
           program={reviewPrograms.closure}
           canEdit
+          showDevTools
           onClose={() => {
             confirmed = true
           }}
@@ -467,5 +468,65 @@ describe('MonthCalendar Filter Focus Fix (P1)', () => {
     await user.click(filterBtn)
     expect(filterBtn).toHaveTextContent('Ubah filter (hima)')
     expect(document.activeElement).toBe(filterBtn)
+  })
+})
+
+describe('ProgramsLayout Persistent Shell & Clean Copy (?dev=1)', () => {
+  it('keeps Control Strip & SlidingTabs mounted across Ringkasan, Timeline, and Kalender', async () => {
+    const user = userEvent.setup()
+    render(
+      <MemoryRouter initialEntries={['/kalender']}>
+        <AppRoutes />
+      </MemoryRouter>,
+    )
+
+    expect(await screen.findByRole('heading', { name: /Kalender Proker/i })).toBeInTheDocument()
+    const tabGroup = screen.getByRole('group', { name: /Tampilan kalender proker/i })
+    expect(within(tabGroup).getByRole('button', { name: /Ringkasan/i })).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    )
+
+    // Switch to Timeline: same persistent Control Strip stays visible
+    await user.click(within(tabGroup).getByRole('button', { name: /Timeline/i }))
+    expect(
+      await screen.findByRole('table', { name: /Pengerjaan proker per bulan/i }),
+    ).toBeInTheDocument()
+    expect(within(tabGroup).getByRole('button', { name: /Timeline/i })).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    )
+
+    // Switch to Kalender: opens default current month (Desember 2026) inside ProgramsLayout
+    await user.click(within(tabGroup).getByRole('button', { name: /Kalender/i }))
+    expect(
+      await screen.findByRole('heading', { level: 2, name: /^Desember 2026$/i }),
+    ).toBeInTheDocument()
+    expect(screen.getByRole('group', { name: /Tampilan kalender proker/i })).toBe(tabGroup)
+    expect(within(tabGroup).getByRole('button', { name: /Kalender/i })).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    )
+  })
+
+  it('hides Ruang uji UI on normal /kalender and reveals it only with ?dev=1', async () => {
+    const { unmount } = render(
+      <MemoryRouter initialEntries={['/kalender']}>
+        <AppRoutes />
+      </MemoryRouter>,
+    )
+
+    expect(await screen.findByRole('heading', { name: /Kalender Proker/i })).toBeInTheDocument()
+    expect(screen.queryByText(/Ruang uji UI/i)).not.toBeInTheDocument()
+    unmount()
+
+    render(
+      <MemoryRouter initialEntries={['/kalender?dev=1']}>
+        <AppRoutes />
+      </MemoryRouter>,
+    )
+
+    expect(await screen.findByRole('heading', { name: /Kalender Proker/i })).toBeInTheDocument()
+    expect(screen.getByText(/Ruang uji UI/i)).toBeInTheDocument()
   })
 })

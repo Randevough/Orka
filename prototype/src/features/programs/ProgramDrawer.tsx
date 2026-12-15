@@ -12,19 +12,33 @@ import {
 } from './programImpact'
 import type { EditableSession, ImpactSnapshot } from './programImpact'
 
+const MONTH_AXIS = ['S', 'O', 'N', 'D', 'J', 'F', 'M', 'A', 'M', 'J', 'J', 'A'] as const
+
+function formatWorkRange(work: string): string {
+  const parts = work.split(/\s*[–—-]\s*/)
+  if (parts.length === 2 && parts[0].trim() === parts[1].trim()) {
+    return parts[0].trim()
+  }
+  return work
+}
+
 export function ProgramDrawer({
   program,
   onClose,
   canEdit = false,
   archive = false,
+  showDevTools,
 }: {
   program: ProgramDetail
   onClose: () => void
   canEdit?: boolean
   archive?: boolean
+  showDevTools?: boolean
 }) {
   const { showToast } = useToast()
   const editable = canEdit && !archive
+  const devEnabled =
+    showDevTools ?? (typeof window !== 'undefined' && window.location.search.includes('dev=1'))
 
   const [name, setName] = useState(program.name)
   const [work, setWork] = useState(program.work)
@@ -71,7 +85,7 @@ export function ProgramDrawer({
         s.sessionId === sessionId ? { ...s, status: 'Terlaksana', tone: 'success' } : s,
       ),
     )
-    showToast('Sesi ditandai terlaksana (simulasi).', 'success')
+    showToast('Sesi ditandai terlaksana.', 'success')
   }
 
   const handleSave = () => {
@@ -84,7 +98,7 @@ export function ProgramDrawer({
       setShowImpact(true)
       return
     }
-    showToast('Perubahan proker tersimpan tanpa membatalkan ruangan (simulasi).', 'success')
+    showToast('Perubahan proker tersimpan tanpa membatalkan ruangan.', 'success')
     onClose()
   }
 
@@ -92,9 +106,9 @@ export function ProgramDrawer({
     if (staleConflict && !impactSnapshot?.refreshed) return
     const msg = cancelRemaining
       ? executedSessions.length > 0
-        ? `Selesai sebagian — sisa kegiatan & ${displayedAffectedRooms.length} ruangan terkait dibatalkan; sesi terlaksana dipertahankan (simulasi).`
-        : `Sisa kegiatan & ${displayedAffectedRooms.length} pemakaian ruangan terkait dibatalkan (simulasi).`
-      : `Perubahan jadwal & pembatalan ${displayedAffectedRooms.length} pemakaian ruangan terdampak disimpan (simulasi).`
+        ? `Selesai sebagian — sisa kegiatan & ${displayedAffectedRooms.length} ruangan terkait dibatalkan; sesi terlaksana dipertahankan.`
+        : `Sisa kegiatan & ${displayedAffectedRooms.length} pemakaian ruangan terkait dibatalkan.`
+      : `Perubahan jadwal & pembatalan ${displayedAffectedRooms.length} pemakaian ruangan terdampak disimpan.`
     showToast(msg, 'success')
     onClose()
   }
@@ -168,7 +182,7 @@ export function ProgramDrawer({
                         nextVersion,
                       }),
                     )
-                    showToast(`Dampak terbaru (v${nextVersion}) dimuat ulang (simulasi).`, 'info')
+                    showToast(`Dampak terbaru (v${nextVersion}) dimuat ulang.`, 'info')
                   }}
                 >
                   Muat ulang dampak terbaru
@@ -182,20 +196,22 @@ export function ProgramDrawer({
             jalur resmi kampus setelah konfirmasi.
           </p>
 
-          <details className="internal-scenario">
-            <summary>Ruang uji UI</summary>
-            <label className="choice">
-              <input
-                type="checkbox"
-                checked={staleConflict}
-                onChange={(e) => {
-                  setStaleConflict(e.target.checked)
-                  setImpactSnapshot(null)
-                }}
-              />
-              Simulasi konflik versi (stale) saat konfirmasi
-            </label>
-          </details>
+          {devEnabled && (
+            <details className="internal-scenario">
+              <summary>Ruang uji UI</summary>
+              <label className="choice">
+                <input
+                  type="checkbox"
+                  checked={staleConflict}
+                  onChange={(e) => {
+                    setStaleConflict(e.target.checked)
+                    setImpactSnapshot(null)
+                  }}
+                />
+                Simulasi konflik versi (stale) saat konfirmasi
+              </label>
+            </details>
+          )}
 
           <div className="wizard-actions">
             <Button
@@ -249,8 +265,7 @@ export function ProgramDrawer({
 
           <div className="status-pair">
             <Badge tone={program.tone}>{program.status}</Badge>
-            {archive && <Badge>Arsip · hanya baca</Badge>}
-            {!editable && !archive && canEdit === false && <Badge tone="neutral">Mode baca</Badge>}
+            {archive && <Badge>Arsip (hanya baca)</Badge>}
           </div>
 
           {editable ? (
@@ -280,7 +295,7 @@ export function ProgramDrawer({
                   Akhir pengerjaan belum pasti
                 </label>
                 <p className="field-help">
-                  Mengubah rentang pengerjaan saja tidak membatalkan pemakaian ruangan (D-46).
+                  Mengubah rentang pengerjaan saja tidak membatalkan pemakaian ruangan.
                 </p>
               </div>
 
@@ -309,21 +324,35 @@ export function ProgramDrawer({
               <span className="section-kicker">
                 <Icon name="clock" /> Pengerjaan
               </span>
-              <h3>{program.work}</h3>
-              <p>{program.precision} · termasuk persiapan</p>
+              <h3>{formatWorkRange(program.work)}</h3>
+              <p>{program.precision}, termasuk persiapan</p>
               {program.column !== null && (
-                <div
-                  className="detail-mini-timeline"
-                  aria-label={`Pengerjaan dalam periode: ${program.work}`}
-                >
-                  <span
-                    style={{ gridColumn: `${program.column} / span ${program.width}` }}
-                    className={program.openEnd ? 'is-open' : ''}
+                <div className="detail-mini-timeline-wrap">
+                  <div
+                    className="detail-mini-timeline"
+                    aria-label={`Pengerjaan dalam periode: ${formatWorkRange(program.work)}`}
                   >
-                    {program.before && '←'}
-                    {program.openEnd ? 'Akhir belum pasti' : 'Pengerjaan'}
-                    {program.after && ' →'}
-                  </span>
+                    <span
+                      style={{ gridColumn: `${program.column} / span ${program.width}` }}
+                      className={program.openEnd ? 'is-open' : ''}
+                      title={
+                        program.openEnd
+                          ? 'Akhir pengerjaan belum pasti'
+                          : formatWorkRange(program.work)
+                      }
+                    />
+                  </div>
+                  <div className="detail-mini-axis" aria-hidden="true">
+                    {MONTH_AXIS.map((letter, idx) => {
+                      const col = idx + 1
+                      const active = col >= program.column! && col < program.column! + program.width
+                      return (
+                        <span key={`${letter}-${idx}`} className={active ? 'is-active' : undefined}>
+                          {letter}
+                        </span>
+                      )
+                    })}
+                  </div>
                 </div>
               )}
               {(program.before || program.after) && (
@@ -364,15 +393,18 @@ export function ProgramDrawer({
             <div className="session-list">
               {sessions.map((s, idx) => (
                 <div className="session-action-row" key={s.sessionId}>
-                  <div>
-                    <strong>
-                      Sesi {String(idx + 1).padStart(2, '0')} · {s.when}
-                    </strong>
-                    <div className="status-pair" style={{ marginTop: 4 }}>
-                      <Badge tone={s.tone}>{s.status}</Badge>
-                      {s.changed && sessionHasActiveRoom(s.sessionId) && (
-                        <Badge tone="warning">Perlu konfirmasi dampak</Badge>
-                      )}
+                  <div className="session-meta-col">
+                    <span className="session-index">{String(idx + 1).padStart(2, '0')}</span>
+                    <div>
+                      <strong>{s.when.replace(/\s*·\s*/g, ', ')}</strong>
+                      <div className="status-pair" style={{ marginTop: 4 }}>
+                        <Badge tone={s.tone}>{s.status}</Badge>
+                        {s.changed &&
+                          s.status !== 'Terlaksana' &&
+                          sessionHasActiveRoom(s.sessionId) && (
+                            <Badge tone="warning">Perlu konfirmasi dampak</Badge>
+                          )}
+                      </div>
                     </div>
                   </div>
                   {editable && s.status !== 'Dibatalkan' && (

@@ -117,7 +117,7 @@ export function UnifiedScheduleModal({
         return
       }
       if (hasWorkRange && !workStart) {
-        setFormError('Tanggal mulai pengerjaan wajib diisi (Q-10).')
+        setFormError('Tanggal mulai pengerjaan wajib diisi.')
         return
       }
       if (hasBlockedRoom) {
@@ -127,8 +127,8 @@ export function UnifiedScheduleModal({
       const linkedRoomCount = sessions.filter((s) => s.precision === 'date' && s.includeRoom).length
       const summary =
         linkedRoomCount > 0
-          ? `Proker "${name.trim()}" dan ${linkedRoomCount} pemakaian ruangan terpisah tersimpan (simulasi).`
-          : `Proker "${name.trim()}" tersimpan (simulasi).`
+          ? `Proker "${name.trim()}" dan ${linkedRoomCount} pemakaian ruangan terpisah tersimpan.`
+          : `Proker "${name.trim()}" tersimpan.`
       showToast(summary, 'success')
       onSaved?.(summary)
       onClose()
@@ -143,7 +143,7 @@ export function UnifiedScheduleModal({
       setFormError('Ruangan tidak tersedia atau beririsan dengan izin disetujui.')
       return
     }
-    const summary = `Pemakaian ${roomNames[standaloneRoom]} untuk "${purpose.trim()}" dicatat sebagai Rencana (simulasi).`
+    const summary = `Pemakaian ${roomNames[standaloneRoom]} untuk "${purpose.trim()}" dicatat sebagai Rencana.`
     showToast(summary, 'success')
     onSaved?.(summary)
     onClose()
@@ -447,10 +447,7 @@ export function UnifiedScheduleModal({
                                   result={conflict}
                                   showVerifiedContact
                                   onContactPreview={(org) =>
-                                    showToast(
-                                      `Kontak WhatsApp PIC ${org} dibuka (simulasi).`,
-                                      'info',
-                                    )
+                                    showToast(`Kontak WhatsApp PIC ${org} dibuka.`, 'info')
                                   }
                                 />
                               )}
@@ -546,9 +543,7 @@ export function UnifiedScheduleModal({
             <InlineConflictBanner
               result={standaloneConflict}
               showVerifiedContact
-              onContactPreview={(org) =>
-                showToast(`Kontak WhatsApp PIC ${org} dibuka (simulasi).`, 'info')
-              }
+              onContactPreview={(org) => showToast(`Kontak WhatsApp PIC ${org} dibuka.`, 'info')}
             />
 
             <p className="field-help">
