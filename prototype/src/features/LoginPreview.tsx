@@ -37,10 +37,19 @@ const messages: Record<string, { title: string; text: string }> = {
     text: 'Kamu tetap dapat melihat kalender tanpa masuk, atau mencoba masuk kembali.',
   },
 }
-export function LoginPreview({ onContinue }: { onContinue: (access: AccountPreview) => void }) {
+export function LoginPreview({
+  onContinue,
+  devMode,
+}: {
+  onContinue: (access: AccountPreview) => void
+  devMode?: boolean
+}) {
   const [choice, setChoice] = useState('active')
   const [attempted, setAttempted] = useState(false)
   const [tools, setTools] = useState(false)
+  const devEnabled =
+    devMode ?? (typeof window !== 'undefined' && window.location.search.includes('dev=1'))
+
   return (
     <div className="login-preview">
       <span className="login-art">
@@ -55,13 +64,12 @@ export function LoginPreview({ onContinue }: { onContinue: (access: AccountPrevi
         {attempted && (choice === 'failed' || choice === 'cancelled')
           ? 'Coba masuk lagi'
           : 'Masuk dengan Google'}
-        <Icon name="arrow" />
       </Button>
       {attempted && (
         <div className="feedback-panel" role="status">
           <Icon name="info" />
           <span>
-            <strong>Simulasi akses · {messages[choice].title}</strong>
+            <strong>{messages[choice].title}</strong>
             {messages[choice].text}
           </span>
         </div>
@@ -73,40 +81,41 @@ export function LoginPreview({ onContinue }: { onContinue: (access: AccountPrevi
             : choice === 'active'
               ? 'Buka kelola ormawa'
               : 'Lihat status akses'}
-          <Icon name="arrow" />
         </Button>
       )}
       <p className="field-help">Melihat kalender tetap bisa tanpa masuk.</p>
-      <div className="manage-login-review">
-        <button
-          className="tools-toggle"
-          aria-expanded={tools}
-          aria-controls="login-review"
-          onClick={() => setTools(!tools)}
-        >
-          <span>
-            <Icon name="settings" />
-            Ruang uji akses
-          </span>
-          <Icon name="down" />
-        </button>
-        {tools && (
-          <div id="login-review" className="field">
-            <label htmlFor="access-choice">Skenario masuk</label>
-            <Select
-              id="access-choice"
-              label="Skenario masuk"
-              value={choice}
-              onChange={(value) => {
-                setChoice(value)
-                setAttempted(false)
-              }}
-              options={choices}
-            />
-            <p className="field-help">Simulasi UI tanpa Google atau pemberian kewenangan nyata.</p>
-          </div>
-        )}
-      </div>
+      {devEnabled && (
+        <div className="manage-login-review">
+          <button
+            type="button"
+            className="tools-toggle"
+            aria-expanded={tools}
+            aria-controls="login-review"
+            onClick={() => setTools(!tools)}
+          >
+            <span>
+              <Icon name="settings" />
+              Ruang uji akses
+            </span>
+            <Icon name="down" />
+          </button>
+          {tools && (
+            <div id="login-review" className="field">
+              <label htmlFor="access-choice">Skenario masuk</label>
+              <Select
+                id="access-choice"
+                label="Skenario masuk"
+                value={choice}
+                onChange={(value) => {
+                  setChoice(value)
+                  setAttempted(false)
+                }}
+                options={choices}
+              />
+            </div>
+          )}
+        </div>
+      )}
     </div>
   )
 }

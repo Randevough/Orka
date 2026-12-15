@@ -78,7 +78,7 @@ export const reviewPrograms: Record<string, ProgramDetail> = {
     work: 'September – Desember 2026',
     precision: 'Perkiraan bulan',
     before: false,
-    status: 'Selesai sebagian—sisa dibatalkan',
+    status: 'Selesai sebagian · sisa dibatalkan',
     tone: 'warning',
     occurrences: [
       {

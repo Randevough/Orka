@@ -2,7 +2,6 @@ import { useState } from 'react'
 import { useNavigate } from 'react-router'
 import { Badge, Button, Icon } from '../../components/ui'
 import { Select } from '../../components/Select'
-import { OrgLogo } from '../../components/Organizations'
 import { organizations } from '../../components/organizations-data'
 import { roomStatus } from '../../fixtures'
 import { roomNames, roomViews, usageExamples } from '../../room-fixtures'
@@ -18,8 +17,8 @@ const periodOptions = [
   { value: '2025/2026', label: '2025 / 2026', description: 'Arsip (hanya baca)' },
 ]
 
-const roomOptions = [
-  { value: 'all', label: 'Semua ruangan' },
+const roomPills = [
+  { value: 'all', label: 'Semua' },
   { value: 'aula', label: roomNames.aula },
   { value: 'rapat', label: roomNames.rapat },
 ]
@@ -33,6 +32,17 @@ const orgOptions = [
   { value: 'all', label: 'Semua ormawa' },
   { value: 'hima', label: 'Hima A Contoh' },
 ]
+
+function groupByDay(list: RoomUsage[]): { day: string; usages: RoomUsage[] }[] {
+  const groups: { day: string; usages: RoomUsage[] }[] = []
+  for (const usage of list) {
+    const label = usage.day || usage.date
+    const existing = groups.find((g) => g.day === label)
+    if (existing) existing.usages.push(usage)
+    else groups.push({ day: label, usages: [usage] })
+  }
+  return groups
+}
 
 export default function RoomsPage() {
   const navigate = useNavigate()
@@ -52,6 +62,7 @@ export default function RoomsPage() {
       )
     : (roomViews[`${week}:${room}:${org}`] ?? []).map((index) => usageExamples[index])
 
+  const grouped = groupByDay(items)
   const hasFilter = room !== 'all' || org !== 'all'
 
   return (
@@ -70,11 +81,10 @@ export default function RoomsPage() {
               </Button>
             ) : !signedIn ? (
               <Button
-                variant="primary"
+                variant="secondary"
                 onClick={() => withViewTransition(() => navigate('/masuk'))}
               >
                 Masuk sebagai PIC
-                <Icon name="arrow" />
               </Button>
             ) : null}
           </div>
@@ -89,7 +99,23 @@ export default function RoomsPage() {
         <aside className="rooms-rail" aria-label="Filter pemakaian ruangan">
           <div className="rooms-rail-card">
             <div className="field">
-              <label htmlFor="rooms-period">Periode akademik</label>
+              <span className="field-label-inline">Ruangan</span>
+              <div className="room-pill-group" role="group" aria-label="Filter ruangan">
+                {roomPills.map((opt) => (
+                  <button
+                    key={opt.value}
+                    type="button"
+                    className={`room-filter-pill ${room === opt.value ? 'is-active' : ''}`}
+                    aria-pressed={room === opt.value}
+                    onClick={() => setRoom(opt.value)}
+                  >
+                    {opt.label}
+                  </button>
+                ))}
+              </div>
+            </div>
+            <div className="field">
+              <label htmlFor="rooms-period">Periode</label>
               <Select
                 id="rooms-period"
                 label="Periode akademik"
@@ -100,7 +126,7 @@ export default function RoomsPage() {
             </div>
             {!isArchive && (
               <div className="field">
-                <label htmlFor="rooms-week">Rentang minggu</label>
+                <label htmlFor="rooms-week">Minggu</label>
                 <Select
                   id="rooms-week"
                   label="Rentang minggu"
@@ -110,16 +136,6 @@ export default function RoomsPage() {
                 />
               </div>
             )}
-            <div className="field">
-              <label htmlFor="rooms-filter">Ruangan</label>
-              <Select
-                id="rooms-filter"
-                label="Filter ruangan"
-                value={room}
-                onChange={setRoom}
-                options={roomOptions}
-              />
-            </div>
             <div className="field">
               <label htmlFor="rooms-org">Ormawa</label>
               <Select
@@ -164,7 +180,7 @@ export default function RoomsPage() {
           </div>
 
           <div className="rooms-panel">
-            <div className="rooms-content">
+            <div className="rooms-ledger">
               {items.length === 0 ? (
                 <div className="page-state">
                   <Icon name="room" />
@@ -175,33 +191,45 @@ export default function RoomsPage() {
                   </p>
                 </div>
               ) : (
-                items.map((usage) => (
-                  <article className="usage-card" key={usage.id}>
-                    <div className="usage-date">
-                      <strong>{usage.time}</strong>
-                      <span>{usage.day}</span>
+                grouped.map((group) => (
+                  <div className="ledger-day-group" key={group.day}>
+                    <h3 className="ledger-day-heading">{group.day}</h3>
+                    <div className="ledger-day-rows">
+                      {group.usages.map((usage) => {
+                        const tone = usage.dispute
+                          ? 'danger'
+                          : usage.adjustment
+                            ? 'warning'
+                            : roomStatus[usage.status].tone
+                        return (
+                          <button
+                            type="button"
+                            className={`ledger-row ledger-row--${tone}`}
+                            key={usage.id}
+                            onClick={() => setDetail(usage)}
+                            aria-label={`${usage.title}, ${roomNames[usage.room]}, ${usage.time} WIB, ${roomStatus[usage.status].label}. Buka detail.`}
+                          >
+                            <span className="ledger-time">{usage.time}</span>
+                            <span className="ledger-main">
+                              <strong>{usage.title}</strong>
+                              <span className="ledger-meta">
+                                {roomNames[usage.room]} · {organizations[usage.org].name}
+                                {usage.program ? ` · ${usage.program}` : ''}
+                              </span>
+                            </span>
+                            <span className="ledger-status">
+                              <Badge tone={roomStatus[usage.status].tone}>
+                                {roomStatus[usage.status].label}
+                              </Badge>
+                              {usage.adjustment && <Badge tone="warning">Perlu penyesuaian</Badge>}
+                              {usage.dispute && <Badge tone="danger">Peninjauan</Badge>}
+                              <Icon name="chevron" />
+                            </span>
+                          </button>
+                        )
+                      })}
                     </div>
-                    <div className="usage-body">
-                      <h3>{usage.title}</h3>
-                      <div className="usage-room">
-                        <Icon name="room" />
-                        <span>{roomNames[usage.room]}</span>
-                        {usage.program && <span>— {usage.program}</span>}
-                      </div>
-                      <div className="room-org">
-                        <OrgLogo id={usage.org} />
-                        <span>{organizations[usage.org].name}</span>
-                      </div>
-                      <div className="status-pair">
-                        <Badge tone={roomStatus[usage.status].tone}>
-                          {roomStatus[usage.status].label}
-                        </Badge>
-                        {usage.adjustment && <Badge tone="warning">Perlu penyesuaian</Badge>}
-                        {usage.dispute && <Badge tone="danger">Dalam peninjauan</Badge>}
-                      </div>
-                    </div>
-                    <Button onClick={() => setDetail(usage)}>Detail</Button>
-                  </article>
+                  </div>
                 ))
               )}
             </div>

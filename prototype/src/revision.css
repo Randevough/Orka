@@ -1,27 +1,27 @@
 .org-blue {
-  --org-bg: #f8f7f3;
-  --org-ink: #002fa7;
-  --org-line: #8b9fce;
+  --org-bg: #f8f8f7;
+  --org-ink: #135e46;
+  --org-line: #8ab8a8;
 }
 .org-violet {
-  --org-bg: #f8f7f3;
-  --org-ink: #002fa7;
-  --org-line: #8b9fce;
+  --org-bg: #f8f8f7;
+  --org-ink: #27415e;
+  --org-line: #9cb0c4;
 }
 .org-rose {
-  --org-bg: #f8f7f3;
-  --org-ink: #002fa7;
-  --org-line: #8b9fce;
+  --org-bg: #f8f8f7;
+  --org-ink: #7c2d3e;
+  --org-line: #cca0aa;
 }
 .org-ochre {
-  --org-bg: #f8f7f3;
-  --org-ink: #002fa7;
-  --org-line: #8b9fce;
+  --org-bg: #f8f8f7;
+  --org-ink: #6f4b10;
+  --org-line: #c7b189;
 }
 .org-teal {
-  --org-bg: #f8f7f3;
-  --org-ink: #002fa7;
-  --org-line: #8b9fce;
+  --org-bg: #f8f8f7;
+  --org-ink: #141514;
+  --org-line: #9a9c9a;
 }
 .org-logo {
   display: inline-flex;
@@ -154,38 +154,43 @@
   color: var(--text);
 }
 .select-panel {
-  background: white;
+  position: fixed;
+  background: var(--surface);
   color: var(--text);
-  border: 1px solid var(--border);
+  border: 1px solid var(--hairline-strong);
   border-radius: 11px;
-  padding: 8px;
+  padding: 6px;
   box-shadow:
-    0 12px 32px rgb(20 30 30 / 0.12),
-    0 2px 5px rgb(20 30 30 / 0.04);
-  min-width: var(--radix-select-trigger-width);
+    0 12px 32px rgb(20 21 20 / 0.12),
+    0 2px 5px rgb(20 21 20 / 0.04);
   max-width: min(340px, calc(100vw - 24px));
-  max-height: min(320px, var(--radix-select-content-available-height));
-  overflow: hidden;
-  z-index: 50;
-  transform-origin: var(--radix-select-content-transform-origin);
-  animation: select-in 140ms ease-out;
+  max-height: min(320px, calc(100dvh - 32px));
+  overflow-y: auto;
+  z-index: 60;
+  transform-origin: top left;
+  animation: select-in 140ms var(--ease-out);
 }
 .select-viewport {
-  padding: 4px 0;
+  padding: 2px 0;
+  display: grid;
+  gap: 2px;
 }
 .select-option {
   display: flex;
   gap: 10px;
   align-items: center;
-  padding: 14px;
-  margin: 4px 0;
-  border-radius: 6px;
-  min-height: 52px;
+  width: 100%;
+  text-align: left;
+  background: transparent;
+  padding: 10px 12px;
+  border-radius: 7px;
+  min-height: 44px;
   position: relative;
   cursor: pointer;
   user-select: none;
-  font-size: var(--font-body);
-  line-height: 1.5;
+  font-size: var(--font-label);
+  line-height: 1.45;
+  color: var(--text);
   outline: none;
   border: 1px solid transparent;
 }
@@ -411,15 +416,27 @@
   font-size: var(--font-small);
   font-variant-numeric: tabular-nums;
 }
-.date-cell > button > span {
-  width: 27px;
-  height: 27px;
+.date-number-wrap {
+  position: relative;
+  width: 28px;
+  height: 28px;
   display: grid;
   place-items: center;
   border-radius: 7px;
 }
+.date-pill-bg {
+  position: absolute;
+  inset: 0;
+  border-radius: 7px;
+  background: var(--accent);
+  z-index: 0;
+}
+.date-number-label {
+  position: relative;
+  z-index: 1;
+}
 .date-cell > button:hover:not(:disabled) {
-  background: #f8faf9;
+  background: rgb(19 94 70 / 0.04);
 }
 .date-cell > button:focus-visible {
   outline-offset: -3px;
@@ -427,9 +444,9 @@
 .date-cell--selected {
   background: var(--accent-soft);
 }
-.date-cell--selected > button > span {
-  background: var(--focus);
-  color: white;
+.date-cell--selected .date-number-label {
+  color: var(--on-primary);
+  font-weight: 620;
 }
 .date-cell--outside {
   background: #fafbfc;
@@ -895,14 +912,42 @@
   font-weight: 650;
   letter-spacing: -0.015em;
 }
+.selected-day-content {
+  display: grid;
+  gap: 14px;
+}
 .selected-day-list {
   display: grid;
-  gap: 10px;
+  gap: 8px;
 }
-.date-cell--selected > button {
-  background: var(--primary);
-  color: var(--on-primary);
-  border-radius: 8px;
+.selected-day-list .agenda-event {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 4px 10px;
+  padding: 12px 10px;
+  border: 1px solid var(--hairline);
+  border-radius: 10px;
+  background: var(--page);
+}
+.selected-day-list .agenda-event:hover {
+  background: var(--well);
+}
+.selected-day-list .agenda-date {
+  grid-column: 1 / -1;
+  width: auto;
+  font-size: 12.5px;
+  color: var(--muted);
+}
+.selected-day-list .agenda-event-copy {
+  grid-column: 1;
+}
+.selected-day-list .agenda-event .org-stack {
+  display: none;
+}
+.selected-day-list .agenda-event > .icon {
+  grid-column: 2;
+  justify-self: end;
 }
 @media (max-width: 1023px) {
   .month-split-layout {

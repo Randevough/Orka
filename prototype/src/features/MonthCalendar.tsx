@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import type { ReactNode } from 'react'
+import { AnimatePresence, motion } from 'motion/react'
 import { Badge, Button, Icon } from '../components/ui'
 import { SlidingTabs } from '../components/ui/SlidingTabs'
 import { OrgLogo, OrgStack } from '../components/Organizations'
@@ -231,7 +232,17 @@ export function MonthCalendar({
                                 dayRefs.current[next]?.focus()
                               }}
                             >
-                              <span>{day.day}</span>
+                              <span className="date-number-wrap">
+                                {dayIndex === index && !day.outside && (
+                                  <motion.span
+                                    layoutId="selected-day-pill"
+                                    className="date-pill-bg"
+                                    aria-hidden="true"
+                                    transition={{ type: 'spring', stiffness: 520, damping: 36 }}
+                                  />
+                                )}
+                                <span className="date-number-label">{day.day}</span>
+                              </span>
                             </button>
                           </div>
                         )
@@ -309,25 +320,36 @@ export function MonthCalendar({
             aria-label={selected ? `Jadwal ${selected.label}` : 'Detail hari terpilih'}
           >
             <div className="selected-day-card">
-              <div className="selected-day-heading">
-                <h3>{selected ? selected.label : 'Pilih tanggal'}</h3>
-                {selected && <Badge>{selected.events.length} jadwal</Badge>}
-              </div>
-              {selected ? (
-                selected.events.length ? (
-                  <div className="selected-day-list">
-                    {selected.events.map((index) => (
-                      <AgendaEvent event={fixture.events[index]} key={index} onOpen={onOpen} />
-                    ))}
+              <AnimatePresence mode="wait" initial={false}>
+                <motion.div
+                  key={selected ? selected.label : 'empty'}
+                  initial={{ opacity: 0 }}
+                  animate={{ opacity: 1 }}
+                  exit={{ opacity: 0 }}
+                  transition={{ duration: 0.14 }}
+                  className="selected-day-content"
+                >
+                  <div className="selected-day-heading">
+                    <h3>{selected ? selected.label : 'Pilih tanggal'}</h3>
+                    {selected && <Badge>{selected.events.length} jadwal</Badge>}
                   </div>
-                ) : (
-                  <p className="muted-copy">Belum ada proker tercatat untuk tanggal ini.</p>
-                )
-              ) : (
-                <p className="muted-copy">
-                  Klik tanggal pada kalender untuk melihat seluruh proker di hari tersebut.
-                </p>
-              )}
+                  {selected ? (
+                    selected.events.length ? (
+                      <div className="selected-day-list">
+                        {selected.events.map((index) => (
+                          <AgendaEvent event={fixture.events[index]} key={index} onOpen={onOpen} />
+                        ))}
+                      </div>
+                    ) : (
+                      <p className="muted-copy">Belum ada proker tercatat untuk tanggal ini.</p>
+                    )
+                  ) : (
+                    <p className="muted-copy">
+                      Klik tanggal pada kalender untuk melihat seluruh proker di hari tersebut.
+                    </p>
+                  )}
+                </motion.div>
+              </AnimatePresence>
             </div>
           </aside>
         </div>

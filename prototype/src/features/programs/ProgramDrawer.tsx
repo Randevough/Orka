@@ -106,7 +106,7 @@ export function ProgramDrawer({
     if (staleConflict && !impactSnapshot?.refreshed) return
     const msg = cancelRemaining
       ? executedSessions.length > 0
-        ? `Selesai sebagian — sisa kegiatan & ${displayedAffectedRooms.length} ruangan terkait dibatalkan; sesi terlaksana dipertahankan.`
+        ? `Selesai sebagian: sisa kegiatan & ${displayedAffectedRooms.length} ruangan terkait dibatalkan; sesi terlaksana dipertahankan.`
         : `Sisa kegiatan & ${displayedAffectedRooms.length} pemakaian ruangan terkait dibatalkan.`
       : `Perubahan jadwal & pembatalan ${displayedAffectedRooms.length} pemakaian ruangan terdampak disimpan.`
     showToast(msg, 'success')
@@ -419,52 +419,59 @@ export function ProgramDrawer({
                         </Button>
                       )}
                       {s.status !== 'Terlaksana' && (
-                        <OverflowMenu
-                          label={`Aksi sesi ${idx + 1}`}
-                          items={[
-                            {
-                              label: 'Ubah jadwal sesi',
-                              onSelect: () => {
+                        <>
+                          <Button
+                            onClick={() => {
+                              if (rescheduleId === s.sessionId) {
+                                setRescheduleId(null)
+                              } else {
                                 setRescheduleId(s.sessionId)
                                 setRescheduleWhen(s.when)
+                              }
+                            }}
+                          >
+                            Ubah jadwal
+                          </Button>
+                          <OverflowMenu
+                            label={`Aksi sesi ${idx + 1}`}
+                            items={[
+                              {
+                                label: 'Tunda (tanggal belum pasti)',
+                                onSelect: () =>
+                                  setSessions((prev) =>
+                                    prev.map((item) =>
+                                      item.sessionId === s.sessionId
+                                        ? {
+                                            ...item,
+                                            when: 'Tanggal pengganti belum ditentukan',
+                                            status: 'Ditunda',
+                                            tone: 'warning',
+                                            changed: 'postponed',
+                                          }
+                                        : item,
+                                    ),
+                                  ),
                               },
-                            },
-                            {
-                              label: 'Tunda (tanggal belum pasti)',
-                              onSelect: () =>
-                                setSessions((prev) =>
-                                  prev.map((item) =>
-                                    item.sessionId === s.sessionId
-                                      ? {
-                                          ...item,
-                                          when: 'Tanggal pengganti belum ditentukan',
-                                          status: 'Ditunda',
-                                          tone: 'warning',
-                                          changed: 'postponed',
-                                        }
-                                      : item,
+                              {
+                                label: 'Batalkan sesi ini',
+                                danger: true,
+                                onSelect: () =>
+                                  setSessions((prev) =>
+                                    prev.map((item) =>
+                                      item.sessionId === s.sessionId
+                                        ? {
+                                            ...item,
+                                            status: 'Dibatalkan',
+                                            tone: 'neutral',
+                                            changed: 'cancelled',
+                                          }
+                                        : item,
+                                    ),
                                   ),
-                                ),
-                            },
-                            {
-                              label: 'Batalkan sesi ini',
-                              danger: true,
-                              onSelect: () =>
-                                setSessions((prev) =>
-                                  prev.map((item) =>
-                                    item.sessionId === s.sessionId
-                                      ? {
-                                          ...item,
-                                          status: 'Dibatalkan',
-                                          tone: 'neutral',
-                                          changed: 'cancelled',
-                                        }
-                                      : item,
-                                  ),
-                                ),
-                            },
-                          ]}
-                        />
+                              },
+                            ]}
+                          />
+                        </>
                       )}
                     </div>
                   )}
@@ -484,20 +491,15 @@ export function ProgramDrawer({
                       <input
                         id="reschedule-session-input"
                         value={rescheduleWhen}
-                        onChange={(e) => setRescheduleWhen(e.target.value)}
-                      />
-                    </div>
-                    <div className="wizard-actions">
-                      <Button onClick={() => setRescheduleId(null)}>Batal</Button>
-                      <Button
-                        variant="primary"
-                        onClick={() => {
+                        onChange={(e) => {
+                          const nextVal = e.target.value
+                          setRescheduleWhen(nextVal)
                           setSessions((prev) =>
                             prev.map((item) =>
                               item.sessionId === rescheduleId
                                 ? {
                                     ...item,
-                                    when: rescheduleWhen || item.when,
+                                    when: nextVal || item.when,
                                     status: 'Jadwal diubah',
                                     tone: 'info',
                                     changed: 'rescheduled',
@@ -505,12 +507,12 @@ export function ProgramDrawer({
                                 : item,
                             ),
                           )
-                          setRescheduleId(null)
                         }}
-                      >
-                        Terapkan jadwal sesi
-                      </Button>
+                      />
                     </div>
+                    <p className="field-help">
+                      Perubahan langsung masuk ke draf dan diterapkan saat klik Simpan perubahan.
+                    </p>
                   </div>
                 )}
               </div>

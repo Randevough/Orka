@@ -8,6 +8,20 @@ import type { ProgramDetail } from '../timeline-types'
 // Desember 2026 = kolom 4 (index 3) dalam tahun akademik Sep 2026–Agu 2027.
 const CURRENT_MONTH_INDEX = 3
 
+function formatRunwayLabel(work: string): string {
+  const parts = work.split(/\s*[–—-]\s*/).map((part) => part.trim())
+  const abbrev = (chunk: string) => {
+    const word = chunk.split(/\s+/)[0] ?? chunk
+    return word.slice(0, 3)
+  }
+  if (parts.length === 2) {
+    const start = abbrev(parts[0])
+    const end = abbrev(parts[1])
+    return start === end ? start : `${start}–${end}`
+  }
+  return abbrev(work)
+}
+
 export function Timeline({
   filter,
   empty,
@@ -22,13 +36,30 @@ export function Timeline({
     <div className="timeline-view">
       <div className="timeline-intro">
         <p className="timeline-lead">
-          Rentang pengerjaan (kapsul) dipisahkan dari tanggal pelaksanaan (penanda belah ketupat).
+          Rentang pengerjaan (jalur hijau) dipisahkan dari tanggal pelaksanaan (penanda belah
+          ketupat).
         </p>
-        <span className="timeline-key">
-          <span className="timeline-key-pill" /> Pengerjaan
-          <span className="timeline-key-diamond" /> Pelaksanaan
-          <span className="timeline-key-now" /> Bulan berjalan
-        </span>
+        <div className="timeline-key" aria-label="Legenda timeline">
+          <span className="timeline-key-item">
+            <span className="timeline-key-pill" aria-hidden="true" />
+            Pengerjaan
+          </span>
+          <span className="timeline-key-item">
+            <span className="timeline-key-diamond" aria-hidden="true" />
+            Pelaksanaan
+          </span>
+          <span className="timeline-key-item">
+            <span
+              className="timeline-key-diamond timeline-key-diamond--tentative"
+              aria-hidden="true"
+            />
+            Tentatif
+          </span>
+          <span className="timeline-key-item">
+            <span className="timeline-key-now" aria-hidden="true" />
+            Bulan ini
+          </span>
+        </div>
       </div>
       {!programs.length ? (
         <div className="page-state">
@@ -42,7 +73,7 @@ export function Timeline({
             className="timeline-scroll"
             tabIndex={0}
             role="region"
-            aria-label="Timeline pengerjaan, geser horizontal untuk melihat seluruh bulan"
+            aria-label="Timeline pengerjaan proker, gulir untuk melihat seluruh baris dan bulan"
           >
             <div className="timeline-table" role="table" aria-label="Pengerjaan proker per bulan">
               <div className="timeline-header" role="row">
@@ -61,7 +92,7 @@ export function Timeline({
                 </div>
               </div>
               {programs.map((p) => {
-                const isNarrow = p.width === 1
+                const runwayLabel = formatRunwayLabel(p.work)
                 return (
                   <div
                     className={`timeline-row org-${organizations[p.orgIds[0]].color}`}
@@ -69,7 +100,7 @@ export function Timeline({
                     key={p.id}
                   >
                     <div className="timeline-identity" role="cell">
-                      <button onClick={() => onOpen(p)}>
+                      <button type="button" onClick={() => onOpen(p)}>
                         <strong>{p.name}</strong>
                         <span>
                           <OrgStack ids={p.orgIds} />
@@ -84,38 +115,33 @@ export function Timeline({
                         aria-hidden="true"
                       />
                       {p.column !== null ? (
-                        <>
-                          <button
-                            className={`timeline-bar timeline-bar--capsule ${isNarrow ? 'timeline-bar--narrow' : ''}`}
-                            style={{ gridColumn: `${p.column} / span ${p.width}` }}
-                            onClick={() => onOpen(p)}
-                            title={p.work}
-                            aria-label={`${p.name}. Pengerjaan ${p.work}. ${p.precision}. Buka detail.`}
-                          >
-                            {!isNarrow && <span>{p.work}</span>}
-                          </button>
-                          {isNarrow && p.column < 12 && (
-                            <span
-                              className="timeline-bar-outside-label"
-                              style={{ gridColumn: `${p.column + 1} / span 3` }}
-                              aria-hidden="true"
-                            >
-                              {p.work}
-                            </span>
-                          )}
-                        </>
+                        <button
+                          type="button"
+                          className="timeline-bar timeline-bar--runway"
+                          style={{ gridColumn: `${p.column} / span ${p.width}` }}
+                          onClick={() => onOpen(p)}
+                          title={`${p.name}: ${p.work}`}
+                          aria-label={`${p.name}. Pengerjaan ${p.work}. ${p.precision}. Buka detail.`}
+                        >
+                          <span>{runwayLabel}</span>
+                        </button>
                       ) : (
-                        <button className="timeline-unknown" onClick={() => onOpen(p)}>
-                          Timeline belum diisi <Icon name="arrow" />
+                        <button
+                          type="button"
+                          className="timeline-unknown"
+                          onClick={() => onOpen(p)}
+                        >
+                          Timeline belum diisi
                         </button>
                       )}
                       {p.markers?.map((marker) => (
                         <button
+                          type="button"
                           key={marker.column}
                           className={`execution-marker execution-marker--diamond ${marker.tentative ? 'is-tentative' : ''}`}
                           style={{ gridColumn: marker.column }}
                           onClick={() => onOpen(p)}
-                          title={`Pelaksanaan: ${marker.label}`}
+                          title={`Pelaksanaan: ${marker.label}${marker.tentative ? ' (tentatif)' : ''}`}
                           aria-label={`${p.name}, pelaksanaan ${marker.label}${marker.tentative ? ', tanggal belum ditentukan' : ''}. Buka detail.`}
                         >
                           <span className="diamond-pin" aria-hidden="true" />
@@ -129,7 +155,12 @@ export function Timeline({
           </div>
           <div className="timeline-mobile">
             {programs.map((p) => (
-              <button className="timeline-mobile-card" key={p.id} onClick={() => onOpen(p)}>
+              <button
+                type="button"
+                className="timeline-mobile-card"
+                key={p.id}
+                onClick={() => onOpen(p)}
+              >
                 <span className="timeline-mobile-top">
                   <OrgStack ids={p.orgIds} />
                   <Icon name="chevron" />

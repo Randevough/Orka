@@ -6,6 +6,7 @@ export type SlidingTabOption<T extends string> = {
   value: T
   label: string
   icon?: 'grid' | 'clock' | 'calendar' | 'list' | 'room' | 'settings'
+  count?: number
 }
 
 export function SlidingTabs<T extends string>({
@@ -48,6 +49,9 @@ export function SlidingTabs<T extends string>({
             <span className="sliding-tabs-label">
               {option.icon && <Icon name={option.icon} />}
               {option.label}
+              {option.count !== undefined && option.count > 0 && (
+                <span className="sliding-tabs-count">{option.count}</span>
+              )}
             </span>
           </button>
         )

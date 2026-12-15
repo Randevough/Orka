@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { Navigate, useNavigate } from 'react-router'
+import { AnimatePresence, motion } from 'motion/react'
 import { Badge, Button, Dialog, Icon } from '../../components/ui'
 import { SlidingTabs } from '../../components/ui/SlidingTabs'
 import { OverflowMenu } from '../../components/ui/OverflowMenu'
@@ -75,7 +76,6 @@ export default function ManagePage() {
         </p>
         <Button variant="primary" onClick={() => withViewTransition(() => navigate('/kalender'))}>
           Lihat kalender publik
-          <Icon name="arrow" />
         </Button>
       </section>
     )
@@ -166,56 +166,81 @@ export default function ManagePage() {
         </div>
       </section>
 
-      {urgentItems.length > 0 && (
-        <section className="urgent-strip" aria-label="Perlu dicek">
-          <div className="urgent-strip-head">
-            <h2>
-              <Icon name="warning" />
-              Perlu dicek ({urgentItems.length})
-            </h2>
-            {confirmableUrgent.length > 1 && (
-              <Button variant="primary" onClick={handleConfirmAll}>
-                <Icon name="check" />
-                Konfirmasi semua ({confirmableUrgent.length})
-              </Button>
-            )}
-          </div>
-          <div className="urgent-strip-list">
-            {urgentItems.map((item) => (
-              <div className="urgent-row" key={item.usage.id}>
-                <div className="urgent-row-info">
-                  <strong>{item.usage.title}</strong>
-                  <span>
-                    {roomNames[item.usage.room]} · {item.usage.date} ({item.usage.time}) ·{' '}
-                    {item.usage.adjustment
-                      ? 'Ruangan perlu penyesuaian'
-                      : item.usage.dispute
-                        ? 'Laporan izin bertentangan sedang ditinjau'
-                        : item.deadline}
-                  </span>
-                </div>
-                <div>
-                  {item.usage.adjustment ? (
-                    <Button onClick={() => setCoordUsageId(item.usage.id)}>Tindak lanjut</Button>
-                  ) : item.usage.dispute ? (
-                    <Button onClick={() => setDisputeUsage(item.usage)}>Lihat peninjauan</Button>
-                  ) : (
-                    <Button
-                      className="one-click-btn"
-                      onClick={() => handleConfirmOne(item.usage.id, item.usage.title)}
-                    >
-                      <Icon name="check" />
-                      Masih jalan
-                    </Button>
-                  )}
-                </div>
-              </div>
-            ))}
-          </div>
-        </section>
-      )}
+      <AnimatePresence initial={false}>
+        {urgentItems.length > 0 && (
+          <motion.section
+            key="urgent-strip"
+            layout
+            initial={{ opacity: 0, height: 0 }}
+            animate={{ opacity: 1, height: 'auto' }}
+            exit={{ opacity: 0, height: 0 }}
+            transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
+            className="urgent-strip"
+            aria-label="Perlu dicek"
+          >
+            <div className="urgent-strip-head">
+              <h2>
+                <Icon name="warning" />
+                Perlu dicek ({urgentItems.length})
+              </h2>
+              {confirmableUrgent.length > 1 && (
+                <Button variant="primary" onClick={handleConfirmAll}>
+                  <Icon name="check" />
+                  Konfirmasi semua ({confirmableUrgent.length})
+                </Button>
+              )}
+            </div>
+            <div className="urgent-strip-list">
+              <AnimatePresence initial={false}>
+                {urgentItems.map((item) => (
+                  <motion.div
+                    layout
+                    initial={{ opacity: 0, y: -4 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    exit={{ opacity: 0, height: 0, marginTop: 0, paddingTop: 0, paddingBottom: 0 }}
+                    transition={{ duration: 0.18, ease: [0.22, 1, 0.36, 1] }}
+                    className="urgent-row"
+                    key={item.usage.id}
+                  >
+                    <div className="urgent-row-info">
+                      <strong>{item.usage.title}</strong>
+                      <span>
+                        {roomNames[item.usage.room]} · {item.usage.date} ({item.usage.time}) ·{' '}
+                        {item.usage.adjustment
+                          ? 'Ruangan perlu penyesuaian'
+                          : item.usage.dispute
+                            ? 'Laporan izin bertentangan sedang ditinjau'
+                            : item.deadline}
+                      </span>
+                    </div>
+                    <div>
+                      {item.usage.adjustment ? (
+                        <Button onClick={() => setCoordUsageId(item.usage.id)}>
+                          Tindak lanjut
+                        </Button>
+                      ) : item.usage.dispute ? (
+                        <Button onClick={() => setDisputeUsage(item.usage)}>
+                          Lihat peninjauan
+                        </Button>
+                      ) : (
+                        <Button
+                          className="one-click-btn"
+                          onClick={() => handleConfirmOne(item.usage.id, item.usage.title)}
+                        >
+                          <Icon name="check" />
+                          Masih jalan
+                        </Button>
+                      )}
+                    </div>
+                  </motion.div>
+                ))}
+              </AnimatePresence>
+            </div>
+          </motion.section>
+        )}
+      </AnimatePresence>
 
-      <section className="calendar-panel" aria-label="Ruang kerja Jadwal Ormawaku">
+      <section className="workspace-section" aria-label="Ruang kerja Jadwal Ormawaku">
         <div className="manage-toolbar">
           <div className="manage-toolbar-tabs">
             <SlidingTabs
@@ -309,9 +334,13 @@ export default function ManagePage() {
             {(filter === 'all' || filter === 'programs') &&
               archiveHimaPrograms.map((prog) => (
                 <article className="agenda-unified-card" key={prog.id}>
-                  <div className="agenda-unified-main">
+                  <button
+                    type="button"
+                    className="agenda-unified-main agenda-unified-main-btn"
+                    onClick={() => setActiveProgram({ program: prog, editable: false })}
+                  >
                     <div className="status-pair">
-                      <Badge tone="info">Proker</Badge>
+                      <span className="meta-tag">Proker</span>
                       <Badge tone={prog.tone}>{prog.status}</Badge>
                       <Badge>Arsip · hanya baca</Badge>
                     </div>
@@ -321,7 +350,7 @@ export default function ManagePage() {
                       <span>·</span>
                       <span>Pengerjaan: {prog.work}</span>
                     </div>
-                  </div>
+                  </button>
                   <Button onClick={() => setActiveProgram({ program: prog, editable: false })}>
                     Lihat detail
                   </Button>
@@ -330,9 +359,13 @@ export default function ManagePage() {
             {(filter === 'all' || filter === 'rooms') &&
               archiveHimaUsages.map((usage) => (
                 <article className="agenda-unified-card" key={usage.id}>
-                  <div className="agenda-unified-main">
+                  <button
+                    type="button"
+                    className="agenda-unified-main agenda-unified-main-btn"
+                    onClick={() => setDetailUsage(usage)}
+                  >
                     <div className="status-pair">
-                      <Badge tone="neutral">Ruangan</Badge>
+                      <span className="meta-tag">Ruangan</span>
                       <Badge tone={roomStatus[usage.status].tone}>
                         {roomStatus[usage.status].label}
                       </Badge>
@@ -346,7 +379,7 @@ export default function ManagePage() {
                         {usage.date} · {usage.time} WIB
                       </span>
                     </div>
-                  </div>
+                  </button>
                   <Button onClick={() => setDetailUsage(usage)}>Lihat detail</Button>
                 </article>
               ))}
@@ -356,13 +389,17 @@ export default function ManagePage() {
             {(filter === 'all' || filter === 'programs') &&
               managedPrograms.map(({ program, editable }) => (
                 <article className="agenda-unified-card" key={program.id}>
-                  <div className="agenda-unified-main">
+                  <button
+                    type="button"
+                    className="agenda-unified-main agenda-unified-main-btn"
+                    onClick={() => setActiveProgram({ program, editable })}
+                  >
                     <div className="status-pair">
-                      <Badge tone="info">Proker</Badge>
+                      <span className="meta-tag">Proker</span>
                       <Badge tone={program.tone}>{program.status}</Badge>
-                      {!editable && <Badge tone="neutral">Kolaborator · baca saja</Badge>}
+                      {!editable && <span className="meta-tag">Kolaborator · baca saja</span>}
                     </div>
-                    <strong style={{ fontSize: 18 }}>{program.name}</strong>
+                    <strong className="agenda-card-title">{program.name}</strong>
                     <div className="agenda-unified-meta">
                       <OrgStack ids={program.orgIds} fallback={fallbackLogos} />
                       <span>{program.orgIds.map((id) => organizations[id].name).join(' + ')}</span>
@@ -383,7 +420,7 @@ export default function ManagePage() {
                         ))}
                       </div>
                     )}
-                  </div>
+                  </button>
                   <div className="agenda-unified-actions">
                     <Button onClick={() => setActiveProgram({ program, editable })}>
                       {editable ? 'Detail & edit' : 'Lihat detail'}
@@ -398,13 +435,17 @@ export default function ManagePage() {
                 const isTerminal = usage.status === 'cancelled' || usage.status === 'rejected'
                 return (
                   <article className="agenda-unified-card" key={usage.id}>
-                    <div className="agenda-unified-main">
+                    <button
+                      type="button"
+                      className="agenda-unified-main agenda-unified-main-btn"
+                      onClick={() => setDetailUsage(usage)}
+                    >
                       <div className="status-pair">
-                        <Badge tone="neutral">Ruangan</Badge>
+                        <span className="meta-tag">Ruangan</span>
                         {usage.adjustment && <Badge tone="warning">Perlu penyesuaian</Badge>}
                         {usage.dispute && <Badge tone="danger">Dalam peninjauan</Badge>}
                       </div>
-                      <strong style={{ fontSize: 18 }}>{usage.title}</strong>
+                      <strong className="agenda-card-title">{usage.title}</strong>
                       <div className="agenda-unified-meta">
                         <span>{roomNames[usage.room]}</span>
                         <span>·</span>
@@ -414,7 +455,7 @@ export default function ManagePage() {
                         <span>·</span>
                         <span>{confirmed ? 'Diperpanjang 7 hari' : item.deadline}</span>
                       </div>
-                    </div>
+                    </button>
 
                     <div className="agenda-unified-actions">
                       {isTerminal ? (
@@ -422,23 +463,20 @@ export default function ManagePage() {
                           {roomStatus[usage.status].label}
                         </Badge>
                       ) : (
-                        <label>
-                          <span className="sr-only">Status izin {usage.title}</span>
-                          <select
-                            aria-label={`Status izin ${usage.title}`}
-                            className="status-select-inline"
-                            data-tone={roomStatus[usage.status].tone}
-                            value={usage.status}
-                            onChange={(e) =>
-                              handleInlineStatusChange(usage, e.target.value as RoomUsage['status'])
-                            }
-                          >
-                            <option value="planned">Rencana</option>
-                            <option value="pending">Menunggu keputusan</option>
-                            <option value="approved">Disetujui</option>
-                            <option value="rejected">Ditolak</option>
-                          </select>
-                        </label>
+                        <Select
+                          label={`Status izin ${usage.title}`}
+                          className={`status-pill-select status-pill-select--${roomStatus[usage.status].tone}`}
+                          value={usage.status}
+                          onChange={(next) =>
+                            handleInlineStatusChange(usage, next as RoomUsage['status'])
+                          }
+                          options={[
+                            { value: 'planned', label: 'Rencana' },
+                            { value: 'pending', label: 'Menunggu keputusan' },
+                            { value: 'approved', label: 'Disetujui' },
+                            { value: 'rejected', label: 'Ditolak' },
+                          ]}
+                        />
                       )}
 
                       {usage.adjustment ? (

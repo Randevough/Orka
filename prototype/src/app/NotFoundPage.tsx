@@ -14,10 +14,7 @@ export function NotFoundPage() {
         di Orka.
       </p>
       <Link to="/kalender">
-        <Button variant="primary">
-          Kembali ke kalender proker
-          <Icon name="arrow" />
-        </Button>
+        <Button variant="primary">Kembali ke kalender proker</Button>
       </Link>
     </section>
   )

@@ -1,4 +1,4 @@
-import { NavLink, Outlet, useNavigate } from 'react-router'
+import { NavLink, Outlet, useLocation, useNavigate } from 'react-router'
 import { motion } from 'motion/react'
 import { Button, Icon } from '../components/ui'
 import { useAccess } from './access-context'
@@ -7,6 +7,9 @@ import { withViewTransition } from '../lib/motion'
 export function AppShell() {
   const { account, setAccount } = useAccess()
   const navigate = useNavigate()
+  const location = useLocation()
+  const isProgramsActive =
+    location.pathname.startsWith('/kalender') || location.pathname.startsWith('/timeline')
 
   const go = (to: string) => {
     withViewTransition(() => navigate(to))
@@ -33,22 +36,21 @@ export function AppShell() {
           <nav className="main-nav" aria-label="Navigasi utama">
             <NavLink
               to="/kalender"
-              className={({ isActive }) => `nav-link ${isActive ? 'nav-link--active' : ''}`}
+              className={() => `nav-link ${isProgramsActive ? 'nav-link--active' : ''}`}
+              aria-current={isProgramsActive ? 'page' : undefined}
             >
-              {({ isActive }) => (
-                <>
-                  <Icon name="calendar" />
-                  Kalender proker
-                  {isActive && (
-                    <motion.span
-                      layoutId="main-nav-indicator"
-                      className="nav-link-indicator"
-                      aria-hidden="true"
-                      transition={{ type: 'spring', stiffness: 480, damping: 36 }}
-                    />
-                  )}
-                </>
-              )}
+              <>
+                <Icon name="calendar" />
+                Kalender proker
+                {isProgramsActive && (
+                  <motion.span
+                    layoutId="main-nav-indicator"
+                    className="nav-link-indicator"
+                    aria-hidden="true"
+                    transition={{ type: 'spring', stiffness: 480, damping: 36 }}
+                  />
+                )}
+              </>
             </NavLink>
             <NavLink
               to="/ruangan"
@@ -125,7 +127,6 @@ export function AppShell() {
             }}
           >
             {account === 'public' ? 'Masuk' : 'Keluar'}
-            <Icon name="arrow" />
           </Button>
         </div>
       </header>

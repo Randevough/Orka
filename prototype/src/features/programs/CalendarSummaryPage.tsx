@@ -1,7 +1,6 @@
 import { useState } from 'react'
 import { flushSync } from 'react-dom'
 import { useNavigate } from 'react-router'
-import { motion } from 'motion/react'
 import { Badge, Button, Icon } from '../../components/ui'
 import { Select } from '../../components/Select'
 import { OrgStack } from '../../components/Organizations'
@@ -30,11 +29,14 @@ const scenarioOptions = [
   { value: 'error', label: 'Gagal memuat' },
 ]
 
+// Desember 2026 = index 3 dalam tahun akademik Sep 2026–Agu 2027
+const CURRENT_MONTH_INDEX = 3
+
 type Scenario = 'normal' | 'empty' | 'loading' | 'error'
 
 function MonthCard({
   month,
-  index,
+  isCurrent,
   onOpen,
   orgIds,
   fallback,
@@ -42,7 +44,7 @@ function MonthCard({
   transitioning,
 }: {
   month: MonthPreview
-  index: number
+  isCurrent: boolean
   onOpen: () => void
   orgIds: OrgId[]
   fallback: boolean
@@ -53,29 +55,19 @@ function MonthCard({
   const extraCount = Math.max(0, month.count - 2)
 
   return (
-    <motion.button
+    <button
       type="button"
-      className={`month-card ${isEmpty ? 'month-card--empty' : ''}`}
+      className={`month-card ${isEmpty ? 'month-card--empty' : ''} ${isCurrent ? 'month-card--current' : ''}`}
       style={transitioning ? { viewTransitionName: 'orka-month-surface' } : undefined}
-      initial={{ opacity: 0, y: 10 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{
-        duration: 0.26,
-        delay: Math.min(index, 7) * 0.024,
-        ease: [0.22, 1, 0.36, 1],
-      }}
-      whileHover={
-        isEmpty ? undefined : { y: -2, transition: { type: 'spring', stiffness: 420, damping: 28 } }
-      }
-      whileTap={{ scale: 0.985 }}
       onClick={onOpen}
       data-month-name={month.name}
-      aria-label={`${month.name} ${month.year}, ${working} proker dalam pengerjaan, ${month.count} ada pelaksanaan, ${month.tentative} tentatif. Buka kalender bulan.${orgIds.length ? ` Penyelenggara: ${orgIds.map((id) => organizations[id].name).join(', ')}` : ''}`}
+      aria-label={`${month.name} ${month.year}${isCurrent ? ', bulan ini' : ''}, ${working} proker dalam pengerjaan, ${month.count} ada pelaksanaan, ${month.tentative} tentatif. Buka kalender bulan.${orgIds.length ? ` Penyelenggara: ${orgIds.map((id) => organizations[id].name).join(', ')}` : ''}`}
     >
       <span className="month-card-heading">
-        <span>
+        <span className="month-card-title-wrap">
           <span className="month-name">{month.name}</span>{' '}
           <span className="month-year">{month.year}</span>
+          {isCurrent && <span className="month-current-pill">Bulan ini</span>}
         </span>
         {!isEmpty && (
           <span className="month-card-count-hero" aria-hidden="true">
@@ -86,7 +78,6 @@ function MonthCard({
       <span className="month-card-events">
         {month.count === 0 ? (
           <span className="quiet-month">
-            <span className="quiet-line" />
             <span>Belum ada pelaksanaan tercatat</span>
           </span>
         ) : (
@@ -99,37 +90,24 @@ function MonthCard({
                 <span className="event-name">{event.name}</span>
                 <span className="event-org">
                   {event.org}
-                  {event.tentative ? ' (Tentatif)' : ''}
+                  {event.tentative ? ' · Tentatif' : ''}
                 </span>
               </span>
             ))}
-            {extraCount > 0 && <span className="month-more-badge">+{extraCount} lainnya</span>}
+            {extraCount > 0 && <span className="month-more-meta">+{extraCount} lainnya</span>}
           </>
         )}
       </span>
-      {orgIds.length > 0 && (
-        <span className="month-organizations">
-          <OrgStack ids={orgIds} fallback={fallback} />
+      {!isEmpty && (
+        <span className="month-card-footer month-card-footer--compact">
+          <span className="month-footer-meta">
+            {working} pengerjaan
+            {month.tentative > 0 ? ` · ${month.tentative} tentatif` : ''}
+          </span>
+          {orgIds.length > 0 && <OrgStack ids={orgIds} fallback={fallback} />}
         </span>
       )}
-      <span className="month-indicators">
-        <span>
-          <strong>{working}</strong> Pengerjaan
-        </span>
-        <span>
-          <strong>{month.count}</strong> Pelaksanaan
-        </span>
-      </span>
-      <span className="month-card-footer">
-        <span className="month-count">
-          {month.count} <span>proker</span>
-        </span>
-        <span className="card-footer-right">
-          {month.tentative > 0 && <Badge>{month.tentative} tentatif</Badge>}
-          <Icon name="arrow" />
-        </span>
-      </span>
-    </motion.button>
+    </button>
   )
 }
 
@@ -182,12 +160,12 @@ export default function CalendarSummaryPage() {
     <section className="calendar-canvas" aria-label="Ringkasan 12 bulan">
       <div className="programs-summary-line">
         <span>
-          {archive ? 'September 2025 — Agustus 2026' : 'September 2026 — Agustus 2027'}
+          {archive ? 'September 2025 – Agustus 2026' : 'September 2026 – Agustus 2027'}
           {totalExecutions > 0 && busiest && busiest.count > 0 ? (
             <>
-              {' — '}
+              {' · '}
               <strong>{totalExecutions}</strong> pelaksanaan di <strong>{activeMonthCount}</strong>{' '}
-              bulan; terpadat di{' '}
+              bulan, terpadat di{' '}
               <strong>
                 {busiest.name} ({busiest.count})
               </strong>
@@ -205,10 +183,7 @@ export default function CalendarSummaryPage() {
             </span>
             <h2>Kalender belum bisa dimuat</h2>
             <p>Pilihan periode dan filter tetap tersedia. Coba muat ulang kalender.</p>
-            <Button onClick={() => setScenario('normal')}>
-              Coba lagi
-              <Icon name="arrow" />
-            </Button>
+            <Button onClick={() => setScenario('normal')}>Coba lagi</Button>
           </div>
         ) : scenario === 'loading' ? (
           <div className="month-grid" role="status" aria-label="Memuat kalender">
@@ -249,7 +224,7 @@ export default function CalendarSummaryPage() {
                   <MonthCard
                     key={`${month.name}-${month.year}`}
                     month={month}
-                    index={index}
+                    isCurrent={!archive && index === CURRENT_MONTH_INDEX}
                     working={summaryItem.work}
                     orgIds={cardOrgs}
                     fallback={fallbackLogos}

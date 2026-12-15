@@ -53,7 +53,6 @@ export default function AdminPage() {
         </p>
         <Button variant="primary" onClick={() => withViewTransition(() => navigate('/kelola'))}>
           Buka Jadwal Ormawaku
-          <Icon name="arrow" />
         </Button>
       </section>
     )
@@ -71,18 +70,22 @@ export default function AdminPage() {
         </div>
       </section>
 
-      <section className="calendar-panel" aria-label="Panel pengelolaan BEM">
+      <section className="workspace-section" aria-label="Panel pengelolaan BEM">
         <div className="manage-toolbar">
           <SlidingTabs
             label="Bagian Kelola Platform"
             value={tab}
             onChange={setTab}
             options={[
-              { value: 'overview', label: 'Tindak lanjut' },
-              { value: 'organizations', label: 'Ormawa & akses' },
+              { value: 'overview', label: 'Tindak lanjut', count: 3 },
+              {
+                value: 'organizations',
+                label: 'Ormawa & akses',
+                count: platformOrganizations.filter((o) => o.status === 'pending').length,
+              },
               { value: 'rooms', label: 'Ruangan' },
               { value: 'periods', label: 'Periode & arsip' },
-              { value: 'disputes', label: 'Peninjauan' },
+              { value: 'disputes', label: 'Peninjauan', count: 1 },
               { value: 'history', label: 'Riwayat' },
             ]}
           />
@@ -99,12 +102,25 @@ export default function AdminPage() {
                     Hima B Contoh dan UKM Seni Contoh menunggu pengaitan akun Google resmi.
                   </p>
                 </div>
-                <Button onClick={() => setTab('organizations')}>Kelola akun</Button>
+                <div className="agenda-unified-actions">
+                  <Button
+                    variant="primary"
+                    onClick={() =>
+                      showToast(
+                        'Hima B Contoh dan UKM Seni Contoh diverifikasi sebagai akun resmi.',
+                        'success',
+                      )
+                    }
+                  >
+                    Verifikasi semua
+                  </Button>
+                  <Button onClick={() => setTab('organizations')}>Lihat daftar</Button>
+                </div>
               </article>
               <article className="agenda-unified-card">
                 <div className="agenda-unified-main">
                   <Badge tone="danger">1 peninjauan izin aktif</Badge>
-                  <strong>Laporan izin bertentangan — Ruang Rapat Contoh</strong>
+                  <strong>Laporan izin bertentangan · Ruang Rapat Contoh</strong>
                   <p style={{ color: 'var(--muted)', fontSize: 'var(--font-small)' }}>
                     Koreksi sengketa hanya oleh pengelola BEM dan tercatat pada riwayat audit.
                   </p>
@@ -113,7 +129,7 @@ export default function AdminPage() {
               </article>
               <article className="agenda-unified-card">
                 <div className="agenda-unified-main">
-                  <Badge tone="warning">Penutupan aktif — Aula Contoh</Badge>
+                  <Badge tone="warning">Penutupan aktif · Aula Contoh</Badge>
                   <strong>Informasi ruangan tidak tersedia</strong>
                   <p style={{ color: 'var(--muted)', fontSize: 'var(--font-small)' }}>
                     20–22 November 2026 karena perawatan kampus.
@@ -380,7 +396,7 @@ export default function AdminPage() {
       {archiveOpen && (
         <Dialog title="Arsip 2025 / 2026 · Jalur BEM" wide onClose={() => setArchiveOpen(false)}>
           <div className="room-form">
-            <Badge>Arsip · hanya baca (koreksi khusus BEM + audit Q-06 &amp; Q-12)</Badge>
+            <Badge>Arsip · hanya baca (koreksi khusus BEM ber-audit)</Badge>
             <div style={{ display: 'grid', gap: 10 }}>
               {archivedPrograms.map((item) => (
                 <div className="urgent-row" key={item.name}>
@@ -393,7 +409,7 @@ export default function AdminPage() {
                   <Button
                     onClick={() =>
                       showToast(
-                        `Koreksi arsip "${item.name}" dicatat di audit BEM (simulasi Q-06/Q-12).`,
+                        `Koreksi arsip "${item.name}" dicatat di riwayat audit BEM.`,
                         'info',
                       )
                     }
@@ -424,7 +440,7 @@ export default function AdminPage() {
           onClose={() => setDisputeOpen(false)}
         >
           <div className="room-form">
-            <Badge tone="warning">Menunggu klarifikasi kampus · Q-05</Badge>
+            <Badge tone="warning">Menunggu klarifikasi kampus</Badge>
             {disputeUsages.map((u) => (
               <div className="urgent-row" key={u.id}>
                 <div className="urgent-row-info">
@@ -445,10 +461,7 @@ export default function AdminPage() {
               <Button
                 variant="primary"
                 onClick={() => {
-                  showToast(
-                    'Hasil klarifikasi sengketa dicatat di audit BEM (simulasi).',
-                    'success',
-                  )
+                  showToast('Hasil klarifikasi sengketa dicatat di riwayat audit BEM.', 'success')
                   setDisputeOpen(false)
                 }}
               >

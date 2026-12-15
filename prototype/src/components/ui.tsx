@@ -115,7 +115,12 @@ export function Button({
 }
 
 export function Badge({ children, tone = 'neutral' }: { children: ReactNode; tone?: string }) {
-  return <span className={`badge badge--${tone}`}>{children}</span>
+  return (
+    <span className={`badge badge--${tone}`}>
+      {tone === 'success' && <Icon name="check" className="badge-icon" />}
+      {children}
+    </span>
+  )
 }
 
 export function Dialog({

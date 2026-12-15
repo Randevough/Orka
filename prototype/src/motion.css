@@ -65,6 +65,96 @@
   align-items: center;
   gap: 6px;
 }
+.sliding-tabs-count {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 19px;
+  height: 19px;
+  padding: 0 6px;
+  border-radius: 999px;
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-size: 11.5px;
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+}
+.login-page-card {
+  max-width: 480px;
+  margin: 40px auto;
+  padding: 28px;
+  background: var(--surface);
+  border: 1px solid var(--hairline);
+  border-radius: var(--radius-panel);
+  box-shadow: var(--shadow-card);
+}
+.login-page-title {
+  font-size: 24px;
+  font-weight: 700;
+  letter-spacing: -0.025em;
+  margin-bottom: 14px;
+}
+.workspace-section {
+  display: grid;
+  gap: 4px;
+}
+.workspace-section .manage-toolbar {
+  padding: 0 0 14px;
+  border-bottom: 1px solid var(--hairline);
+  background: transparent;
+}
+.workspace-section .manage-list-heading {
+  padding: 14px 0 10px;
+}
+.workspace-section .agenda-unified-list {
+  padding: 8px 0 0;
+}
+.agenda-unified-main-btn {
+  border: 0;
+  background: transparent;
+  padding: 0;
+  text-align: left;
+  cursor: pointer;
+  width: 100%;
+  color: inherit;
+  border-radius: 8px;
+}
+.agenda-unified-main-btn:hover .agenda-card-title {
+  color: var(--accent);
+}
+.agenda-card-title {
+  font-size: 17px;
+  font-weight: 620;
+  transition: color var(--fast);
+}
+.status-pill-select {
+  min-height: 36px;
+  padding: 5px 10px;
+  border-radius: 8px;
+  font-size: 13px;
+  font-weight: 560;
+  gap: 8px;
+}
+.status-pill-select--success {
+  background: var(--success-bg);
+  color: var(--success-text);
+  border-color: var(--accent-border);
+}
+.status-pill-select--warning {
+  background: var(--warning-bg);
+  color: var(--warning-text);
+  border-color: rgb(133 92 9 / 0.25);
+}
+.status-pill-select--danger {
+  background: var(--danger-bg);
+  color: var(--danger-text);
+  border-color: rgb(173 46 46 / 0.25);
+}
+.status-pill-select--info {
+  background: var(--info-bg);
+  color: var(--info-text);
+  border-color: rgb(59 74 90 / 0.22);
+}
 
 .sliding-tabs > button:hover {
   color: var(--text);

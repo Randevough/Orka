@@ -136,7 +136,7 @@ input {
   position: sticky;
   top: 0;
   z-index: 30;
-  background: rgb(247 244 238 / 0.88);
+  background: rgb(248 248 247 / 0.88);
   backdrop-filter: blur(12px);
   border-bottom: 1px solid var(--hairline);
 }
@@ -191,7 +191,7 @@ input {
   font-weight: 580;
 }
 .nav-link--active:hover {
-  background: rgb(184 67 38 / 0.06);
+  background: rgb(19 94 70 / 0.06);
 }
 .nav-link-indicator {
   position: absolute;
@@ -232,13 +232,13 @@ input {
   border-color: var(--primary);
   box-shadow:
     inset 0 1px 0 rgb(255 255 255 / 0.16),
-    0 1px 2px rgb(28 27 25 / 0.22);
+    0 1px 2px rgb(20 21 20 / 0.22);
 }
 .button--primary:hover:not(:disabled) {
   background: var(--primary-hover);
   box-shadow:
     inset 0 1px 0 rgb(255 255 255 / 0.16),
-    0 4px 12px rgb(28 27 25 / 0.2);
+    0 4px 12px rgb(20 21 20 / 0.2);
 }
 .button--primary:active:not(:disabled) {
   background: #111;
@@ -533,35 +533,60 @@ h1 {
   align-items: stretch;
   text-align: left;
   min-width: 0;
-  padding: 18px 18px 0;
+  padding: 16px 16px 0;
   background: var(--surface);
   border: 1px solid var(--hairline);
   border-radius: 14px;
-  min-height: 210px;
   box-shadow: var(--shadow-card);
   overflow: hidden;
+  transition:
+    transform var(--fast),
+    border-color var(--fast),
+    box-shadow var(--fast);
+}
+.month-card--current {
+  border-color: var(--accent-border);
+  box-shadow:
+    var(--shadow-card),
+    inset 0 2px 0 var(--accent);
+}
+.month-card-title-wrap {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+.month-current-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-size: 11.5px;
+  font-weight: 620;
+  line-height: 1.3;
 }
 .month-card-count-hero {
-  font-size: 26px;
+  font-size: 24px;
   font-weight: 700;
   line-height: 1;
   letter-spacing: -0.03em;
   color: var(--text);
   font-variant-numeric: tabular-nums;
+  flex-shrink: 0;
 }
 .month-card:hover {
   background: var(--surface);
-  border-color: rgb(184 67 38 / 0.3);
+  border-color: rgb(19 94 70 / 0.35);
   box-shadow: var(--shadow-card-hover);
-}
-.month-card:hover .card-footer-right > .icon {
-  transform: translateX(4px);
-  color: var(--accent);
+  transform: translateY(-2px);
 }
 .month-card:active {
+  transform: scale(0.99);
   background: var(--surface);
 }
-.month-more-badge {
+.month-more-meta {
   display: inline-flex;
   align-self: flex-start;
   margin-top: 2px;
@@ -588,10 +613,10 @@ h1 {
 .month-card-events {
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: 10px;
   flex: 1;
-  padding-top: 20px;
-  padding-bottom: 18px;
+  padding-top: 14px;
+  padding-bottom: 14px;
 }
 .event-teaser {
   display: flex;
@@ -664,34 +689,49 @@ h1 {
   display: inline-flex;
   align-items: center;
   justify-content: center;
+  gap: 4px;
   font-size: 12.5px;
-  font-weight: 550;
-  padding: 3px 10px;
-  background: rgb(37 37 37 / 0.06);
+  font-weight: 560;
+  padding: 2px 8px;
+  background: var(--well);
   color: var(--muted);
-  border: 0;
-  border-radius: 999px;
+  border: 1px solid var(--hairline);
+  border-radius: 6px;
   line-height: 1.4;
+  white-space: nowrap;
+}
+.badge-icon {
+  width: 12px;
+  height: 12px;
+  flex-shrink: 0;
 }
 .badge--info {
   background: var(--info-bg);
   color: var(--info-text);
-  border-color: transparent;
+  border-color: rgb(59 74 90 / 0.16);
 }
 .badge--warning {
   background: var(--warning-bg);
   color: var(--warning-text);
-  border-color: transparent;
+  border-color: rgb(133 92 9 / 0.2);
 }
 .badge--success {
   background: var(--success-bg);
   color: var(--success-text);
-  border-color: transparent;
+  border-color: var(--accent-border);
 }
 .badge--danger {
   background: var(--danger-bg);
   color: var(--danger-text);
-  border-color: transparent;
+  border-color: rgb(173 46 46 / 0.2);
+}
+.meta-tag {
+  display: inline-flex;
+  align-items: center;
+  font-size: 12.5px;
+  font-weight: 550;
+  color: var(--muted);
+  line-height: 1.4;
 }
 .quiet-month {
   display: flex;
@@ -709,15 +749,35 @@ h1 {
   border-radius: 2px;
   background: #afb4bd;
 }
+.month-card-footer--compact {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 0 12px;
+  border-top: 1px solid var(--hairline);
+}
+.month-footer-meta {
+  font-size: 13px;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+.month-card-footer--compact .org-logo {
+  width: 24px;
+  height: 24px;
+  font-size: 11px;
+}
 .month-card--empty {
   background: var(--well);
   border: 1px solid transparent;
   box-shadow: none;
+  padding-bottom: 16px;
 }
 .month-card--empty:hover {
-  background: #e9e5db;
+  background: #e8e8e5;
   border-color: var(--hairline-strong);
   box-shadow: none;
+  transform: none;
 }
 .calendar-note {
   border-top: 1px solid var(--border);

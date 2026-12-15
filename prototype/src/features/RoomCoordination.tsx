@@ -79,7 +79,7 @@ export function RoomCoordination({
               BEM mencatat informasi. Keputusan izin tetap melalui kampus.
             </p>
             <Button variant="primary" onClick={() => setScreen('impact')}>
-              Tinjau pemakaian terdampak <Icon name="arrow" />
+              Tinjau pemakaian terdampak
             </Button>
           </>
         )}
@@ -124,7 +124,7 @@ export function RoomCoordination({
           <div className="review-complete">
             <Icon name="check" />
             <h3>Tinjauan penutupan selesai</h3>
-            <p>Alur UI selesai. Catatan belum tersimpan.</p>
+            <p>Tinjauan penutupan ruangan telah dicatat untuk tindak lanjut PIC.</p>
             <Button onClick={() => setScreen('form')}>Kembali ke formulir</Button>
           </div>
         )}
@@ -176,7 +176,7 @@ export function RoomCoordination({
                 variant={reopened && !adjustmentCleared ? 'secondary' : 'primary'}
                 onClick={() => onProgram(reviewPrograms.closure)}
               >
-                Ubah ruang / geser jadwal / batalkan <Icon name="arrow" />
+                Ubah ruang / geser jadwal / batalkan
               </Button>
             </div>
             <section className="report-section">
@@ -192,7 +192,7 @@ export function RoomCoordination({
               <Button onClick={() => setReport(true)}>Tinjau laporan</Button>
               {report && (
                 <p role="status" className="context-note">
-                  Laporan ditinjau pada alur UI; belum dikirim atau tersimpan.
+                  Laporan kendala dicatat untuk ditinjau pengelola BEM.
                 </p>
               )}
             </section>

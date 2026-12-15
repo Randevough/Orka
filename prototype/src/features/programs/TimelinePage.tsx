@@ -18,7 +18,7 @@ export default function TimelinePage() {
       {archive ? (
         <div className="calendar-panel" style={{ padding: 20 }}>
           <div className="programs-summary-line" style={{ marginBottom: 16 }}>
-            <span>September 2025 — Agustus 2026</span>
+            <span>September 2025 – Agustus 2026</span>
             <Badge>Arsip (hanya baca)</Badge>
           </div>
           <div className="agenda-unified-list">
