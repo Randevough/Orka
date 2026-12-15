@@ -1,83 +1,70 @@
 # Panduan desain Orka
 
-Pembaruan dokumen: 1 November 2026. Acuan aktif: **D-55 — Ultramarine + paper**. Karakter tetap clean, tegas, sedikit playful. Fase UI statis D-39; revisi ini tidak menambah logika data.
+Pembaruan dokumen: 15 Desember 2026. Acuan aktif: **Redesign UI/UX — Ink + Burnt Terracotta (Opsi A)** dengan **1 Shared Workspace Shell (`ProgramsLayout`)**, menggantikan acuan lama D-55 (`#002FA7`). Karakter tetap editorial-utility yang hangat, tegas, rapi, dan terasa seperti produk siap pakai.
 
-Dokumen ini menjadi acuan visual aktif. Jika catatan eksplorasi atau usulan lama berbeda, gunakan keputusan D-55 di sini: netral dominan, satu aksen ultramarine, teks lebih besar, dropdown solid, dan warna status yang terkalibrasi. Detail aturan produk tetap mengikuti dokumen bisnis terkait.
+Dokumen ini menjadi acuan visual aktif. Jika catatan eksplorasi atau usulan lama (termasuk D-54 dan D-55) berbeda, gunakan keputusan aktif di dokumen ini: netral kertas hangat bertekstur halus, 4 level permukaan (L0–L3), tombol utama Deep Ink Charcoal, satu aksen Burnt Terracotta, layout persisten tanpa kontrol melompat, copy produk bersih tanpa sisa mockup, serta motion selektif berbasis `motion`. Detail aturan bisnis tetap mengikuti dokumen produk terkait.
 
 ## Identitas visual aktif
 
-Fondasi Cal.com tetap dipertahankan: panel putih, garis tipis, struktur sederhana. Pengguna menyederhanakan kombinasi D-54: ink blue dikeluarkan dari tinta/struktur dan varian biru lain tidak dipakai sebagai aksen tambahan. Ultramarine `#002FA7` menjadi satu biru brand, di atas paper `#F8F6F0` dan panel putih. Teks menggunakan charcoal netral `#252525`, metadata `#62615F`.
+Fondasi keterbacaan tetap bersih dan terstruktur, tetapi memisahkan **Primary CTA** (Deep Ink Charcoal `#1C1B19`) dari **Single Brand Accent** (Burnt Terracotta `#B84326`) agar warna aksen tidak mendominasi layar dan menyatu alami dengan kanvas kertas hangat serta logo ormawa multicolor.
 
-- Aksen: titik wordmark, fokus, navigasi aktif, angka penting, serta garis pendek. Tombol utama ultramarine dengan teks putih; hover memakai versi gelap dari hue yang sama.
-- Tidak ada bidang warna besar pada kalender. Semua bar memakai hue ultramarine yang sama, bidang paper yang tipis, dan garis identitas. **Nama/logo membedakan penyelenggara**, bukan lima hue biru yang berdekatan.
-- Logo brand contoh tetap multicolor dan tidak diwarnai ulang.
-- Warning memakai amber `#855C09 / #FBF3D9`, danger merah bata `#AD3438 / #FCF0EF`, info ultramarine `#002FA7 / #F0F3FC`, success hijau zaitun redup `#46614C / #F0F5EF`. Status selalu berlabel; warna bukan satu-satunya pembeda.
+- **Primary Text & Primary CTA:** Deep Ink Charcoal `#1C1B19` dengan teks `#FFFFFF` (hover `#2E2C29`). Tombol utama, judul kuat, dan angka penting memakai tinta charcoal sehingga tampilan lega dan tidak terasa seperti template SaaS biru.
+- **Single Brand Accent:** Burnt Terracotta `#B84326` (hover `#99351C`, soft `#FDF1ED`, border `#F2CFC4`). Kontras terhadap putih > 5,1:1 (memenuhi WCAG AA). Dipakai selektif pada titik wordmark, fokus keyboard, indikator navigasi/tab aktif, penanda hari/bulan berjalan, dan garis aksen pendek.
+- **Pembedaan tegas dengan status bahaya:** Aksen Burnt Terracotta `#B84326` tidak boleh tertukar dengan status `Ditolak` / error (`#AD2E2E` pada latar `#FCF0F0`). Status bahaya/ditolak wajib selalu disertai ikon dan label teks eksplisit.
+- **Identitas penyelenggara:** Tidak ada blok warna kategori besar pada kalender. Semua bar memakai bahasa visual yang konsisten; **nama dan logo membedakan penyelenggara**. Logo ormawa tetap multicolor dan tidak diwarnai ulang mengikuti aksen Orka.
+- **Kalibrasi status:**
+  - `planned` / info: slate redup `#2E4A6B` pada `#EEF3F8`
+  - `pending` / warning: amber `#855C09` pada `#FBF3D9`
+  - `approved` / success: hijau zaitun redup `#46614C` pada `#F0F5EF`
+  - `rejected` / danger: merah `#AD2E2E` pada `#FCF0F0`
+  - Status selalu berlabel teks (dan ikon bila relevan); warna bukan satu-satunya pembeda.
 
-## Tipografi operasional
+## Sistem permukaan & tekstur (L0–L3)
 
-Geist tetap dipakai. Teks isi/aksi utama dan dropdown default **16 px**, label **15 px**, keterangan dan badge minimal **14 px**. Token `--font-body`, `--font-label`, dan `--font-small` terpusat di tokens.css. Tidak mengecilkan teks HP menjadi 8–12 px. Judul tetap memakai hierarki 17–36 px sesuai konteks.
+Alih-alih menumpuk border 1 px dan kotak putih ganda, Orka memakai **4 level kedalaman permukaan** dengan tekstur kertas halus:
 
-Saat teks membesar, ruang ikut menyesuaikan: bar kalender minimal 32 px, Timeline memakai kolom identitas 280 px dengan area waktu yang dapat digulir, dan tombol modal panjang boleh turun baris pada HP. Jangan memaksakan semua isi masuk dengan mengecilkan font.
-
-## Dropdown custom
-
-- Trigger hover/terbuka: ultramarine solid, teks dan ikon garis putih.
-- Item terpilih, hover, pressed, serta highlight keyboard: ultramarine solid dengan label, deskripsi dan check putih. Logo brand tetap berwarna di wadah putih.
-- Item: teks 16 px, line-height 1,5, padding 14 px, margin vertikal 4 px, tinggi minimal 52 px. Panel padding 8 px, viewport padding vertikal 4 px.
-- Highlight keyboard memiliki garis putih di dalam item agar fokus tetap terbaca saat item terpilih juga berwarna biru. Enter/arrows/Escape/Tab dan fokus modal tetap mengikuti komponen yang ada.
-- Isi panjang membungkus; panel dibatasi viewport dan bisa digulir. Dropdown tidak memotong dialog atau menutupnya saat Escape hanya dimaksudkan menutup pilihan.
+1. **L0 Canvas (`#F7F4EE`):** Kanvas utama kertas hangat dengan static SVG paper grain (`fractalNoise`, `opacity: 0.025–0.03`, `pointer-events: none`) agar bidang latar terasa seperti cetak/buletin kampus yang hangat, bukan hex datar. Hindari dot-grid, blueprint grid, atau glow dekoratif.
+2. **L1 Recessed Well (`#EFECE4`, tanpa border):** Permukaan masuk untuk track pill `SlidingTabs`, kartu bulan kosong pada Ringkasan, dan kotak catatan/info ringan.
+3. **L2 Active Surface (`#FFFFFF` + hairline `rgb(28 27 25 / 0.08)` + shadow tipis):** Khusus untuk kartu bulan berisi proker, matrix jadwal aktif, kartu agenda, dan panel aktif.
+4. **L3 Slide-Over Sheet (`#FFFFFF` + shadow tegas + backdrop dim):** Untuk drawer detail proker/edit (`480 px` pada desktop, bottom sheet pada HP) dan dialog modal.
 
 ## Token warna produk
 
-Sumber implementasi: [tokens.css](prototype/src/tokens.css). Nama di bawah sama dengan variabel prototipe.
+Sumber implementasi: [tokens.css](prototype/src/tokens.css).
 
 | Token | Nilai | Peran |
 | --- | --- | --- |
-| `--page` | `#F8F6F0` | Kanvas putih kertas |
-| `--surface` | `#FFF` | Panel, kartu, dialog |
-| `--subtle` | `#F3F2EE` | Hover netral |
-| `--border` | `#E4E2DD` | Garis dekoratif |
-| `--control-border` | `#7D8592` | Batas kontrol |
-| `--text` | `#252525` | Charcoal untuk teks utama |
-| `--muted` | `#62615F` | Metadata |
-| `--primary` | `#002FA7` | Tombol ultramarine |
-| `--primary-hover` | `#002581` | Hover tombol utama |
-| `--on-primary` | `#FFF` | Teks tombol utama |
-| `--focus` | `#002FA7` | Fokus keyboard |
-| `--accent` | `#002FA7` | Aksen ultramarine |
-| `--accent-soft` | `#F1F3FA` | Bidang netral untuk pilihan kecil |
-| `--accent-border` | `#D5DCF0` | Garis aksen halus |
-| `--info-text` | `#002FA7` | Teks informasi |
-| `--info-bg` | `#F0F3FC` | Bidang informasi |
-| `--warning-text` | `#855C09` | Teks peringatan |
+| `--page` | `#F7F4EE` | L0 Canvas kertas hangat (+ static SVG `fractalNoise` 0.025–0.03) |
+| `--well` / `--subtle` | `#EFECE4` | L1 Recessed well (track pill, bulan kosong, hover netral) |
+| `--surface` | `#FFFFFF` | L2 Active surface & L3 Slide-over sheet |
+| `--hairline` | `rgb(28 27 25 / 0.08)` | Garis pemisah halus L2 dan control strip |
+| `--hairline-strong` | `rgb(28 27 25 / 0.14)` | Garis batas interaktif / hover border |
+| `--border` | `#E3DFD6` | Garis dekoratif netral hangat |
+| `--control-border` | `#7A7770` | Batas input/kontrol (kontras >= 3:1) |
+| `--text` | `#1C1B19` | Deep Ink Charcoal untuk teks utama |
+| `--muted` | `#62615F` | Metadata & teks pendukung |
+| `--primary` | `#1C1B19` | Primary CTA (Deep Ink Charcoal) |
+| `--primary-hover` | `#2E2C29` | Hover primary CTA |
+| `--on-primary` | `#FFFFFF` | Teks di atas primary CTA |
+| `--accent` | `#B84326` | Single Brand Accent (Burnt Terracotta, > 5,1:1 di atas `#FFF`) |
+| `--accent-hover` | `#99351C` | Hover aksen terracotta |
+| `--accent-soft` | `#FDF1ED` | Bidang aksen lembut (item terpilih, highlight ringan) |
+| `--accent-border` | `#F2CFC4` | Garis aksen halus |
+| `--focus` | `#B84326` | Fokus keyboard (`outline: 2px solid`, `outline-offset: 2px`) |
+| `--info-text` | `#2E4A6B` | Teks informasi (`Rencana`) |
+| `--info-bg` | `#EEF3F8` | Bidang informasi |
+| `--warning-text` | `#855C09` | Teks peringatan (`Menunggu keputusan`) |
 | `--warning-bg` | `#FBF3D9` | Bidang peringatan |
-| `--success-text` | `#46614C` | Teks disetujui/berhasil |
+| `--success-text` | `#46614C` | Teks disetujui/berhasil (`Disetujui`) |
 | `--success-bg` | `#F0F5EF` | Bidang disetujui/berhasil |
-| `--danger-text` | `#AD3438` | Teks kesalahan/risiko |
-| `--danger-bg` | `#FCF0EF` | Bidang kesalahan/risiko |
+| `--danger-text` | `#AD2E2E` | Teks kesalahan/ditolak (`Ditolak`, wajib disertai ikon/label) |
+| `--danger-bg` | `#FCF0F0` | Bidang kesalahan/ditolak |
 
-Teks biasa minimal 4,5:1 dan fokus/kontrol bermakna 3:1. Token diperiksa melalui script check; UI aktual tetap perlu review pada kondisi fokus/hover/modal. Jangan menambahkan biru neon, gradient dekoratif, atau bayangan warna tanpa kebutuhan.
+Teks biasa minimal 4,5:1 dan fokus/kontrol bermakna 3:1. Token diperiksa melalui script `check`; UI aktual tetap perlu review pada kondisi fokus/hover/modal. Jangan menambahkan warna neon, gradient dekoratif, atau bayangan berwarna berlebihan.
 
-## Logo dan warna ormawa
+## Tipografi operasional, jarak, dan bentuk
 
-Logo Google, Slack, Figma, Discord dan GitHub dipakai sebagai pengganti visual contoh (D-51). Aset lokal, sumber serta lisensi ada di [SOURCES.md](prototype/public/logos/SOURCES.md); nama/data ormawa tetap fiktif. Jangan mengganti warna internal logo mengikuti aksen Orka.
-
-Semua key kategori pada revision.css memakai ultramarine yang sama pada bidang mendekati paper. Nama class lama blue/violet/rose/ochre/teal hanya identifier internal fixture. Logo bertumpuk dan fallback mengikuti D-44; kolaborasi tetap satu kegiatan dengan semua penyelenggara.
-
-## Halaman dan interaksi lanjutan
-
-[TIMELINE_UX_PLAN.md](TIMELINE_UX_PLAN.md) mengatur pemisahan pengerjaan/pelaksanaan dan modal revisi. [TIMELINE_UI_REVIEW.md](TIMELINE_UI_REVIEW.md) mencatat hasil paket statis D-50. [UI_READABILITY_REVIEW.md](UI_READABILITY_REVIEW.md) mencatat hasil D-55; PALETTE_REVIEW.md mempertahankan riwayat D-54. UX_SPEC.md mengatur isi, BUSINESS_RULES.md aturan produk, dan ACCESS_CONTROL.md kewenangan; warna tidak mengubahnya.
-
-## Referensi dan riwayat
-
-- [Centre Pompidou tentang ultramarine Yves Klein](https://www.centrepompidou.fr/en/pompidou-plus/magazine/article/the-untold-story-of-the-international-klein-blue-ikb-of-yves-klein): referensi intensitas warna; hex digital Orka adalah adaptasi.
-- [SPIN × MUBI, wawancara 2019](https://www.itsnicethat.com/articles/spin-tony-brook-efe-cakarel-graphic-design-180219): referensi identitas yang konsisten; tidak menyalin motif/logo MUBI.
-- [Dropbox Brand Color](https://brand.dropbox.com/color): pasangan biru/netral untuk riset; bukan palet aktif yang dipilih.
-- A-17–A-20 disimpan sebagai riwayat eksplorasi; bukan arahan warna aktif. Papan riset A-21 ada di [blue-references.html](prototype/design-exploration/blue-references.html). DESIGN_REFERENCES.md memuat riset awal sebelum pemilihan Cal.com.
-
-## Tipografi, jarak, dan bentuk
-
-Font aktif prototipe: Geist Sans, dimuat lokal melalui Fontsource, dengan fallback `system-ui, sans-serif`. Pilihan ini untuk keterbacaan Orka, bukan klaim font resmi Cal.com. Pertahankan lisensi aset font saat distribusi. Tidak perlu menambah font khusus hanya untuk menyerupai logo referensi.
+Font aktif: **Geist Sans**, dimuat lokal melalui Fontsource, dengan fallback `system-ui, sans-serif`. Teks isi/aksi utama dan dropdown default **16 px**, label **15 px**, keterangan dan badge minimal **14 px**. Token `--font-body`, `--font-label`, dan `--font-small` terpusat di `tokens.css`. Jangan mengecilkan teks HP menjadi 8–12 px.
 
 | Peran | Ukuran dan bobot usulan |
 | --- | --- |
@@ -89,115 +76,150 @@ Font aktif prototipe: Geist Sans, dimuat lokal melalui Fontsource, dengan fallba
 | Label formulir | 15 px; 500–600; line-height 1,5 |
 | Metadata, bantuan, badge | Minimal 14 px; 400–600; line-height 1,4–1,6 |
 
-Gunakan angka tabular pada jam/jumlah. Nama proker, penyelenggara, dan label panjang membungkus; jangan hanya menyediakan informasi penting saat hover.
+Gunakan `font-variant-numeric: tabular-nums` pada jam, tanggal, dan angka jumlah. Nama proker, penyelenggara, dan label panjang membungkus; jangan menyembunyikan informasi penting hanya di hover. Saat teks membesar, ruang ikut menyesuaikan (bar kalender minimal 32 px, kolom identitas Timeline 280 px dengan area waktu gulir horizontal).
 
 - Skala jarak: 4, 8, 12, 16, 24, 32, 48 px.
 - Konten maksimal 1200 px; formulir tunggal maksimal sekitar 680 px.
 - Gutter 16 px pada HP, 24 px tablet, 32 px desktop. Padding panel 16–24 px.
-- Radius: kontrol 8–10 px, kartu 12–16 px, dialog 16 px. Pil untuk filter ringkas dan badge.
-- Bingkai 1 px. Bayangan panel penting: `0 1px 3px rgb(16 24 40 / 0.06)`; dialog boleh lebih kuat.
-- Ikon SVG garis konsisten, 20 px untuk kontrol dan 24 px untuk konteks utama, stroke sekitar 1,75–2 px.
+- Radius: kontrol 8–10 px, kartu 12–16 px, dialog/drawer 16 px. Pil untuk tab track dan badge ringkas.
+- Ikon SVG garis konsisten, 20 px untuk kontrol dan 24 px untuk konteks utama, stroke 1,75–2 px.
 
-## Tata letak dan navigasi
+## Dropdown custom
 
-Publik melihat nama Orka, Kalender proker, Pemakaian ruangan, dan Masuk. Akun terverifikasi mendapat Kelola ormawa; pengelola BEM mendapat Kelola platform. Identitas ormawa yang diwakili akun terlihat pada halaman kelola. Logo Orka belum ditetapkan; nama teks cukup untuk prototipe.
+- Trigger hover/terbuka: surface L1 sand (`#EFECE4`) dengan `--hairline-strong` (menggantikan blok biru solid lama).
+- Item hover / highlight keyboard: surface `#EFECE4` yang ringan dan terbaca; item terpilih memakai tint `#FDF1ED` dengan teks `#1C1B19` tebal dan ikon check `#B84326`. Logo ormawa tetap berwarna alami.
+- Item: teks 16 px, line-height 1,5, padding 12–14 px, tinggi minimal 48–52 px. Panel L2/L3 putih dengan padding 8 px.
+- Highlight keyboard memiliki ring fokus `#B84326` yang jelas. Enter/arrows/Escape/Tab dan fokus modal tetap mengikuti komponen Radix UI.
+- Isi panjang membungkus; panel dibatasi viewport dan bisa digulir. Escape pada dropdown hanya menutup pilihan, bukan menutup dialog induk.
 
-Desktop memakai navigasi horizontal dan area isi lebar. Pada HP, pertahankan label Kalender proker dan Pemakaian ruangan, dengan menu untuk tujuan tambahan. Navigasi tidak menutupi fokus atau isi. Tidak perlu sidebar permanen pada halaman publik yang hanya memiliki dua tujuan utama.
+## Arsitektur tata letak & navigasi
 
-Breakpoint usulan: di bawah 640 px untuk HP, 640–1023 px untuk tablet, mulai 1024 px untuk desktop. Susunan mengikuti kebutuhan isi, bukan sekadar mengecilkan layout desktop.
+Publik melihat wordmark Orka (`orka.`), `Kalender Proker`, `Pemakaian Ruangan`, dan `Masuk`. Akun terverifikasi mendapat `Jadwal Ormawaku` (`/kelola`); pengelola BEM mendapat `Kelola Platform` (`/admin`). Breakpoint: di bawah 640 px untuk HP, 640–1023 px untuk tablet, mulai 1024 px untuk desktop.
 
-## Kalender proker dan detail
+### 1. Shared `ProgramsLayout` (Persistent Workspace Shell)
 
-**Kalender tahunan:** judul “Kalender proker”, tahun akademik, filter ormawa, lalu 12 kartu bulan. Desktop empat kolom, tablet dua, HP satu. Urutan bulan mengikuti awal periode yang diatur BEM. D-46 memisahkan hitungan unik “Dalam pengerjaan” dan “Ada pelaksanaan”; timeline kosong dan akhir belum pasti terlihat. Rincian tampilan mengikuti TIMELINE_UX_PLAN.md; paket statis D-50 sudah tersedia dengan hasil pada TIMELINE_UI_REVIEW.md.
+`Ringkasan`, `Timeline`, dan `Kalender` berada di dalam **1 shared `ProgramsLayout`** agar navigasi antar tampilan tidak pernah melompat atau menghilangkan kontrol:
 
-Kartu bulan berupa panel putih dengan header kecil, jumlah tegas, dan teks pendukung singkat. Hover memakai surface-subtle; fokus memiliki ring. Seluruh kartu boleh menjadi satu tautan yang namanya mencakup bulan dan jumlah. Hindari tombol bersarang di dalam tautan kartu. Semua bulan dapat dibuka, termasuk bulan kosong.
+- **Sticky Header (64 px):** Tipis, 1 px bottom hairline (`--hairline`), tanpa kartu melayang.
+- **Baris Judul Kontekstual:** Judul langsung `Kalender Proker` + dropdown `Tahun Akademik` (`2026 / 2027 (Aktif) ▾`) inline + tautan `? Panduan`. Buang eyebrow uppercase generik dan slogan template.
+- **Persistent Control Strip:** Duduk langsung di atas L0 Canvas (tanpa kotak putih `.calendar-control-bar`) dengan 1 px bottom hairline:
+  `[ Tahun Akademik | Ringkasan / Timeline / Kalender | Filter Ormawa ]` (+ tombol `Reset` saat filter aktif).
+- `SlidingTabs` (`Ringkasan | Timeline | Kalender`) di-hoist di parent `ProgramsLayout` di atas track L1 `#EFECE4` sehingga tidak pernah unmount saat berpindah mode.
 
-**Detail bulan:** kalender tanggal menampilkan blok rentang kegiatan. Mengikuti D-55, semua bar memakai ultramarine yang sama pada bidang mendekati paper; logo dan nama mengidentifikasi ormawa. Permintaan warna per ormawa pada D-41 menjadi riwayat. Sediakan pilihan Kalender/Agenda, navigasi kembali, bulan/periode, filter, legenda identitas, dan modal detail proker. Kartu tahunan menampilkan logo penyelenggara dengan overlap kecil. Perilaku rentang, kolaborasi, logo/fallback, overflow, dan HP dirinci di UI_REVISION_PLAN.md, dengan warna mengikuti dokumen ini. Pisahkan “Tanggal belum ditentukan” dari grid; jadwal hanya-bulan tidak diberi tanggal rekaan. Proker bersamaan tetap sah dan tidak ditampilkan sebagai konflik SDM.
+### 2. Mode `Ringkasan`
 
-**Detail proker:** nama, penyelenggara, ormawa pengelola utama, jadwal, status proker, dan pemakaian ruangan terkait. Kegiatan berkolaborasi tidak digandakan. Tidak ada poster wajib, proposal, anggaran, atau daftar peserta.
+- **Ringkasan konteks periode:** 1 baris faktual di atas grid 12 bulan (mis. jumlah proker aktif & bulan terpadat), bukan 4 stat card template.
+- **Kontras bulan padat vs kosong:** Grid 12 bulan (desktop 4 kolom, tablet 2, HP 1).
+  - **Bulan berisi proker (L2):** Kartu putih `#FFFFFF` + hairline + shadow tipis, angka jumlah besar `tabular-nums` di pojok kanan atas, maksimal 2 judul proker + badge `+N lainnya`, dan logo penyelenggara rapi.
+  - **Bulan kosong (L1):** Turun ke permukaan recessed `#EFECE4` datar tanpa shadow sehingga kepadatan tahun akademik langsung terbaca dalam sekali pindai.
+- **Hapus top density bar 3 px** di seluruh kartu bulan. Seluruh kartu bulan (termasuk bulan kosong) tetap dapat dibuka sebagai satu tautan aksesibel tanpa tombol bersarang.
 
-## Pemakaian ruangan
+### 3. Mode `Timeline`
 
-Bagian atas memuat tanggal/rentang, filter ruangan, dan konteks periode. Hasil dibatasi periode/filter tersebut. Pada HP, tampilkan daftar dengan interval mulai–selesai, ruangan, ormawa, status, dan waktu pembaruan. Desktop boleh memakai panel dua bagian: kontrol tanggal/ruangan yang ringkas dan hasil yang lebih lebar. Grid waktu opsional jika tetap terbaca; bukan syarat interaksi.
+- Tampilkan matrix Gantt langsung di bawah Control Strip tanpa judul sekunder atau kotak pembungkus ganda.
+- Tambah garis vertikal penanda bulan berjalan (aksen `#B84326`), capsule pill membulat untuk rentang pengerjaan dengan label yang selalu muat (atau ditempatkan di luar bar untuk durasi 1 bulan), serta marker bentuk berbeda (diamond/pin) untuk tanggal pelaksanaan.
+- Tetap memisahkan pengerjaan dan pelaksanaan, mendukung jadwal tanggal tanpa jam untuk pelaksanaan, dan mempertahankan kolom identitas 280 px yang stabil saat area waktu digulir.
 
-Tanggal aktif memakai bidang primary dan teks putih. Hari ini memakai label/outline yang berbeda dari tanggal terpilih. Jangan memakai warna hijau untuk mengartikan slot pasti tersedia. Slot kosong berbunyi “Belum ada pemakaian tercatat. Tetap cek dan urus izin melalui jalur kampus.”
+### 4. Mode `Kalender` (Detail Bulan)
+
+- Klik tab `Kalender` langsung membuka **bulan berjalan atau bulan terakhir dilihat** di dalam `ProgramsLayout` (Control Strip tetap terlihat).
+- **Compact Sub-bar:** Langsung di bawah Control Strip, tampilkan `‹ Bulan Tahun ›`, sub-toggle `Grid | Agenda`, dan tautan `Semua bulan`.
+- **Desktop Split View (65% / 35%):** Grid kalender 7 kolom di kiri (65%) dan panel detail hari terpilih yang sticky di kanan (35%). Klik tanggal langsung memperbarui panel kanan tanpa melempar scroll ke bawah.
+- Pisahkan bagian `Tanggal belum ditentukan` dari grid tanggal; jadwal hanya-bulan tidak diberi tanggal rekaan. Detail proker dibuka di L3 Slide-Over Sheet (`480 px` desktop, bottom sheet HP).
+
+### 5. `Pemakaian Ruangan` (`/ruangan`)
+
+- **Desktop 2-kolom asimetris:**
+  - **Left Rail (`280 px`):** Filter Periode, Minggu, Ruangan, Ormawa + banner penutupan ruangan bila ada.
+  - **Right Canvas (`1fr`):** Daftar/blok waktu pemakaian ruangan dengan hierarki jam `tabular-nums` dominan sejajar kiri.
+- **HP:** Kontrol filter ringkas di atas, diikuti daftar kronologis dengan interval mulai–selesai, ruangan, ormawa, status, dan waktu pembaruan.
+- Tanggal aktif memakai bidang `#1C1B19` + teks putih; hari ini memakai penanda aksen `#B84326` yang jelas berbeda dari tanggal terpilih. Jangan memakai warna hijau untuk mengartikan slot pasti tersedia. Slot kosong berbunyi: *"Belum ada pemakaian tercatat. Tetap cek dan urus izin melalui jalur kampus."*
 
 | Data | Tampilan |
 | --- | --- |
-| `planned` | Badge info: “Rencana”; penjelas “Belum diajukan ke kampus” |
-| `pending` | Badge warning: “Menunggu keputusan”; menurut pembaruan PIC |
-| `approved` | Badge success: “Disetujui”; “Dilaporkan oleh PIC” |
-| `rejected` | Badge danger: “Ditolak” |
-| `cancelled` | Badge netral: “Dibatalkan”; alasan pada detail |
-| Sengketa | Penanda tambahan warning: “Perlu peninjauan”; status izin tetap ditampilkan |
-| Arsip | Label arsip dekat periode; aksi edit mengikuti kebijakan arsip final |
+| `planned` | Badge info: "Rencana"; penjelas "Belum diajukan ke kampus" |
+| `pending` | Badge warning: "Menunggu keputusan"; menurut pembaruan PIC |
+| `approved` | Badge success: "Disetujui"; "Dilaporkan oleh PIC" |
+| `rejected` | Badge danger (`#AD2E2E` + ikon): "Ditolak" |
+| `cancelled` | Badge netral: "Dibatalkan"; alasan pada detail |
+| Sengketa | Penanda tambahan warning: "Perlu peninjauan"; status izin tetap ditampilkan |
+| Arsip | Label arsip dekat periode; periode lama read-only dengan koreksi khusus BEM |
 
-Kepadatan proker berbeda dari status ruangan. Gunakan jumlah/penanda netral untuk kepadatan, jangan meminjam warna bahaya sebagai larangan proker. Tidak ada status izin baru “Selesai” hanya karena waktunya sudah lewat. Zona waktu mengikuti konfigurasi kampus (Q-01).
+Kepadatan proker berbeda dari status ruangan. Gunakan angka/penanda netral untuk kepadatan, jangan meminjam warna bahaya sebagai larangan proker. Tidak ada status izin baru "Selesai" hanya karena waktunya lewat. Zona waktu mengikuti Asia/Jakarta (WIB).
+
+### 6. `Jadwal Ormawaku` (`/kelola`) & `Kelola Platform` (`/admin`)
+
+- Pertahankan alur ramping F0: strip `Perlu dicek` muncul hanya saat ada item urgent, 1 CTA utama `+ Tambah jadwal` (dengan opsi catat ruangan terpadu), default `Daftar Agenda` kronologis + toggle Kalender, maksimal 1–2 tombol aksi per item + menu `⋯`.
+- Terapkan sistem L0/L1/L2/L3 dan palet Ink + Terracotta secara konsisten pada seluruh tabel, kartu, drawer, dan dialog konfirmasi dampak.
+
+## Standar copy produk & kebersihan UI
+
+Antarmuka publik dan admin harus terasa sebagai **produk siap pakai**, bukan prototipe uji:
+
+- **Bebas label mockup/simulasi:** Dilarang menampilkan frasa seperti *"ruang uji kalender publik"*, *"ini hanyalah mockup"*, *"simulasi"*, atau badge *"Mode baca"* pada UI publik.
+- **Bebas kode internal:** Dilarang membocorkan kode dokumen/keputusan seperti `(Q-10)`, `(Q-02)`, `(Q-05)`, `(D-37)`, atau `(D-48)` pada teks antarmuka publik maupun admin.
+- **Dev tools tersembunyi:** Panel `Ruang uji UI` (jika masih diperlukan selama pengembangan) wajib disembunyikan di balik query parameter `?dev=1` dan tidak tampil pada kunjungan normal.
+- **Bahasa konsisten:** Bahasa Indonesia yang konkret dan singkat; gunakan istilah `ormawa`, `proker`, `PIC`, dan `BEM` secara konsisten.
 
 ## Komponen dan perilaku
 
 | Komponen | Aturan |
 | --- | --- |
-| Tombol utama | Ultramarine `--primary`, teks putih, tinggi target minimal 44 px; label menyebut aksi seperti “Simpan proker” |
-| Tombol sekunder | Putih/outline dengan teks utama; aksi ringan boleh berupa teks |
-| Tindakan berisiko | Aksen danger dan label spesifik; dampak dijelaskan sebelum konfirmasi |
-| Input | Label terlihat, tinggi sekitar 44 px, bingkai kontrol, bantuan dan kesalahan dekat field |
-| Filter | Nilai terpilih terbaca; pemilihan aktif memiliki indikator selain warna; hapus filter tersedia bila relevan |
-| Dialog | Judul, dampak, kembali, dan aksi lanjut jelas; isi panjang dapat digulir |
+| Tombol utama | Deep Ink Charcoal `--primary` (`#1C1B19`), teks putih, tinggi target minimal 44 px; label menyebut aksi seperti "Simpan proker" |
+| Tombol sekunder | Putih L2 / outline `--hairline-strong` dengan teks `#1C1B19`; aksi ringan berupa teks/ghost |
+| Tindakan berisiko | Aksen danger `#AD2E2E` + ikon dan label spesifik; dampak dijelaskan sebelum konfirmasi |
+| Input | Label terlihat, tinggi sekitar 44 px, bingkai `--control-border`, bantuan dan kesalahan dekat field |
+| Filter | Nilai terpilih terbaca; pemilihan aktif memiliki indikator selain warna; tombol reset tersedia bila aktif |
+| Drawer & Dialog | L3 sheet/dialog dengan judul, dampak, kembali, dan aksi lanjut jelas; isi panjang dapat digulir |
 | Notifikasi | Kalimat konkret; pesan penting tetap tersedia pada konteks halaman |
 
-Keadaan interaktif wajib: default, hover, pressed, focus-visible, disabled, loading, error, sukses. Hover memakai perubahan warna/bingkai; pressed tidak menggeser layout. Focus-visible memakai ring focus 2 px dengan offset 2 px. Disabled memakai semantik kontrol nonaktif dan alasan bila diperlukan. Loading menyebut tindakan seperti “Menyimpan…” dan mencegah pengiriman berulang.
+Keadaan interaktif wajib: `default`, `hover`, `pressed`, `focus-visible`, `disabled`, `loading`, `error`, `empty`, dan `success`. Hover memakai perubahan warna/surface/border; pressed tidak menggeser layout. `focus-visible` memakai ring 2 px `--focus` (`#B84326`) dengan offset 2 px. Loading menyebut tindakan seperti "Menyimpan…" dan mencegah pengiriman ganda.
 
-Formulir proker mendukung “Bulan saja” serta “Tanggal dan jam pasti” per jadwal. Formulir ruangan meminta waktu pasti, termasuk persiapan dan beres-beres. Kaitan proker opsional; jika dipilih wajib menunjuk jadwal terkait. Aturan 7 hari dan tanggal kedaluwarsa terlihat pada rencana/menunggu keputusan; approved tidak terkena kedaluwarsa tersebut. Tidak ada pengingat baru atau countdown dekoratif.
-
-Dialog perubahan jadwal menampilkan nama ruangan, interval, status, dan ormawa setiap pemakaian terdampak. Perubahan/penghapusan satu jadwal hanya membatalkan pemakaian nonterminal terkait jadwal itu sesuai D-33. Pembatalan sebelum pelaksanaan mencakup seluruh pemakaian nonterminal terkait; pembatalan sisa mempertahankan sesi terlaksana dan riwayatnya (D-49). Perubahan pengerjaan saja tidak membatalkan pemakaian. Label akhir spesifik, misalnya “Batalkan 3 pemakaian terkait” (contoh fiktif). Sesudah berhasil, tampilkan instruksi koordinasi pembatalan izin melalui jalur resmi kampus.
+Formulir proker mendukung "Bulan saja" serta "Tanggal dan jam pasti" per jadwal. Formulir ruangan meminta waktu pasti (termasuk persiapan dan beres-beres). Kaitan proker opsional; jika dipilih wajib menunjuk jadwal terkait. Aturan kedaluwarsa 7 hari (168 jam) terlihat pada status rencana/menunggu keputusan; `approved` tidak terkena kedaluwarsa tersebut. Dialog perubahan jadwal menampilkan nama ruangan, interval, status, dan ormawa pemakaian terdampak dengan label aksi spesifik (mis. "Batalkan 3 pemakaian terkait"), diikuti instruksi koordinasi pembatalan lewat jalur resmi kampus.
 
 ## Gerak dan transisi premium selektif
 
-Animasi dan transisi Orka dirancang terasa **premium, taktil, kreatif, namun tetap selektif** — memperkuat kejelasan spasial dan umpan balik interaksi tanpa memperlambat alur kerja ormawa atau menambah gerak dekoratif yang mengganggu.
+Animasi dan transisi Orka dirancang **premium, taktil, dan selektif** untuk memperkuat kejelasan spasial tanpa memperlambat alur kerja ormawa. Pustaka **`motion`** disetujui untuk *sliding pill* (`layoutId`) dan mikro-interaksi *spring*, wajib dibungkus `<MotionConfig reducedMotion="user">` di root aplikasi.
 
 | Titik interaksi | Pola gerak yang dipilih | Tujuan pengalaman |
 | --- | --- | --- |
-| Tab & filter (`Ringkasan \| Timeline \| Kalender`, filter jadwal) | **Sliding pill morph** — indikator aktif meluncur halus mengikuti lebar dan posisi tab | Transisi terasa fisik, responsif, dan langsung terbaca |
-| Kartu bulan → detail bulan, klik item → drawer detail | **Shared-element / origin-aware morph** — elemen mengembang halus dari titik pemicu | Menjaga konteks asal layar tanpa terasa lompat mendadak |
-| Toggle form (mis. opsi catat ruangan) & panel dampak otomatis | **Smooth container height morph** + kemunculan isi yang ringan | Form terasa rapi dan hidup tanpa loncatan layout |
-| Tombol 1-klik (`Masih jalan`, `Tandai terlaksana`) | **Icon & width morph** — label beralih ke centang dengan spring halus + toast | Konfirmasi instan tanpa perlu modal tambahan |
-| Inline status pill (`Rencana`, `Menunggu`, `Disetujui`) | **Color & badge morph** halus di tempat | Perubahan status langsung terasa nyata tanpa kedipan |
-| Modal, drawer, dan dropdown | **Spring-like easing** (`cubic-bezier(0.22, 1, 0.36, 1)`), origin-aware, backdrop blur tipis | Terasa halus dan presisi dibanding pop-in kaku bawaan |
+| Tab & filter (`Ringkasan \| Timeline \| Kalender`, sub-toggle) | **`motion` `layoutId` sliding pill** di parent `ProgramsLayout` | Indikator aktif meluncur mulus antar 3 mode tanpa putus/unmount |
+| Kartu bulan → detail bulan, klik item → drawer detail | **Shared-element / origin-aware morph** (View Transitions / spring sheet) | Menjaga konteks asal layar tanpa lompatan mendadak |
+| Toggle form (opsi catat ruangan) & panel dampak otomatis | **Smooth container height morph** + kemunculan isi ringan | Form terasa rapi dan hidup tanpa loncatan layout |
+| Tombol 1-klik (`Masih jalan`, `Tandai terlaksana`) | **Icon & width spring morph** + toast konfirmasi | Umpan balik instan tanpa modal tambahan |
+| Inline status pill (`Rencana`, `Menunggu`, `Disetujui`) | **Color & badge morph** halus di tempat | Perubahan status terbaca langsung tanpa kedipan |
+| Modal, L3 drawer, dan dropdown | **Spring easing** (`cubic-bezier(0.22, 1, 0.36, 1)`), backdrop dim halus | Terasa presisi dibanding pop-in kaku bawaan |
 
 **Batas dan disiplin implementasi:**
 
-- **Selektif dan interruptible:** hanya terapkan morph pada transisi bermakna; seluruh gerak harus bisa langsung dipotong klik/input berikutnya tanpa menunggu animasi selesai.
-- **Durasi terukur:** mikro-interaksi kontrol 120–180 ms; morph layout, drawer, dan modal 200–280 ms dengan kurva spring-like yang cepat melambat.
-- **Performa GPU-only:** gunakan `transform`, `opacity`, `clip-path`, serta View Transitions API bawaan browser agar tetap mulus di perangkat HP menengah/bawah. Tambahan pustaka gerak ringan hanya digunakan jika dibutuhkan dan disetujui.
-- **Tanpa gerak idle/dekoratif:** hindari animasi berulang terus-menerus, bounce berlebihan, atau transisi masuk lambat pada daftar panjang.
-- **Wajib patuh `prefers-reduced-motion`:** saat preferensi gerak berkurang aktif, matikan morph/skala/translasi dan ganti dengan perpindahan instan atau cross-fade singkat tanpa menghilangkan indikator perubahan keadaan.
+- **Selektif dan interruptible:** hanya terapkan morph pada transisi bermakna; seluruh gerak dapat langsung dipotong klik/input berikutnya.
+- **Durasi terukur:** mikro-interaksi kontrol 120–180 ms; morph layout, drawer, dan modal 200–280 ms.
+- **Performa GPU-only:** prioritaskan `transform`, `opacity`, `clip-path`, `motion` layout projection, serta View Transitions API bawaan browser agar tetap mulus di HP menengah/bawah.
+- **Tanpa gerak idle/dekoratif:** hindari animasi berulang terus-menerus, bounce berlebihan, atau stagger lambat pada daftar panjang.
+- **Wajib patuh `prefers-reduced-motion`:** aktifkan `<MotionConfig reducedMotion="user">` dan fallback CSS `@media (prefers-reduced-motion: reduce)` agar transisi berpindah instan/cross-fade singkat tanpa menghilangkan indikator perubahan keadaan.
 
-## Akses, keadaan data, dan bahasa
+## Logo ormawa & riwayat referensi
 
-Halaman publik terbaca tanpa login. Halaman masuk menyebut “Gunakan akun Google resmi ormawa”. Login saja tidak memberi hak tulis. Akun belum diverifikasi atau dicabut mendapat penjelasan akses yang sesuai. Kontak WhatsApp hanya ditampilkan kepada PIC/BEM terverifikasi sesuai D-35; jangan memasukkan nomor ke payload/HTML publik lalu sekadar menyembunyikannya. Audit mencatat akun resmi ormawa sesuai D-37, tanpa mengklaim identitas pengurus individual.
+- Logo contoh lokal dan lisensinya tercatat di [SOURCES.md](prototype/public/logos/SOURCES.md); jangan mengubah warna internal logo mengikuti aksen Orka. Kolaborasi tetap satu kegiatan dengan seluruh penyelenggara dan fallback inisial bila logo belum tersedia.
+- Acuan sebelumnya (`D-54` ink blue, `D-55` ultramarine `#002FA7`, serta eksplorasi `A-17`–`A-21`) disimpan sebagai riwayat di `PALETTE_REVIEW.md`, `UI_READABILITY_REVIEW.md`, dan `DESIGN_REFERENCES.md`; bukan acuan implementasi aktif.
+- `UX_SPEC.md`, `F0_UX_SPEC.md`, `BUSINESS_RULES.md`, dan `ACCESS_CONTROL.md` mengatur struktur isi, aturan produk, dan kewenangan akses.
 
-- Memuat: struktur stabil, indikator dan teks yang dapat diakses; skeleton tanpa kedipan berlebihan.
-- Kosong: sebutkan konteks periode/filter; jangan menyimpulkan ruangan pasti tersedia atau kampus tidak punya kegiatan.
-- Gagal memuat: pesan dan “Coba lagi”; tidak berubah menjadi keadaan kosong.
-- Data lama: waktu pembaruan/indikasi data belum termuat ulang terlihat; jangan mengklaim kondisi terkini.
-- Gagal menyimpan: pertahankan isian; kesalahan dekat field dan ringkasan jika banyak.
-- Bentrokan/konflik versi: tampilkan informasi terbaru dan tindakan selanjutnya; jangan menampilkan sukses sebelum simpan berhasil.
+## Akses, keadaan data, dan pemeriksaan desain
 
-Bahasa antarmuka dan dokumentasi produk adalah Bahasa Indonesia. Gunakan ormawa, proker, PIC, dan BEM secara konsisten. Nama kampus, organisasi, ruangan, dan jadwal contoh harus ditandai fiktif jika belum data nyata.
+Halaman publik terbaca tanpa login. Halaman masuk menyebut "Gunakan akun Google resmi ormawa". Login saja tidak memberi hak tulis. Kontak WhatsApp hanya tampil kepada PIC/BEM terverifikasi; jangan mengirimkannya ke payload/HTML publik. Audit mencatat akun resmi ormawa tanpa mengklaim identitas pengurus individual.
 
-## Aksesibilitas dan pemeriksaan desain
+- **Memuat:** struktur stabil, skeleton tanpa kedipan berlebihan.
+- **Kosong:** sebutkan konteks periode/filter; jangan menyimpulkan ruangan pasti tersedia atau kampus tidak punya kegiatan.
+- **Gagal memuat:** pesan jelas dan tombol "Coba lagi"; tidak berubah menjadi keadaan kosong.
+- **Gagal menyimpan / konflik versi:** pertahankan isian, tampilkan kesalahan dekat field dan informasi terbaru.
 
-Target kontras teks biasa minimal 4,5:1, teks besar 3:1, serta kontrol/ikon bermakna 3:1 terhadap bidang bersebelahan. Ukur hasil aktual termasuk hover/opacity; token bukan bukti bahwa UI sudah lulus. Status memakai teks selain warna. Ikon dekoratif tidak dibacakan; tombol ikon memiliki nama aksesibel.
+**Daftar periksa aksesibilitas & QA desain:**
 
-Semua tindakan tersedia lewat keyboard. Dialog menjaga fokus, menyediakan cara menutup, dan mengembalikan fokus ke pemicu. Pesan dinamis diumumkan secara proporsional. Tidak ada interaksi yang hanya mengandalkan drag atau hover. Gerak dan morph mengikuti bagian *Gerak dan transisi premium selektif*; selalu hormati `prefers-reduced-motion` dan hindari gerak dekoratif terus-menerus.
+1. Kontras teks biasa >= 4,5:1, teks besar >= 3:1, kontrol/ikon bermakna >= 3:1 (termasuk hover, focus, dan status).
+2. Keyboard navigation penuh, focus order logis, focus trap & return focus pada L3 drawer/dialog, target sentuh >= 44 × 44 CSS px.
+3. Zero horizontal overflow pada lebar `360`, `768`, dan `1280` CSS px serta zoom `200%`.
+4. Nama panjang, kolaborasi banyak penyelenggara, jadwal tentatif, bulan kosong L1, dan periode arsip tetap terbaca.
+5. Verifikasi `prefers-reduced-motion`, kondisi memuat/kosong/gagal/sukses, tidak ada sisa teks mockup/kode internal, dan `Ruang uji UI` hanya muncul dengan `?dev=1`.
+6. Tidak ada klaim izin resmi, ruangan pasti tersedia, atau identitas individu dari akun bersama yang timbul dari tampilan.
 
-Saat prototipe/implementasi tersedia, periksa:
-
-1. Kalender, daftar ruangan, formulir, dan dialog pada lebar 360, 768, dan 1280 CSS px serta zoom 200%.
-2. Nama panjang, kolaborasi banyak penyelenggara, jadwal tentatif, bulan kosong, dan periode arsip tetap terbaca.
-3. Fokus keyboard terlihat, dialog tidak menyembunyikan tindakan, dan target sentuh diusahakan minimal 44 × 44 CSS px.
-4. Kontras aktual, label status, font fallback, reduced motion, serta kondisi memuat/kosong/gagal/sukses.
-5. Tidak ada klaim izin resmi, ruangan pasti tersedia, atau identitas individu dari akun bersama yang timbul dari tampilan.
-
-Pemeriksaan ini melengkapi AC-19/21/24/29/30/31 dalam [ACCEPTANCE_CRITERIA.md](ACCEPTANCE_CRITERIA.md). Keamanan dan konkurensi tetap membutuhkan pengujian database/API saat implementasi. Paket UI pertama telah dibuat melalui D-40; hasil dan batas pengujiannya ada di [PROTOTYPE_PROGRESS.md](PROTOTYPE_PROGRESS.md). Detail visual masih menunggu review pengguna.
+Pemeriksaan ini melengkapi AC-19/21/24/29/30/31 dalam [ACCEPTANCE_CRITERIA.md](ACCEPTANCE_CRITERIA.md).
