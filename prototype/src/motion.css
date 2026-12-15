@@ -96,7 +96,10 @@
 }
 .workspace-section {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 4px;
+  min-width: 0;
+  max-width: 100%;
 }
 .workspace-section .manage-toolbar {
   padding: 0 0 14px;
@@ -560,8 +563,11 @@
 
 .agenda-unified-list {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 12px;
   padding: 0 24px 24px;
+  min-width: 0;
+  max-width: 100%;
 }
 
 .agenda-unified-card {
@@ -574,12 +580,16 @@
   background: var(--surface);
   border: 1px solid var(--border);
   border-radius: 12px;
+  min-width: 0;
+  max-width: 100%;
 }
 
 .agenda-unified-main {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 8px;
   min-width: 0;
+  max-width: 100%;
   flex: 1 1 220px;
 }
 
@@ -597,12 +607,22 @@
   flex-wrap: wrap;
   align-items: center;
   gap: 8px;
+  min-width: 0;
+  max-width: 100%;
 }
 
 .agenda-room-chips {
   display: flex;
   flex-wrap: wrap;
   gap: 6px;
+  min-width: 0;
+  max-width: 100%;
+}
+
+.agenda-room-chips .badge {
+  white-space: normal;
+  text-align: left;
+  max-width: 100%;
 }
 
 .inline-conflict-banner {
