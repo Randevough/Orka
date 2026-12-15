@@ -10,13 +10,17 @@ export function RoomCoordination({
   onClose,
   onProgram,
   onClearedAdjustment,
+  showDevTools,
 }: {
   role: 'bem' | 'pic'
   onClose: () => void
   onProgram: (p: ProgramDetail) => void
   onClearedAdjustment?: () => void
+  showDevTools?: boolean
 }) {
   const { showToast } = useToast()
+  const devEnabled =
+    showDevTools ?? (typeof window !== 'undefined' && window.location.search.includes('dev=1'))
   const [screen, setScreen] = useState<'form' | 'impact' | 'done'>('form')
   const [room, setRoom] = useState('aula')
   const [reopened, setReopened] = useState(false)
@@ -159,7 +163,7 @@ export function RoomCoordination({
                     setAdjustmentCleared(true)
                     onClearedAdjustment?.()
                     showToast(
-                      'Izin dipastikan ulang & penanda Perlu penyesuaian dilepas (simulasi audit).',
+                      'Izin dipastikan ulang & penanda Perlu penyesuaian dilepas (tercatat di riwayat audit).',
                       'success',
                     )
                   }}
@@ -192,17 +196,19 @@ export function RoomCoordination({
                 </p>
               )}
             </section>
-            <details className="internal-scenario">
-              <summary>Ruang uji UI</summary>
-              <label className="choice">
-                <input
-                  type="checkbox"
-                  checked={reopened}
-                  onChange={(e) => setReopened(e.target.checked)}
-                />
-                Ruangan dibuka kembali lebih awal
-              </label>
-            </details>
+            {devEnabled && (
+              <details className="internal-scenario">
+                <summary>Ruang uji UI</summary>
+                <label className="choice">
+                  <input
+                    type="checkbox"
+                    checked={reopened}
+                    onChange={(e) => setReopened(e.target.checked)}
+                  />
+                  Ruangan dibuka kembali lebih awal
+                </label>
+              </details>
+            )}
           </>
         )}
       </div>

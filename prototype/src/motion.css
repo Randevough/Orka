@@ -632,6 +632,22 @@
   }
 }
 
+@media (max-width: 400px) {
+  .sliding-tabs {
+    padding: 3px;
+    gap: 1px;
+  }
+  .sliding-tabs > button {
+    padding: 6px 8px;
+    gap: 4px;
+    font-size: 13px;
+  }
+  .sliding-tabs > button .icon {
+    width: 14px;
+    height: 14px;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   ::view-transition-old(root),
   ::view-transition-new(root),
