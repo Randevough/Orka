@@ -114,9 +114,18 @@ export function Button({
   )
 }
 
-export function Badge({ children, tone = 'neutral' }: { children: ReactNode; tone?: string }) {
+export function Badge({
+  children,
+  tone = 'neutral',
+  variant = 'primary',
+}: {
+  children: ReactNode
+  tone?: string
+  variant?: 'primary' | 'flag'
+}) {
+  const isFlag = variant === 'flag' || tone === 'review'
   return (
-    <span className={`badge badge--${tone}`}>
+    <span className={`badge badge--${tone} ${isFlag ? 'badge--flag' : ''}`}>
       {tone === 'success' ? (
         <Icon name="check" className="badge-icon" />
       ) : (

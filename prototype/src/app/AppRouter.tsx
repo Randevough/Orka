@@ -7,10 +7,10 @@ import { NotFoundPage } from './NotFoundPage'
 import { ToastProvider } from '../lib/toast'
 import type { AccountPreview } from '../manage-fixtures'
 import ProgramsLayout from '../features/programs/ProgramsLayout'
+import CalendarSummaryPage from '../features/programs/CalendarSummaryPage'
+import MonthDetailPage from '../features/programs/MonthDetailPage'
+import TimelinePage from '../features/programs/TimelinePage'
 
-const CalendarSummaryPage = lazy(() => import('../features/programs/CalendarSummaryPage'))
-const MonthDetailPage = lazy(() => import('../features/programs/MonthDetailPage'))
-const TimelinePage = lazy(() => import('../features/programs/TimelinePage'))
 const RoomsPage = lazy(() => import('../features/room-usages/RoomsPage'))
 const ManagePage = lazy(() => import('../features/manage/ManagePage'))
 const AdminPage = lazy(() => import('../features/admin/AdminPage'))

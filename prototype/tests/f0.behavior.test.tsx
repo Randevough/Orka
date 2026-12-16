@@ -595,3 +595,64 @@ describe('Fixed-Frame Modals & Universal Backdrop Auto-Close', () => {
     await waitFor(() => expect(closed).toBe(true))
   })
 })
+
+describe('/ruangan Scalable Filters (Searchable Combobox & Week Stepper)', () => {
+  it('filters rooms by typing in the searchable Ruangan combobox and resets cleanly', async () => {
+    const user = userEvent.setup()
+    render(
+      <MemoryRouter initialEntries={['/ruangan']}>
+        <AppRoutes />
+      </MemoryRouter>,
+    )
+
+    expect(await screen.findByRole('heading', { name: /Pemakaian Ruangan/i })).toBeInTheDocument()
+    expect(screen.getByRole('combobox', { name: /Tahun akademik/i })).toBeInTheDocument()
+    expect(screen.getByText(/5 catatan \(WIB\)/i)).toBeInTheDocument()
+
+    // Open searchable Ruangan combobox and filter by typing
+    await user.click(screen.getByRole('combobox', { name: /Filter ruangan/i }))
+    const searchInput = screen.getByRole('searchbox', { name: /Cari ruangan/i })
+    await user.type(searchInput, 'Rapat')
+
+    const listbox = screen.getByRole('listbox', { name: /Filter ruangan/i })
+    expect(within(listbox).getByRole('option', { name: /Ruang Rapat Contoh/i })).toBeInTheDocument()
+    expect(within(listbox).queryByRole('option', { name: /Aula Contoh/i })).not.toBeInTheDocument()
+
+    await user.click(within(listbox).getByRole('option', { name: /Ruang Rapat Contoh/i }))
+    expect(screen.getByText(/1 catatan \(WIB\)/i)).toBeInTheDocument()
+
+    // Reset restores all rooms
+    await user.click(screen.getByRole('button', { name: /^Reset$/i }))
+    expect(screen.getByText(/5 catatan \(WIB\)/i)).toBeInTheDocument()
+  })
+
+  it('navigates weeks via Minggu stepper buttons and Minggu ini quick jump', async () => {
+    const user = userEvent.setup()
+    render(
+      <MemoryRouter initialEntries={['/ruangan']}>
+        <AppRoutes />
+      </MemoryRouter>,
+    )
+
+    expect(await screen.findByRole('heading', { name: /Pemakaian Ruangan/i })).toBeInTheDocument()
+
+    const prevBtn = screen.getByRole('button', { name: /Minggu sebelumnya/i })
+    const nextBtn = screen.getByRole('button', { name: /Minggu berikutnya/i })
+    const weekSelect = screen.getByRole('combobox', { name: /Rentang minggu/i })
+
+    expect(prevBtn).toBeDisabled()
+    expect(nextBtn).not.toBeDisabled()
+    expect(weekSelect).toHaveTextContent(/16–22 Nov 2026/i)
+    expect(screen.queryByRole('button', { name: /Minggu ini/i })).not.toBeInTheDocument()
+
+    await user.click(nextBtn)
+    expect(weekSelect).toHaveTextContent(/23–29 Nov 2026/i)
+    expect(nextBtn).toBeDisabled()
+    expect(prevBtn).not.toBeDisabled()
+
+    const jumpToday = screen.getByRole('button', { name: /Minggu ini/i })
+    await user.click(jumpToday)
+    expect(weekSelect).toHaveTextContent(/16–22 Nov 2026/i)
+    expect(screen.queryByRole('button', { name: /Minggu ini/i })).not.toBeInTheDocument()
+  })
+})

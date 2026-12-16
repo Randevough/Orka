@@ -123,7 +123,8 @@ export function Timeline({
                           title={`${p.name}: ${p.work}`}
                           aria-label={`${p.name}. Pengerjaan ${p.work}. ${p.precision}. Buka detail.`}
                         >
-                          <span>{runwayLabel}</span>
+                          <span className="timeline-rail-label">{runwayLabel}</span>
+                          <span className="timeline-rail-line" aria-hidden="true" />
                         </button>
                       ) : (
                         <button

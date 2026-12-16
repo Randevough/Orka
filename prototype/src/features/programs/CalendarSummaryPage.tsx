@@ -1,6 +1,6 @@
 import { useState } from 'react'
-import { flushSync } from 'react-dom'
 import { useNavigate } from 'react-router'
+import { motion } from 'motion/react'
 import { Badge, Button, Icon } from '../../components/ui'
 import { Select } from '../../components/Select'
 import { OrgStack } from '../../components/Organizations'
@@ -11,14 +11,13 @@ import {
 } from '../../components/organizations-data'
 import type { OrgId } from '../../components/organizations-data'
 import { himaScenario, months } from '../../fixtures'
-import type { MonthPreview } from '../../fixtures'
+import type { EventPreview, MonthPreview } from '../../fixtures'
 import { archiveMonths } from '../../archive-fixtures'
 import { timelineSummary } from '../../timeline-fixtures'
 import { reviewPrograms, reviewOptions } from '../../timeline-scenarios'
 import type { ProgramDetail } from '../../timeline-types'
 import { useAccess } from '../../app/access-context'
 import { getMonthParam } from '../../lib/months'
-import { withViewTransition } from '../../lib/motion'
 import { ProgramDrawer } from './ProgramDrawer'
 import { useProgramsOutlet } from './programs-context'
 
@@ -34,6 +33,33 @@ const CURRENT_MONTH_INDEX = 3
 
 type Scenario = 'normal' | 'empty' | 'loading' | 'error'
 
+const gridVariants = {
+  hidden: {},
+  visible: {
+    transition: {
+      staggerChildren: 0.022,
+    },
+  },
+}
+
+const cardVariants = {
+  hidden: { opacity: 0, y: 8 },
+  visible: {
+    opacity: 1,
+    y: 0,
+    transition: {
+      duration: 0.19,
+      ease: [0.22, 1, 0.36, 1] as const,
+    },
+  },
+}
+
+function formatEventCue(event: EventPreview): string {
+  if (event.tentative) return 'Tentatif'
+  const datePart = event.when.split('·')[0]?.trim()
+  return datePart ? datePart.replace(/\s+\d{2}\.\d{2}.*$/, '') : event.when
+}
+
 function MonthCard({
   month,
   isCurrent,
@@ -41,7 +67,6 @@ function MonthCard({
   orgIds,
   fallback,
   working,
-  transitioning,
 }: {
   month: MonthPreview
   isCurrent: boolean
@@ -49,16 +74,16 @@ function MonthCard({
   orgIds: OrgId[]
   fallback: boolean
   working: number
-  transitioning: boolean
 }) {
   const isEmpty = month.count === 0 && working === 0
+  const isQuiet = month.count === 0
   const extraCount = Math.max(0, month.count - 2)
 
   return (
-    <button
+    <motion.button
       type="button"
-      className={`month-card ${isEmpty ? 'month-card--empty' : ''} ${isCurrent ? 'month-card--current' : ''}`}
-      style={transitioning ? { viewTransitionName: 'orka-month-surface' } : undefined}
+      variants={cardVariants}
+      className={`month-card ${isQuiet ? 'month-card--empty' : ''} ${isCurrent ? 'month-card--current' : ''}`}
       onClick={onOpen}
       data-month-name={month.name}
       aria-label={`${month.name} ${month.year}${isCurrent ? ', bulan ini' : ''}, ${working} proker dalam pengerjaan, ${month.count} ada pelaksanaan, ${month.tentative} tentatif. Buka kalender bulan.${orgIds.length ? ` Penyelenggara: ${orgIds.map((id) => organizations[id].name).join(', ')}` : ''}`}
@@ -69,8 +94,8 @@ function MonthCard({
           <span className="month-year">{month.year}</span>
           {isCurrent && <span className="month-current-pill">Bulan ini</span>}
         </span>
-        {!isEmpty && (
-          <span className="month-card-count-hero" aria-hidden="true">
+        {month.count > 0 && (
+          <span className="month-card-count-chip" aria-hidden="true">
             {month.count}
           </span>
         )}
@@ -78,7 +103,7 @@ function MonthCard({
       <span className="month-card-events">
         {month.count === 0 ? (
           <span className="quiet-month">
-            <span>Belum ada pelaksanaan tercatat</span>
+            <span>{isEmpty ? 'Belum ada jadwal' : 'Belum ada pelaksanaan'}</span>
           </span>
         ) : (
           <>
@@ -89,8 +114,7 @@ function MonthCard({
               >
                 <span className="event-name">{event.name}</span>
                 <span className="event-org">
-                  {event.org}
-                  {event.tentative ? ' · Tentatif' : ''}
+                  {formatEventCue(event)}, {event.org}
                 </span>
               </span>
             ))}
@@ -102,12 +126,12 @@ function MonthCard({
         <span className="month-card-footer month-card-footer--compact">
           <span className="month-footer-meta">
             {working} pengerjaan
-            {month.tentative > 0 ? ` · ${month.tentative} tentatif` : ''}
+            {month.tentative > 0 ? `, ${month.tentative} tentatif` : ''}
           </span>
           {orgIds.length > 0 && <OrgStack ids={orgIds} fallback={fallback} />}
         </span>
       )}
-    </button>
+    </motion.button>
   )
 }
 
@@ -118,7 +142,6 @@ export default function CalendarSummaryPage() {
   const [scenario, setScenario] = useState<Scenario>('normal')
   const [drawerProgram, setDrawerProgram] = useState<ProgramDetail | null>(null)
   const [reviewKey, setReviewKey] = useState('revised')
-  const [activeTransitionIndex, setActiveTransitionIndex] = useState<number | null>(null)
 
   const archive = period === '2025/2026'
   const devQuery = devMode ? '?dev=1' : ''
@@ -150,10 +173,9 @@ export default function CalendarSummaryPage() {
   )
 
   const openMonth = (index: number) => {
-    flushSync(() => setActiveTransitionIndex(index))
     setLastMonthIndex(index)
     const param = getMonthParam(period, index)
-    withViewTransition(() => navigate(`/kalender/${param}${devQuery}`))
+    navigate(`/kalender/${param}${devQuery}`)
   }
 
   return (
@@ -202,7 +224,13 @@ export default function CalendarSummaryPage() {
                 <span>Belum ada proker tercatat pada periode dan filter ini.</span>
               </div>
             )}
-            <div className="month-grid">
+            <motion.div
+              key={`${period}-${filter}-${scenario}`}
+              className="month-grid"
+              variants={gridVariants}
+              initial="hidden"
+              animate="visible"
+            >
               {visibleMonths.map((month, index) => {
                 const summaryItem = archive
                   ? {
@@ -228,12 +256,11 @@ export default function CalendarSummaryPage() {
                     working={summaryItem.work}
                     orgIds={cardOrgs}
                     fallback={fallbackLogos}
-                    transitioning={activeTransitionIndex === index}
                     onOpen={() => openMonth(index)}
                   />
                 )
               })}
-            </div>
+            </motion.div>
           </>
         )}
       </div>

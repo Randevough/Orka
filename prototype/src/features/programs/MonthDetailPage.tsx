@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { useNavigate, useParams } from 'react-router'
+import { motion } from 'motion/react'
 import { Badge, Button, Dialog, Icon } from '../../components/ui'
 import { filteredMonthOrganizations, monthOrganizations } from '../../components/organizations-data'
 import type { OrgId } from '../../components/organizations-data'
@@ -11,7 +12,6 @@ import type { ProgramDetail } from '../../timeline-types'
 import { MonthCalendar } from '../MonthCalendar'
 import { NotFoundPage } from '../../app/NotFoundPage'
 import { getMonthParam, resolveMonthParam } from '../../lib/months'
-import { withViewTransition } from '../../lib/motion'
 import { ProgramDrawer } from './ProgramDrawer'
 import { useProgramsOutlet } from './programs-context'
 
@@ -38,7 +38,13 @@ export default function MonthDetailPage() {
         : archiveMonth.events
 
     return (
-      <div className="month-detail-page">
+      <motion.div
+        key={bulan}
+        className="month-detail-page"
+        initial={{ opacity: 0, y: 6 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.18, ease: [0.22, 1, 0.36, 1] }}
+      >
         <div className="month-subbar">
           <div className="month-subbar-nav">
             <Button
@@ -46,9 +52,7 @@ export default function MonthDetailPage() {
               aria-label="Bulan sebelumnya"
               disabled={info.index === 0}
               onClick={() =>
-                withViewTransition(() =>
-                  navigate(`/kalender/${getMonthParam('2025/2026', info.index - 1)}${devQuery}`),
-                )
+                navigate(`/kalender/${getMonthParam('2025/2026', info.index - 1)}${devQuery}`)
               }
             >
               <Icon name="back" />
@@ -61,19 +65,14 @@ export default function MonthDetailPage() {
               aria-label="Bulan berikutnya"
               disabled={info.index === 11}
               onClick={() =>
-                withViewTransition(() =>
-                  navigate(`/kalender/${getMonthParam('2025/2026', info.index + 1)}${devQuery}`),
-                )
+                navigate(`/kalender/${getMonthParam('2025/2026', info.index + 1)}${devQuery}`)
               }
             >
               <Icon name="arrow" />
             </Button>
             <Badge>Arsip (hanya baca)</Badge>
           </div>
-          <Button
-            variant="ghost"
-            onClick={() => withViewTransition(() => navigate(`/kalender${devQuery}`))}
-          >
+          <Button variant="ghost" onClick={() => navigate(`/kalender${devQuery}`)}>
             Semua bulan
           </Button>
         </div>
@@ -132,7 +131,7 @@ export default function MonthDetailPage() {
             </div>
           </Dialog>
         )}
-      </div>
+      </motion.div>
     )
   }
 
@@ -153,27 +152,26 @@ export default function MonthDetailPage() {
   }
 
   return (
-    <>
+    <motion.div
+      key={bulan}
+      initial={{ opacity: 0, y: 6 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: 0.18, ease: [0.22, 1, 0.36, 1] }}
+    >
       <MonthCalendar
         name={info.name}
         year={info.year}
         fixture={fixture}
         orgIds={orgIds}
-        onBack={() => withViewTransition(() => navigate(`/kalender${devQuery}`))}
+        onBack={() => navigate(`/kalender${devQuery}`)}
         onPrevious={
           info.index > 0
-            ? () =>
-                withViewTransition(() =>
-                  navigate(`/kalender/${getMonthParam('2026/2027', info.index - 1)}${devQuery}`),
-                )
+            ? () => navigate(`/kalender/${getMonthParam('2026/2027', info.index - 1)}${devQuery}`)
             : undefined
         }
         onNext={
           info.index < 11
-            ? () =>
-                withViewTransition(() =>
-                  navigate(`/kalender/${getMonthParam('2026/2027', info.index + 1)}${devQuery}`),
-                )
+            ? () => navigate(`/kalender/${getMonthParam('2026/2027', info.index + 1)}${devQuery}`)
             : undefined
         }
         onOpen={showEvent}
@@ -201,6 +199,6 @@ export default function MonthDetailPage() {
           </div>
         </Dialog>
       )}
-    </>
+    </motion.div>
   )
 }

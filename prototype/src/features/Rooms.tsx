@@ -36,8 +36,16 @@ function UsageStatus({ usage }: { usage: RoomUsage }) {
   return (
     <div className="status-pair">
       <Badge tone={roomStatus[usage.status].tone}>{roomStatus[usage.status].label}</Badge>
-      {usage.adjustment && <Badge tone="warning">Perlu penyesuaian</Badge>}
-      {usage.dispute && <Badge tone="review">Peninjauan</Badge>}
+      {usage.adjustment && (
+        <Badge tone="warning" variant="flag">
+          Perlu penyesuaian
+        </Badge>
+      )}
+      {usage.dispute && (
+        <Badge tone="review" variant="flag">
+          Peninjauan
+        </Badge>
+      )}
     </div>
   )
 }

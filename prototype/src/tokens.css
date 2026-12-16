@@ -20,12 +20,12 @@
   --info-bg: #f4f6f8;
   --info-border: #dce2e8;
   --info-dot: #64748b;
-  --warning-text: #7a5208;
-  --warning-bg: #fef9eb;
+  --warning-text: #8a5a00;
+  --warning-bg: #fef7e6;
   --warning-border: #efe0b4;
-  --warning-dot: #c4841d;
-  --review-text: #8a2c40;
-  --review-bg: #fdf3f5;
+  --warning-dot: #d97706;
+  --review-text: #9f1239;
+  --review-bg: #fdf2f4;
   --review-border: #f0cfd6;
   --review-dot: #c2415e;
   --success-text: #165740;

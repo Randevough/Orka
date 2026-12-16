@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { motion } from 'motion/react'
 import { Badge, Button } from '../../components/ui'
 import { Timeline } from '../Timeline'
 import { archiveProgramDetails } from '../../archive-fixtures'
@@ -14,7 +15,13 @@ export default function TimelinePage() {
   const archive = period === '2025/2026'
 
   return (
-    <section className="calendar-canvas" aria-label="Timeline pengerjaan proker">
+    <motion.section
+      className="calendar-canvas"
+      aria-label="Timeline pengerjaan proker"
+      initial={{ opacity: 0, y: 6 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: 0.18, ease: [0.22, 1, 0.36, 1] }}
+    >
       {archive ? (
         <div className="calendar-panel" style={{ padding: 20 }}>
           <div className="programs-summary-line" style={{ marginBottom: 16 }}>
@@ -50,6 +57,6 @@ export default function TimelinePage() {
           onClose={() => setProgram(null)}
         />
       )}
-    </section>
+    </motion.section>
   )
 }

@@ -6,7 +6,6 @@ import { Select } from '../../components/Select'
 import { OrgLogo } from '../../components/Organizations'
 import { useAccess } from '../../app/access-context'
 import { getMonthParam, resolveMonthParam } from '../../lib/months'
-import { withViewTransition } from '../../lib/motion'
 import type { ProgramsOutletContext } from './programs-context'
 
 const periodOptions = [
@@ -59,21 +58,17 @@ export default function ProgramsLayout() {
     const nextPeriod = val as '2026/2027' | '2025/2026'
     setPeriod(nextPeriod)
     if (bulan) {
-      withViewTransition(() =>
-        navigate(`/kalender/${getMonthParam(nextPeriod, lastMonthIndex)}${devQuery}`),
-      )
+      navigate(`/kalender/${getMonthParam(nextPeriod, lastMonthIndex)}${devQuery}`)
     }
   }
 
   const handleTabChange = (next: 'summary' | 'timeline' | 'calendar') => {
     if (next === 'summary') {
-      withViewTransition(() => navigate(`/kalender${devQuery}`))
+      navigate(`/kalender${devQuery}`)
     } else if (next === 'timeline') {
-      withViewTransition(() => navigate(`/timeline${devQuery}`))
+      navigate(`/timeline${devQuery}`)
     } else {
-      withViewTransition(() =>
-        navigate(`/kalender/${getMonthParam(period, lastMonthIndex)}${devQuery}`),
-      )
+      navigate(`/kalender/${getMonthParam(period, lastMonthIndex)}${devQuery}`)
     }
   }
 
