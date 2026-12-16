@@ -1,6 +1,17 @@
-import type { OrgId } from './components/Organizations'
+import type { OrgId } from './components/organizations-data'
 
-export type Session = { when: string; status: string; tone: string }
+export type Session = { id?: string; when: string; status: string; tone: string }
+export type ProgramRoomUsage = {
+  id?: string
+  sessionId?: string
+  name: string
+  when: string
+  status: string
+  tone: string
+  attention?: boolean
+  terminal?: boolean
+  orgName?: string
+}
 export type ProgramDetail = {
   id: string
   name: string
@@ -17,7 +28,7 @@ export type ProgramDetail = {
   markers?: { column: number; label: string; tentative: boolean }[]
   draft?: { start: string; end: string; execution: string }
   occurrences: Session[]
-  rooms: { name: string; when: string; status: string; tone: string; attention?: boolean }[]
+  rooms: ProgramRoomUsage[]
   history: string[]
 }
 export type TimelineSummary = { work: number; orgIds: OrgId[] }

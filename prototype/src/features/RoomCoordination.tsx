@@ -3,19 +3,28 @@ import { Badge, Button, Dialog, Icon } from '../components/ui'
 import { Select } from '../components/Select'
 import { reviewPrograms } from '../timeline-scenarios'
 import type { ProgramDetail } from '../timeline-types'
+import { useToast } from '../lib/toast-context'
 
 export function RoomCoordination({
   role,
   onClose,
   onProgram,
+  onClearedAdjustment,
+  showDevTools,
 }: {
   role: 'bem' | 'pic'
   onClose: () => void
   onProgram: (p: ProgramDetail) => void
+  onClearedAdjustment?: () => void
+  showDevTools?: boolean
 }) {
+  const { showToast } = useToast()
+  const devEnabled =
+    showDevTools ?? (typeof window !== 'undefined' && window.location.search.includes('dev=1'))
   const [screen, setScreen] = useState<'form' | 'impact' | 'done'>('form')
   const [room, setRoom] = useState('aula')
   const [reopened, setReopened] = useState(false)
+  const [adjustmentCleared, setAdjustmentCleared] = useState(false)
   const [report, setReport] = useState(false)
   return (
     <Dialog
@@ -70,7 +79,7 @@ export function RoomCoordination({
               BEM mencatat informasi. Keputusan izin tetap melalui kampus.
             </p>
             <Button variant="primary" onClick={() => setScreen('impact')}>
-              Tinjau pemakaian terdampak <Icon name="arrow" />
+              Tinjau pemakaian terdampak
             </Button>
           </>
         )}
@@ -115,7 +124,7 @@ export function RoomCoordination({
           <div className="review-complete">
             <Icon name="check" />
             <h3>Tinjauan penutupan selesai</h3>
-            <p>Alur UI selesai. Catatan belum tersimpan.</p>
+            <p>Tinjauan penutupan ruangan telah dicatat untuk tindak lanjut PIC.</p>
             <Button onClick={() => setScreen('form')}>Kembali ke formulir</Button>
           </div>
         )}
@@ -128,23 +137,48 @@ export function RoomCoordination({
                 <p>21 November 2026 · 08.00–12.00</p>
                 <div className="status-pair">
                   <Badge tone="success">Disetujui</Badge>
-                  <Badge tone="warning">
-                    {reopened ? 'Pastikan ulang izin' : 'Perlu penyesuaian'}
-                  </Badge>
+                  {!adjustmentCleared && (
+                    <Badge tone="warning">
+                      {reopened ? 'Perlu penyesuaian · ruangan dibuka ulang' : 'Perlu penyesuaian'}
+                    </Badge>
+                  )}
                 </div>
               </div>
             </div>
             <div className="feedback-panel">
               <Icon name="warning" />
               <span>
-                {reopened
-                  ? 'Aula dibuka kembali lebih awal. Pastikan ulang izin melalui kampus; pemakaian yang dibatalkan atau diganti tetap menjadi riwayat.'
-                  : 'BEM mencatat aula tidak tersedia 20–22 November. Jadwal proker belum diubah. Pilih tindak lanjut sesuai kebutuhan kegiatan.'}
+                {adjustmentCleared
+                  ? 'Penanda Perlu penyesuaian dilepas setelah PIC memastikan izin masih berlaku (tercatat di riwayat audit).'
+                  : reopened
+                    ? 'Aula dibuka kembali lebih awal. Penanda Perlu penyesuaian tetap aktif sampai PIC/BEM memastikan ulang izin melalui kampus; catatan yang dibatalkan atau diganti tetap menjadi riwayat.'
+                    : 'BEM mencatat aula tidak tersedia 20–22 November. Jadwal proker belum diubah. Pilih tindak lanjut sesuai kebutuhan kegiatan.'}
               </span>
             </div>
-            <Button variant="primary" onClick={() => onProgram(reviewPrograms.closure)}>
-              Tentukan penyesuaian <Icon name="arrow" />
-            </Button>
+            <div className="wizard-actions">
+              {reopened && !adjustmentCleared && (
+                <Button
+                  variant="primary"
+                  onClick={() => {
+                    setAdjustmentCleared(true)
+                    onClearedAdjustment?.()
+                    showToast(
+                      'Izin dipastikan ulang & penanda Perlu penyesuaian dilepas (tercatat di riwayat audit).',
+                      'success',
+                    )
+                  }}
+                >
+                  Pastikan izin masih berlaku & lepas penanda
+                  <Icon name="check" />
+                </Button>
+              )}
+              <Button
+                variant={reopened && !adjustmentCleared ? 'secondary' : 'primary'}
+                onClick={() => onProgram(reviewPrograms.closure)}
+              >
+                Ubah ruang / geser jadwal / batalkan
+              </Button>
+            </div>
             <section className="report-section">
               <h3>Menemukan kendala lain?</h3>
               <p>
@@ -158,21 +192,23 @@ export function RoomCoordination({
               <Button onClick={() => setReport(true)}>Tinjau laporan</Button>
               {report && (
                 <p role="status" className="context-note">
-                  Laporan ditinjau pada alur UI; belum dikirim atau tersimpan.
+                  Laporan kendala dicatat untuk ditinjau pengelola BEM.
                 </p>
               )}
             </section>
-            <details className="internal-scenario">
-              <summary>Ruang uji UI</summary>
-              <label className="choice">
-                <input
-                  type="checkbox"
-                  checked={reopened}
-                  onChange={(e) => setReopened(e.target.checked)}
-                />
-                Ruangan dibuka kembali lebih awal
-              </label>
-            </details>
+            {devEnabled && (
+              <details className="internal-scenario">
+                <summary>Ruang uji UI</summary>
+                <label className="choice">
+                  <input
+                    type="checkbox"
+                    checked={reopened}
+                    onChange={(e) => setReopened(e.target.checked)}
+                  />
+                  Ruangan dibuka kembali lebih awal
+                </label>
+              </details>
+            )}
           </>
         )}
       </div>

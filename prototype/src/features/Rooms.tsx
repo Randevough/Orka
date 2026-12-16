@@ -1,7 +1,8 @@
 import { useState } from 'react'
 import { Badge, Button, Dialog, Icon } from '../components/ui'
 import { Select } from '../components/Select'
-import { OrgLogo, organizations } from '../components/Organizations'
+import { OrgLogo } from '../components/Organizations'
+import { organizations } from '../components/organizations-data'
 import { roomStatus } from '../fixtures'
 import { roomNames, roomViews, usageExamples } from '../room-fixtures'
 import type { RoomUsage } from '../room-fixtures'
@@ -35,8 +36,16 @@ function UsageStatus({ usage }: { usage: RoomUsage }) {
   return (
     <div className="status-pair">
       <Badge tone={roomStatus[usage.status].tone}>{roomStatus[usage.status].label}</Badge>
-      {usage.adjustment && <Badge tone="warning">Perlu penyesuaian</Badge>}
-      {usage.dispute && <Badge tone="danger">Dalam peninjauan</Badge>}
+      {usage.adjustment && (
+        <Badge tone="warning" variant="flag">
+          Perlu penyesuaian
+        </Badge>
+      )}
+      {usage.dispute && (
+        <Badge tone="review" variant="flag">
+          Peninjauan
+        </Badge>
+      )}
     </div>
   )
 }

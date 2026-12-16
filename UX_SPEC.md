@@ -1,5 +1,7 @@
 # Spesifikasi halaman dan interaksi
 
+Pembaruan Fase 0: penyederhanaan alur `Jadwal Ormawaku`, form terpadu, penghapusan step `Tinjau` untuk aksi ringan, kontrol item ramping, 6 hook gerak selektif, serta checklist aksesibilitas Tahap 4 dirinci pada [F0_UX_SPEC.md](F0_UX_SPEC.md).
+
 Pembaruan D-58: Kelola platform/BEM, status hak pengelola, akun/ormawa, ruangan, periode/arsip dan peninjauan tersedia sebagai prototipe. Hasil dan batas pada PLATFORM_UI_REVIEW.md. Tidak ada pemberian izin kedua atau koreksi langsung status pihak lain.
 
 Pembaruan D-57: paket Kelola ormawa/PIC telah tersedia sebagai simulasi UI; lihat MANAGE_UI_REVIEW.md. Formulir edit informasi/tambah sesi terpisah dari revisi jadwal yang memerlukan tinjauan dampak.

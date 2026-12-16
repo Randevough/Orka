@@ -141,6 +141,19 @@ Pada 7 November 2026, pengguna meminta “Lanjut” setelah paket ruangan D-56. 
 
 Pada 7 November 2026, pengguna meminta “lanjut” setelah paket Kelola ormawa/PIC D-57. Pengerjaan mengikuti paket ketiga yang sudah disetujui: pengelolaan BEM, akun/ormawa, ruangan, periode/arsip, peninjauan dan riwayat. Hasil prototipe tercatat pada PLATFORM_UI_REVIEW.md. Permintaan ini tidak menetapkan Q-05/Q-06/Q-11, tidak mengizinkan layanan/data nyata, dan tidak menyatakan seluruh fase UI/UX lulus.
 
+## Keputusan Fase 0
+
+| ID | Keputusan |
+| --- | --- |
+| D-59 | Pemilik produk mengonfirmasi jawaban Q-01, Q-02, dan Q-04–Q-12 pada tabel Q di bawah. Q-03 tetap mengikuti D-35. Keputusan aturan produk dan kelengkapan data pilot dicatat terpisah. |
+| D-60 | Pekerjaan F0 memakai branch `feat/f0-ux-foundation`. Setiap penanggung jawab yang mengubah repo membuat satu commit lokal per tonggak, memakai identitas Git pengguna dan Conventional Commits dalam bahasa Inggris. F0 tidak mencakup push atau perubahan langsung pada `main`. |
+| D-61 | Penyederhanaan UX masuk tahap yang sudah ada sesuai [F0_UX_SPEC.md](F0_UX_SPEC.md). Aksi ringan dapat langsung disimpan. Aksi berisiko tetap menampilkan dampak sebelum konfirmasi. D-01–D-58, batas prototipe D-39, dan cakupan [PRD.md](PRD.md) tetap menjadi acuan. |
+| D-62 | `Jadwal Ormawaku` dibuka sebagai **Daftar Agenda** kronologis yang menyatukan proker dan pemakaian ruangan, dengan pengalih ke **Kalender Bulanan**. Halaman utama publik tetap kalender 12 bulan (D-11). |
+| D-63 | Gerak selektif memakai CSS modern dan View Transitions API bawaan sesuai [DESIGN.md](DESIGN.md), dengan fallback tanpa gerak bila diperlukan dan tanpa dependensi runtime untuk animasi. |
+| D-64 | Dependensi F0 yang disetujui adalah `react-router` untuk URL, serta `eslint` dan `vitest` untuk pemeriksaan pengembangan. |
+
+Kontrak teknis lintas fase tersedia di [F0_CONTRACTS.md](F0_CONTRACTS.md). F0 berfokus pada prototipe antarmuka. Integrasi data mengikuti D-39 dan dimulai setelah review serta arahan melanjutkan.
+
 ## A: daftar usulan
 
 Pembaruan D-53: A-20 juga belum disukai karena terlalu umum/kurang khas. Pengguna belum memiliki brand acuan dan meminta agent mencari referensi internet. A-21 membandingkan ultramarine/putih kertas, core palette Dropbox, dan pelajaran motif identitas MUBI; semuanya usulan, belum persetujuan hue atau bentuk.
@@ -149,19 +162,19 @@ Pembaruan D-52: pengguna menolak pula ketiga opsi pastel A-18. Vibe yang dipilih
 
 | ID | Usulan | Alasan |
 | --- | --- | --- |
-| A-01 | Hitungan unik sudah ditegaskan melalui D-46; pisahkan pengerjaan dan pelaksanaan | Detail rentang akhir belum pasti tetap Q-10 |
-| A-02 | Interval [mulai, selesai) | Acara berurutan tanpa jeda tambahan tetap bisa dicatat; persiapan sudah termasuk |
+| A-01 | Hitungan unik sudah ditegaskan melalui D-46; pisahkan pengerjaan dan pelaksanaan | Presisi tanggal untuk rentang baru mengikuti Q-10 |
+| A-02 | Interval [mulai, selesai) | Disetujui lewat Q-07; persiapan dan beres-beres termasuk waktu pemakaian |
 | A-03 | Transisi status seperti BUSINESS_RULES; status terminal dibuat ulang jika diperlukan | Riwayat jelas dan pemulihan rencana tidak tersembunyi |
-| A-04 | 7 hari = 168 jam; konfirmasi setelah lewat ditolak | Membuat batas waktu konsisten untuk backend dan UI |
+| A-04 | 7 hari = 168 jam; konfirmasi sejak tenggat tercapai ditolak | Disetujui lewat Q-07; berlaku pada baca dan mutasi meski Cron terlambat |
 | A-05 | Usulan pembatalan seluruh ruangan pada setiap perubahan jadwal sudah digantikan D-33 | Gunakan kaitan pemakaian per jadwal |
-| A-06 | Arsip hanya-baca melalui UI normal | Menjaga data antarperiode |
+| A-06 | Arsip hanya-baca melalui UI normal | Disetujui lewat Q-06 dengan jalur koreksi BEM yang diaudit |
 | A-07 | Pembatalan/penonaktifan menggantikan hapus permanen | Mendukung audit dan pemulihan |
 | A-08 | Entitas, RLS, transaksi, lock, constraint, audit dalam spesifikasi teknis | Menegakkan kebutuhan produk saat akses bersamaan |
 | A-09 | Satu periode utama per proker | Mempermudah kalender awal; lintas periode perlu keputusan |
 | A-10 | Susunan halaman, desain mengutamakan HP, label, dan kondisi UI | Dasar rancangan sebelum visual final |
 | A-11 | TypeScript, Tailwind, dan shadcn/ui melengkapi stack utama | Pilihan login Google melalui Supabase Auth ditetapkan melalui delegasi D-36 |
 | A-12 | Pengembangan lokal + satu proyek Free untuk pilot | Mengurangi biaya; pemisahan data tetap diperlukan |
-| A-13 | Bootstrap admin pertama secara manual; admin BEM aktif mengelola penerus lewat jalur terkontrol | Tidak membuka pendaftaran admin publik |
+| A-13 | Bootstrap admin pertama secara manual; admin BEM aktif mengelola penerus lewat jalur terkontrol | Penunjukan awal manual disetujui lewat Q-05 |
 | A-14 | Token, tipografi, layout responsif, dan komponen dalam DESIGN.md | Adaptasi acuan Cal.com (D-38) ke kalender proker dan pemakaian ruangan; tinjau lewat prototipe |
 | A-15 | Rincian UI_REVISION_PLAN.md: logo 28 px overlap 6 px maksimal empat, detail bulan berupa halaman, warna pengelola utama untuk kolaborasi, overflow tiga bar, Senin–Minggu, default Agenda pada HP | Diterapkan pada prototipe melalui D-44 untuk review; palet aktif mengikuti D-43, detail visual masih dapat direvisi |
 | A-16 | Susunan layar, penanda presisi/rentang terbuka, modal revisi bertahap, pemisahan kondisi pemakaian dari izin, dan rancangan konseptual dalam TIMELINE_UX_PLAN.md | Terjemahan D-46–D-49 untuk review; belum implementasi atau keputusan schema final |
@@ -171,28 +184,28 @@ Pembaruan D-52: pengguna menolak pula ketiga opsi pastel A-18. Vibe yang dipilih
 | A-20 | Cornflower Blue, Azure Blue, Indigo Blue; prototype/design-exploration/blue-options.html | Eksplorasi aktif mengikuti keluarga blue D-53; token produk belum diganti |
 | A-21 | Riset ultramarine Yves Klein, pasangan warna Dropbox, dan motif identitas SPIN × MUBI; prototype/design-exploration/blue-references.html | Alternatif A-20 belum cocok; mencari karakter dari pasangan warna dan penanda sendiri. Nilai yang bukan token sumber diberi label usulan Orka |
 
-## Q: pertanyaan terbuka
+## Q: hasil keputusan dan persiapan pilot
 
-Ini daftar pekerjaan review, bukan permintaan agar pengguna menjawab semuanya sebelum pekerjaan lain dapat berjalan. Gunakan data fiktif/default yang ditandai hanya untuk prototipe. Jangan mengubah Q menjadi keputusan D tanpa jawaban pengguna.
+Jawaban yang disetujui dicatat melalui D-59. Kolom terakhir memuat tindak lanjut penerapan atau data yang masih perlu dilengkapi.
 
-| ID | Pertanyaan | Kapan dibutuhkan | Usulan sementara |
-| --- | --- | --- | --- |
-| Q-01 | Nama kampus, zona waktu, bulan awal akademik, daftar ormawa/ruangan sebenarnya? Nama produk sudah ditetapkan: Orka (D-32). | Konfigurasi dan sebelum pilot | Data kampus fiktif yang ditandai; Asia/Jakarta hanya usulan |
-| Q-02 | Google saja melalui akun resmi bersama (D-36/D-37). Apakah seluruh ormawa sudah memiliki akun Google resmi yang dapat digunakan? | Validasi saat persiapan pilot | Siapkan akun resmi sebelum pemberian kewenangan; alternatif hanya jika ada kendala nyata |
-| Q-03 | Selesai: kontak hanya untuk PIC/BEM terverifikasi dengan persetujuan pemilik nomor (D-35) | Sudah diputuskan | Terapkan pembatasan pada database/API |
-| Q-04 | Bagaimana pengganti ruangan yang sebagian beririsan dengan slot approved lama? Cakupan pembatalan jadwal sudah diputuskan D-33 | Sebelum implementasi pengganti beririsan | Tanpa pengecualian constraint approved |
-| Q-05 | Siapa admin BEM pertama/penerus dan apakah BEM boleh mengoreksi status langsung saat sengketa? | Sebelum fitur admin/sengketa final | Bootstrap terkontrol; PIC mengoreksi miliknya, BEM mencatat hasil |
-| Q-06 | Pengerjaan lintas periode sudah diizinkan D-46. Bagaimana pelaksanaan lintas periode dan batas koreksi arsip? | Sebelum integrasi lintas periode/arsip | Jangan menggandakan proker atau membuang jadwal; aturan arsip belum final |
-| Q-07 | Hitungan unik sudah D-46. Setuju dengan interval berdampingan dan 168 jam pada A-02/A-04? | Review aturan sebelum implementasi terkait | Pakai untuk contoh/prototipe; dua definisi waktu belum keputusan pengguna |
-| Q-08 | Siapa pemegang akun layanan, pemulih akses, dan penanggung jawab pencadangan? | Sebelum membuat layanan/pilot | Kepemilikan yang bisa diteruskan; tidak hanya satu akun pribadi tanpa penerus |
-| Q-09 | Acuan Cal.com sudah dipilih (D-38). Apakah rincian A-14 sesuai saat review prototipe; bagaimana logo, nama domain, dan perangkat prioritas final? | Sebelum desain visual final | DESIGN.md sebagai draf; Bahasa Indonesia, web responsif, alamat bawaan hosting |
-| Q-10 | Bagaimana hitungan pengerjaan per bulan saat akhir belum pasti, serta validasi campuran presisi bulan/tanggal? | Sebelum integrasi hitungan/validasi timeline | Tampilkan ketidakpastian, jangan isi semua bulan mendatang atau mengarang tanggal; fixture review eksplisit |
-| Q-11 | Bagaimana rentang/penutupan tumpang tindih, koreksi/pencabutan oleh BEM, serta konfirmasi izin ulang dan pelepasan penanda penyesuaian? | Sebelum integrasi ruangan tidak tersedia | Penutupan memblokir pengajuan; riwayat dan status izin lama terpisah; tidak ada pemulihan otomatis |
-| Q-12 | Bagaimana PIC mencatat sesi benar-benar terlaksana dan koreksi historisnya? | Sebelum integrasi hasil pelaksanaan | Jangan menyimpulkan terlaksana hanya karena tanggal lewat; prototipe memakai skenario eksplisit |
+| ID | Keputusan | Tindak lanjut |
+| --- | --- | --- |
+| Q-01 | Tampilan dan pembacaan tenggat mengikuti `Asia/Jakarta` (WIB). Instan waktu disimpan di database dalam UTC. | **Sebelum pilot:** isi nama kampus, bulan awal tahun akademik (D-06), serta daftar ormawa dan ruangan yang sebenarnya. Gunakan data fiktif yang ditandai selama prototipe. |
+| Q-02 | Akun Google resmi bersama memakai email resmi yang disetujui BEM. Maksimal satu akun aktif per ormawa (D-36/D-37). | Validasi ketersediaan akun resmi tiap ormawa sebelum pilot. Login sendiri belum memberi hak pengelolaan. |
+| Q-03 | **Sudah diputuskan lewat D-35.** WhatsApp hanya untuk PIC/BEM terverifikasi dan hanya jika pemilik nomor menyetujui pemakaian kontaknya. | Tegakkan pembatasan pada database/API. |
+| Q-04 | Pengganti yang beririsan dengan pemakaian `approved` ditolak, termasuk jika beririsan dengan slot lama miliknya sendiri. Irisan `pending` memberi peringatan, seperti `planned` sesuai D-14. | Pertahankan slot lama sampai perpindahan pasti dan izin pengganti dicatat terpisah (D-20). |
+| Q-05 | Pengelola BEM pertama ditunjuk manual. Koreksi formal sengketa hanya oleh pengelola BEM dan wajib masuk audit. | Catat penunjukan admin sebelum pilot. Koreksi tunduk pada aturan bentrokan dan tidak memberi izin resmi kampus. |
+| Q-06 | Periode lampau otomatis menjadi arsip hanya-baca. Koreksi hanya oleh pengelola BEM dan wajib masuk audit. | Pengerjaan lintas periode tetap mengikuti D-46. Kebijakan penempatan pelaksanaan lintas periode belum dirinci oleh jawaban arsip ini. |
+| Q-07 | Interval setengah terbuka `[mulai, selesai)`. Rencana `planned`/`pending` kedaluwarsa tepat 168 jam sejak pembaruan substantif atau konfirmasi sah terakhir. | Terapkan A-02/A-04 pada baca, mutasi, dan Cron. Pada waktu yang sama dengan tenggat, rencana sudah kedaluwarsa. Hitungan unik tetap mengikuti D-46. |
+| Q-08 | Akun layanan institusi/BEM dipegang oleh dua pengurus berbeda, satu utama dan satu cadangan. | Tetapkan nama pemegang akun, akses pemulihan, dan tanggung jawab pencadangan sebelum layanan dipakai. |
+| Q-09 | Logo resmi ormawa diunggah dengan persetujuan BEM, dengan inisial sebagai fallback. | F0 menampilkan contoh logo dan fallback. Unggah aktual mengikuti fase data. |
+| Q-10 | Rentang pengerjaan tetap opsional. Jika diisi, tanggal mulai wajib dan akhir boleh belum pasti. Sesi pelaksanaan bertanggal pasti boleh tanpa jam. | Pertahankan sesi tentatif bulan saja (FR-03) dan tampilkan ketidakpastian, tanpa mengarang tanggal atau jam. |
+| Q-11 | Setelah ruangan dibuka kembali, pemakaian terdampak tetap bertanda **Perlu penyesuaian** sampai PIC pemilik atau BEM meninjau dan mengambil tindakan eksplisit yang diaudit. | Penutupan tetap memblokir pengajuan pada rentangnya (D-48). Penanda terpisah dari izin dan pemakaian yang dibatalkan atau diganti tetap menjadi riwayat. |
+| Q-12 | PIC pengelola utama menandai sesi **Terlaksana** secara eksplisit. Pengelola BEM boleh mengoreksi dan wajib mencatat audit. | Pertahankan sesi terlaksana beserta riwayatnya saat membatalkan sisa kegiatan (D-49). Lewat tanggal saja tidak membuktikan sesi terlaksana. |
 
 ## Risiko yang perlu diuji
 
-Discovery setelah D-45 sudah menghasilkan D-46–D-49. Pertanyaan turunan yang belum diputuskan dibatasi pada Q-06 dan Q-10–Q-12; tidak menahan rancangan visual dengan skenario eksplisit.
+D-46–D-49 melengkapi alur Timeline dan penyesuaian. Jawaban D-59 menjadi acuan implementasi, sementara skenario prototipe tetap mengikuti D-39.
 
 - PIC tidak memperbarui: kalender tidak lengkap dan rencana batal otomatis. Jelaskan proses sebelum pilot.
 - Tanpa verifikasi kampus/bukti: status approved tetap laporan PIC, bukan bukti legal peminjaman.

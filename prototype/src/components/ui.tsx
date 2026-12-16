@@ -1,5 +1,5 @@
 import { useEffect, useId, useRef, useState } from 'react'
-import type { ButtonHTMLAttributes, ReactNode } from 'react'
+import type { ComponentPropsWithRef, ReactNode } from 'react'
 
 const paths = {
   calendar: (
@@ -55,6 +55,15 @@ const paths = {
     </>
   ),
   plus: <path d="M12 5v14M5 12h14" />,
+  ellipsis: (
+    <>
+      <circle cx="5" cy="12" r="1.5" fill="currentColor" stroke="none" />
+      <circle cx="12" cy="12" r="1.5" fill="currentColor" stroke="none" />
+      <circle cx="19" cy="12" r="1.5" fill="currentColor" stroke="none" />
+    </>
+  ),
+  shield: <path d="M12 3 5 6v6c0 5 3.5 8 7 9 3.5-1 7-4 7-9V6l-7-3Z" />,
+  list: <path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01" />,
   warning: (
     <>
       <path d="m10.3 4-8 14a2 2 0 0 0 1.7 3h16a2 2 0 0 0 1.7-3l-8-14a2 2 0 0 0-3.4 0Z" />
@@ -87,7 +96,7 @@ export function Button({
   className = '',
   disabled,
   ...props
-}: ButtonHTMLAttributes<HTMLButtonElement> & {
+}: ComponentPropsWithRef<'button'> & {
   variant?: 'primary' | 'secondary' | 'ghost' | 'danger'
   loading?: boolean
 }) {
@@ -105,27 +114,56 @@ export function Button({
   )
 }
 
-export function Badge({ children, tone = 'neutral' }: { children: ReactNode; tone?: string }) {
-  return <span className={`badge badge--${tone}`}>{children}</span>
+export function Badge({
+  children,
+  tone = 'neutral',
+  variant = 'primary',
+}: {
+  children: ReactNode
+  tone?: string
+  variant?: 'primary' | 'flag'
+}) {
+  const isFlag = variant === 'flag' || tone === 'review'
+  return (
+    <span className={`badge badge--${tone} ${isFlag ? 'badge--flag' : ''}`}>
+      {tone === 'success' ? (
+        <Icon name="check" className="badge-icon" />
+      ) : (
+        <span className="badge-dot" aria-hidden="true" />
+      )}
+      {children}
+    </span>
+  )
 }
 
 export function Dialog({
   title,
   description,
   children,
+  footer,
   onClose,
   wide = false,
+  drawer = false,
+  focusKey,
 }: {
   title: string
   description?: string
   children: ReactNode
+  footer?: ReactNode
   onClose: () => void
   wide?: boolean
+  drawer?: boolean
+  focusKey?: string | number
 }) {
   const ref = useRef<HTMLDialogElement>(null)
   const heading = useRef<HTMLHeadingElement>(null)
+  const prevFocusKey = useRef(focusKey)
+  const startedInsideRef = useRef(false)
   const id = useId()
   const [closing, setClosing] = useState(false)
+  const requestClose = () => {
+    if (!closing) setClosing(true)
+  }
   useEffect(() => {
     const dialog = ref.current!
     const trigger = document.activeElement instanceof HTMLElement ? document.activeElement : null
@@ -140,8 +178,11 @@ export function Dialog({
     }
   }, [])
   useEffect(() => {
-    heading.current?.focus()
-  }, [title])
+    if (prevFocusKey.current !== focusKey) {
+      prevFocusKey.current = focusKey
+      heading.current?.focus()
+    }
+  }, [focusKey])
   useEffect(() => {
     if (!closing) return
     const timer = window.setTimeout(
@@ -153,12 +194,21 @@ export function Dialog({
   return (
     <dialog
       ref={ref}
-      className={`dialog ${wide ? 'dialog--wide' : ''} ${closing ? 'is-closing' : ''}`}
+      className={`dialog ${wide ? 'dialog--wide' : ''} ${drawer ? 'dialog--drawer' : ''} ${closing ? 'is-closing' : ''}`}
       aria-labelledby={`${id}-title`}
       aria-describedby={description ? `${id}-description` : undefined}
+      onPointerDown={(event) => {
+        startedInsideRef.current = event.target !== event.currentTarget
+      }}
+      onClick={(event) => {
+        const clickedBackdrop = event.target === event.currentTarget && !startedInsideRef.current
+        startedInsideRef.current = false
+        if (clickedBackdrop) requestClose()
+      }}
       onCancel={(event) => {
         event.preventDefault()
-        setClosing(true)
+        if (event.currentTarget.querySelector('[role="listbox"]')) return
+        requestClose()
       }}
       onKeyDown={(event) => {
         if (event.key !== 'Tab') return
@@ -182,29 +232,27 @@ export function Dialog({
       }}
     >
       <div className="dialog-header">
-        <div>
+        <div className="dialog-heading">
           <h2 ref={heading} tabIndex={-1} id={`${id}-title`}>
             {title}
           </h2>
+          {description && (
+            <p className="dialog-description" id={`${id}-description`}>
+              {description}
+            </p>
+          )}
         </div>
         <Button
           variant="ghost"
-          className="icon-button"
+          className="icon-button dialog-close"
           aria-label="Tutup dialog"
-          onClick={() => setClosing(true)}
+          onClick={requestClose}
         >
           <Icon name="close" />
         </Button>
       </div>
-      {description && (
-        <p className="dialog-description" id={`${id}-description`}>
-          {description}
-        </p>
-      )}
       <div className="dialog-body">{children}</div>
-      <div className="dialog-footer">
-        <Button onClick={() => setClosing(true)}>Tutup</Button>
-      </div>
+      <div className="dialog-footer">{footer ?? <Button onClick={requestClose}>Tutup</Button>}</div>
     </dialog>
   )
 }

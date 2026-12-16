@@ -1,6 +1,6 @@
 # Rancangan teknis dan hosting
 
-Stack utama sudah dipilih pengguna. Detail implementasi berikut adalah usulan A-08/A-11, bukan kode yang sudah dibuat atau diuji.
+Stack utama sudah dipilih pengguna. [F0_CONTRACTS.md](F0_CONTRACTS.md) menetapkan rute, modul dan bentuk operasi F0–F2 berdasarkan [F0_UX_SPEC.md](F0_UX_SPEC.md) serta keputusan D-59–D-64. Uraian teknis lain mengikuti usulan A-08/A-11 sampai fase terkait dimulai.
 
 D-39 menetapkan fase awal UI/UX tanpa logika data; lihat [IMPLEMENTATION_PLAN.md](IMPLEMENTATION_PLAN.md). Pada prototipe, React/Vite/TypeScript hanya memakai skenario fiktif statis dan state lokal presentasi. Susunan Supabase, Auth, transaksi, dan Cron di bawah berlaku pada fase integrasi data setelah review UI/UX dan instruksi melanjutkan; tidak perlu disiapkan untuk menilai animasi tombol atau modal.
 
@@ -8,7 +8,7 @@ D-39 menetapkan fase awal UI/UX tanpa logika data; lihat [IMPLEMENTATION_PLAN.md
 
 | Lapisan | Pilihan | Tanggung jawab |
 | --- | --- | --- |
-| Frontend | React + Vite, usulan TypeScript | Kalender, formulir, navigasi, dan tampilan berdasarkan hak pengguna |
+| Frontend | React + Vite + TypeScript | Kalender, formulir, navigasi URL dengan react-router, dan tampilan berdasarkan hak pengguna |
 | Komponen | Usulan Tailwind CSS + shadcn/ui | Formulir, tabel, dialog, dan kontrol yang konsisten |
 | Hosting | Cloudflare Pages | Menyajikan hasil build frontend dan preview perubahan |
 | Data | Supabase PostgreSQL | Data operasional, constraint, transaksi, audit, dan query kalender |
@@ -29,33 +29,29 @@ Acuan pilihan: [Supabase Google sign-in](https://supabase.com/docs/guides/auth/s
 
 Pembacaan kalender menggunakan proyeksi publik terbatas, disaring menurut periode dan ormawa/ruangan. PIC dan BEM memakai query yang tunduk pada RLS.
 
-Mutasi lintas aturan menggunakan fungsi database dengan tujuan spesifik, misalnya membuat pemakaian, memperbarui status, mengonfirmasi rencana, mengganti jadwal proker, dan mengganti PIC. Nama fungsi final bebas ditentukan saat implementasi. Jangan membuat endpoint generik yang mengizinkan semua kolom diubah.
+Mutasi lintas aturan memakai fungsi database khusus per tindakan. Nama, input, dan hasil operasi yang dipakai UI F1/F2 ditetapkan di [kontrak operasi](F0_CONTRACTS.md#kontrak-operasi).
 
 Seluruh mutasi yang memengaruhi bentrokan memakai transaksi, pemeriksaan kewenangan, lock konsisten, constraint approved, dan audit. UI memberi pratinjau, database memberikan hasil final. Riwayat tidak ditulis lewat permintaan browser terpisah setelah penyimpanan utama.
 
 ## Kedaluwarsa tanpa bergantung pada ketepatan Cron
 
-- last_confirmed_at dan expires_at menjadi sumber evaluasi tenggat.
+- last_confirmed_at dan expires_at menjadi sumber evaluasi tenggat. Q-07 menetapkan batas tepat 168 jam. Evaluasi memakai waktu server dan tenggat ditampilkan dalam WIB (Q-01).
 - Cron berkala mengubah planned/pending yang kedaluwarsa menjadi cancelled dan menulis alasan expired.
 - Proyeksi baca dan fungsi mutasi memperlakukan tenggat lewat sebagai dibatalkan meski Cron belum sempat menulis. UI tidak boleh tetap menyebutnya aktif.
 - Cron aman dijalankan ulang dan tidak menghasilkan audit pembatalan ganda.
 - Setelah proyek Supabase dipulihkan dari jeda, jalankan rekonsiliasi sebelum menerima perubahan baru jika diperlukan. Jangan menghidupkan rencana lama hanya karena Cron tidak berjalan saat jeda.
 
-## Struktur kode usulan
+## Struktur kode
+
+Susunan frontend dan peta URL aktif untuk F0 ditetapkan di [kontrak modul dan rute](F0_CONTRACTS.md#modul-dan-rute). Tahap data menambah lokasi berikut sesuai kebutuhan.
 
 | Lokasi | Isi |
 | --- | --- |
-| src/app/ | Routing, sesi, dan susunan halaman |
-| src/features/programs/ | Kalender proker dan editor jadwal |
-| src/features/room-usages/ | Pemakaian, konflik, dan tindakan status |
-| src/features/admin/ | Ormawa, PIC, periode, ruangan, dan peninjauan |
-| src/components/ui/ | Komponen antarmuka bersama |
-| src/lib/ | Klien Supabase, format tanggal, tipe, dan helper kecil |
-| supabase/migrations/ | Perubahan skema, constraint, fungsi, dan kebijakan berversi |
-| tests/ | Pengujian aturan penting dan alur pengguna |
-| docs/ | Paket spesifikasi ini setelah dipindah ke repositori aplikasi |
+| `supabase/migrations/` | Perubahan skema, constraint, fungsi, dan kebijakan berversi. |
+| `tests/` | Pengujian aturan penting dan alur pengguna. |
+| `docs/` | Paket spesifikasi ini setelah dipindah ke repositori aplikasi. |
 
-Jangan membuat lapisan repository/service/factory untuk setiap tabel secara otomatis. Tambahkan abstraksi ketika ada pemakaian berulang yang nyata. Gunakan generated database types bila tersedia pada workflow implementasi.
+Tambahkan abstraksi saat ada pemakaian berulang yang nyata. Gunakan tipe database yang dihasilkan saat tersedia pada tahap integrasi.
 
 ## Rahasia dan lingkungan
 
