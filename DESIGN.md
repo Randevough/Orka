@@ -1,6 +1,6 @@
 # Panduan desain Orka
 
-Pembaruan dokumen: 16 Desember 2026. Acuan aktif: **Alabaster + Deep Emerald (Opsi 1)** dengan **1 Shared Workspace Shell (`ProgramsLayout`)**, **Popover/Menu non-modal (`modal={false}`)**, **Orka Timeline Signature**, **Unified Status Badge System**, **Enhanced `/ruangan` Left Rail**, dan **Fixed-Frame Backdrop-Close Modals**. Menggantikan acuan lama D-55 (`#002FA7`) dan Terracotta (`#B84326`). Karakter: editorial-utility kampus yang segar, crisp, tenang, dan terasa seperti produk siap pakai.
+Pembaruan dokumen: 16 Desember 2026. Acuan aktif: **Alabaster + Deep Emerald (Opsi 1)** dengan **Zero Single-Side Borders**, **Mature `MonthCard` Ringkasan**, **Orka Slim Architectural Rail Timeline**, **2-Tier Restrained Status Badges**, **Full-Width Scalable `/ruangan` Filter Toolbar**, **Popover/Menu non-modal (`modal={false}`)**, dan **Fixed-Frame Backdrop-Close Modals**. Menggantikan acuan lama D-55 (`#002FA7`) dan Terracotta (`#B84326`). Karakter: editorial-utility kampus yang segar, crisp, tenang, dan terasa seperti produk siap pakai.
 
 Dokumen ini menjadi acuan visual aktif. Jika catatan eksplorasi atau usulan lama berbeda, gunakan keputusan aktif di dokumen ini. Detail aturan bisnis tetap mengikuti dokumen produk terkait.
 
@@ -10,16 +10,16 @@ Orka memisahkan **Primary CTA** (Deep Ink `#141514`) dari **Single Brand Accent*
 
 - **Primary Text & Primary CTA:** Deep Ink `#141514` dengan teks `#FFFFFF` (hover `#2A2C2A`). Teks pendukung/metadata memakai `#5B5D5B` (kontras `6,64:1`).
 - **Single Brand Accent:** Deep Emerald `#135E46` (hover `#0D4735`, soft `#EAF4F0`, border `#C4DFD4`). Kontras terukur: teks putih di atas accent `7,73:1`, accent di atas soft `6,88:1`, teks utama di atas permukaan putih `18,31:1` (lolos WCAG AA & AAA untuk teks utama). Dipakai selektif pada titik wordmark, fokus keyboard, indikator tab/navigasi aktif, highlight `Bulan ini` / `Bulan berjalan`, dan pill tanggal terpilih.
-- **Pembedaan tegas dengan status `Disetujui`:** Karena aksen brand berwarna hijau zamrud, badge `Disetujui` wajib memakai **ikon centang eksplisit (`12 px`) + tint mint lembut + border tipis** (`#165740` di atas `#EEF8F3`, border `#C5E2D6`) agar tidak pernah tertukar dengan kontrol interaktif beraksen Deep Emerald.
+- **Pembedaan tegas dengan status `Disetujui`:** Karena aksen brand berwarna hijau zamrud, badge `Disetujui` memakai **pill netral `#FFFFFF` + border `1px` `--hairline-strong` + ikon centang eksplisit `12 px` Deep Emerald (`#135E46`) + teks `#141514`** agar tidak pernah tertukar dengan kontrol interaktif beraksen Deep Emerald.
 - **Identitas penyelenggara:** Tidak ada blok warna kategori besar pada kalender. Semua bar memakai bahasa visual yang konsisten; **nama dan logo membedakan penyelenggara**. Logo ormawa tetap multicolor dan tidak diwarnai ulang. Seluruh sisa `--org-ink: #002fa7` / `#8b9fce` di `revision.css` dan `rgb(0 47 167 / ...)` di `timeline.css` wajib dihapus dan diganti token semantik aktif.
-- **Kalibrasi status (Unified Badge System, kontras `>= 4,5:1` WCAG AA):**
-  - `Rencana` (`planned` / info): teks `#334155`, bg `#F4F6F8`, border `#DCE2E8`, dot `#64748B`
-  - `Menunggu keputusan` (`pending` / warning): teks `#7A5208`, bg `#FEF9EB`, border `#EFE0B4`, dot `#C4841D`
-  - `Peninjauan` (`review` / attention): teks `#8A2C40`, bg `#FDF3F5`, border `#F0CFD6`, dot `#C2415E`
-  - `Ditolak` (`rejected` / danger): teks `#9E2424`, bg `#FDF2F2`, border `#F2CECE`, dot `#DC2626`
-  - `Disetujui` (`approved` / success): teks `#165740`, bg `#EEF8F3`, border `#C5E2D6`, ikon centang `#135E46`
-  - `Perlu penyesuaian` (`needs-adjustment` / action): teks `#7A5208`, bg `#FEF9EB`, border `#EFE0B4`, dot `#D97706`
+- **Kalibrasi status (2-Tier Restrained Badge System, kontras `>= 4,5:1` WCAG AA):**
+  - **Tier 1 - Status Utama (netral, nol clutter pastel):** `Rencana`, `Menunggu keputusan`, `Disetujui`, `Ditolak` memakai latar `#FFFFFF`, border `1px solid var(--hairline-strong)`, teks `#141514` (`18,31:1`), dibedakan lewat indikator kiri semantik (dot `6px` `#64748B` / `#D97706` / `#DC2626`, atau ikon centang `12px` `#135E46` untuk `Disetujui`).
+  - **Tier 2 - Flag Pengecualian / Aksi (soft tint khusus perhatian):** `Perlu penyesuaian` (`#8A5A00` di `#FEF7E6`, border `#EFE0B4`, dot `#D97706`) dan `Peninjauan` (`#9F1239` di `#FDF2F4`, border `#F0CFD6`, dot `#C2415E`).
   - Strip `Perlu dicek` di `/kelola` memakai aksen amber/ink hangat (bukan Emerald) agar urgensi tetap terbaca.
+
+## Aturan Border Seragam (Zero Single-Side Accent Borders)
+
+Dilarang keras memakai komponen dengan **border aksen satu sisi saja** (misalnya `border-top` / `inset 0 2px 0` pada kartu bulan berjalan `.month-card--current`, atau `border-left: 3px solid` pada baris pemakaian ruangan dan banner penutupan). Seluruh kartu, baris, dan banner peringatan wajib memakai **border keliling `1px` seragam** dipadukan dengan elevasi permukaan/ring halus.
 
 ## Sistem permukaan & tekstur (L0–L3)
 
@@ -88,11 +88,11 @@ Gunakan `font-variant-numeric: tabular-nums` pada jam, tanggal, dan angka jumlah
 - Gutter `16 px` HP, `24 px` tablet, `32 px` desktop. Radius: kontrol `8–10 px`, kartu `12–16 px`, drawer/dialog `16 px`.
 - Ikon SVG garis konsisten (`20 px` kontrol, `24 px` konteks utama, stroke `1,75–2 px`). Hindari panah `→` dekoratif pada tombol `Masuk`, guard akses, dan footer kartu.
 
-## Filter Dropdown Non-Modal (Fix A — Anti Screen-Shift)
+## Filter Dropdown Non-Modal (Fix A - Anti Screen-Shift)
 
 Untuk mencegah pergeseran horizontal layar di Windows akibat bentrokan `html { scrollbar-gutter: stable; }` dengan scroll-lock bawaan Radix `Select`:
 
-- **Filter toolbar** (`Periode`, `Ormawa`, `Minggu`) wajib memakai **Popover / DropdownMenu non-modal (`modal={false}`)** dengan **auto-apply langsung saat item diklik** (tanpa tombol `Terapkan`) sehingga membuka filter tidak pernah mengunci scroll `body` dan menghasilkan **0 px layout shift**. Khusus filter `Ruangan` di `/ruangan` (3 opsi), gunakan **1-klik pill langsung** di Left Rail untuk memangkas klik dari 2 → 1.
+- **Filter toolbar** (`Periode`, `Ormawa`, `Minggu`, dan **Searchable `Ruangan` Combobox**) wajib memakai **Popover / DropdownMenu non-modal (`modal={false}`)** dengan **auto-apply langsung saat item diklik** (tanpa tombol `Terapkan`) sehingga membuka filter tidak pernah mengunci scroll `body` dan menghasilkan **0 px layout shift**. Khusus `Ruangan` di `/ruangan`, popover menyertakan input pencarian inline (`Cari ruangan...`) agar tetap cepat dan rapi untuk 15-30+ ruangan kampus.
 - Trigger hover/terbuka: surface L1 `#EFEFED` dengan `--hairline-strong`.
 - Item hover / highlight keyboard: surface `#EFEFED`; item terpilih memakai tint `#EAF4F0` dengan teks `#141514` tebal dan ikon check `#135E46`. Logo ormawa tetap berwarna alami.
 - Fokus keyboard memakai ring `#135E46` 2 px. `Escape` hanya menutup menu, tidak menutup dialog induk.
@@ -111,12 +111,14 @@ Publik melihat wordmark `orka.`, `Kalender proker`, `Pemakaian ruangan`, dan `Ma
 
 ### 2. Mode `Ringkasan` (`/kalender`)
 
-- **Ringkasan konteks periode:** 1 baris faktual di atas grid 12 bulan tanpa em dash (gunakan `–` untuk rentang bulan dan `·` sebagai pemisah).
-- **Elevasi `MonthCard`:**
-  - **1 zona metrik ringkas (hapus angka duplikat):** Tampilkan jumlah pelaksanaan `tabular-nums` di pojok kanan atas, dan padatkan footer menjadi 1 baris (`6 pengerjaan · 1 tentatif` + `OrgStack` rapat), tanpa mengulang angka pelaksanaan dan tanpa 2 angka raksasa bertumpuk.
-  - **Tinggi natural tanpa void kosong:** Kurangi `min-height` kartu agar bulan dengan 1 proker tidak menyisakan lubang kosong lebar; buang panah yatim di footer.
-  - **Highlight `Bulan ini`:** Kartu bulan berjalan mendapat penanda aksen Deep Emerald halus (border aksen tipis + badge kecil `Bulan ini`).
-  - **Kontras padat vs kosong (anti-slop):** Bulan berisi proker memakai L2 `#FFFFFF` + hairline + shadow tipis; bulan kosong turun ke L1 `#EFEFED` datar tanpa shadow dan tanpa border `dashed`. Dilarang menambah prefix angka bulan (`10 · OKT`), density pulse pips, atau hover *fan-out* pada `OrgStack`.
+- **Ringkasan konteks periode:** 1 baris faktual di atas grid 12 bulan tanpa em dash (gunakan `-` untuk rentang bulan dan koma atau `/` sebagai pemisah bersih).
+- **Elevasi & Proporsi Matang `MonthCard`:**
+  - **Proporsi padat tanpa void kosong:** Kunci `min-height: 196-210px` dengan `padding: 16px 18px` agar kartu bulan sepi (`Desember 2026` dengan 1 proker) terasa proporsional, bukan menyisakan ruang kosong lebar; buang panah yatim di footer.
+  - **Highlight `Bulan ini` (nol border atas satu sisi):** Hapus `box-shadow: inset 0 2px 0 var(--accent)`. Gunakan **border keliling `1px` seragam** (`1px solid #C4DFD4`) + ring halus (`0 0 0 1px rgba(19, 94, 70, 0.12)`) + tint permukaan lembut (`#F9FCFA`) dipadukan dengan pill `Bulan ini`.
+  - **Count chip tenang (hapus angka `0` telanjang raksasa):** Ganti angka pojok kanan besar telanjang dengan **chip hitungan `24px` recessed** (`#EFEFED`, `tabular-nums`) pada bulan aktif; pada bulan kosong, jangan tampilkan angka `0` besar tebal (cukup `0` muted ringan atau `Kosong`).
+  - **Kontras padat vs kosong yang jelas:** Bulan berisi proker memakai L2 `#FFFFFF` + border `1px` `--hairline` + shadow tipis, dengan hover lift lembut (`translateY(-1px)` + shadow `0 6px 16px -6px rgb(20 21 20 / 0.10)`). Bulan kosong turun tegas ke **L1 recessed datar `#F2F2EF`** (`border: 1px solid rgba(20, 21, 20, 0.06)`, nol shadow, judul bulan muted, teks `Belum ada jadwal` rata atas).
+  - **Baris proker scannable (maks 2 baris):** Tampilkan judul proker + metadata ringkas dengan **petunjuk tanggal atau status `Tentatif` + nama ormawa** (`12 Sep, BEM Contoh` atau `Tentatif, UKM Seni`). Tautan overflow `+N lainnya` memakai teks muted tenang (`12.5px`, `--muted`), bukan hijau mencolok.
+  - **Footer crisp:** `padding-top: 10px` dengan `border-top: 1px solid var(--hairline)`, kiri menampilkan hitungan pengerjaan ringkas (`6 pengerjaan`), kanan menampilkan `OrgStack` rapat (`20px` avatar dengan ring putih `1.5px`). Dilarang menambah prefix angka bulan, density pulse pips, atau hover *fan-out*.
 
 ### 3. Mode `Timeline` (`/timeline`)
 
@@ -127,12 +129,12 @@ Publik melihat wordmark `orka.`, `Kalender proker`, `Pemakaian ruangan`, dan `Ma
   - Bungkus `.timeline-scroll` dalam `max-height: clamp(460px, calc(100dvh - 300px), 700px); overflow: auto; overscroll-behavior: contain;`.
   - **Sticky 2 arah:** Pojok kiri atas `Proker & penyelenggara` (`position: sticky; top: 0; left: 0; z-index: 5`), header bulan (`position: sticky; top: 0; z-index: 4`), kolom identitas kiri (`position: sticky; left: 0; z-index: 3`).
 - **Muat 12 bulan di desktop tanpa terpotong:** Kolom identitas kiri `230-240 px` + 12 kolom bulan `minmax(68px, 1fr)` (total `1046-1200 px`, pas di `.page-shell` `1200 px`; tetap scroll horizontal di tablet/HP).
-- **Signature Orka Timeline Style (Sleek Runway Bar, Continuous Now-Line, Refined Diamond):**
-  - **Orka Runway Bar:** Ganti kotak pucat ber-border-kiri tebal hitam/hijau dengan kapsul runway yang ramping dan khas Orka: `height: 24px`, `border-radius: 6px`, `border: 1px solid var(--accent-border)` (`#C4DFD4`), fill halus `linear-gradient(90deg, rgba(19, 94, 70, 0.11) 0%, rgba(19, 94, 70, 0.04) 100%)` (tanpa border kiri 3px tebal yang kaku), padding `0 10px 0 8px`, `gap: 6px`. Di sisi kiri dalam bar terdapat **leading dot solid Deep Emerald `6px` (`#135E46`)**, diikuti label ringkas `12px` medium `#0D4735` (`Sep`, `Sep-Nov`, `tabular-nums`, kontras `>= 6,8:1`). Hover meningkatkan border menjadi `#135E46` dan tint ke `rgba(19, 94, 70, 0.14)`. Hapus `.timeline-bar-outside-label` yang menabrak grid.
-  - **Placeholder `Timeline belum diisi`:** Selaraskan dengan tinggi runway (`height: 24px`, `border-radius: 6px`, `border: 1px dashed var(--hairline-strong)`, fill transparan, teks `12px` `--muted`, padding `0 10px`) agar tidak berupa kotak besar yang bertabrakan dengan diamond pelaksanaan di bawahnya.
+- **Signature Orka Timeline Style (Option A: Slim Architectural Rail, Continuous Now-Line, Refined Diamond):**
+  - **Orka Slim Architectural Rail (Indikator `Pengerjaan`):** Ganti kapsul hijau pucat + dot (yang menyerupai status badge memanjang) dengan **jalur arsitektural ramping `6px`** berwarna Deep Emerald (`#135E46`, `border-radius: 999px`, `opacity: 0.88` dan `1.0` saat hover) dengan **node ujung (end-cap) halus** membentang tepat sesuai rentang bulan pengerjaan. Label durasi (`Sep`, `Sep-Nov`, `11.5px` medium, `tabular-nums`, `--muted` -> `--text` saat hover) **melayang bersih tepat di atas jalur** tanpa kotak atau border pembungkus. Hapus `.timeline-bar-outside-label`.
+  - **Placeholder `Timeline belum diisi`:** Tampilkan label halus segaris jalur (`12px` `--muted`, garis bantu tipis putus-putus `1px dashed var(--hairline-strong)` atau teks tenang tanpa kotak besar yang menabrak diamond di bawahnya).
   - **Refined Execution Diamond:** Penanda tanggal pelaksanaan berupa diamond `10px x 10px` (`transform: rotate(45deg); border-radius: 2px;`) dengan **ring halo `2px solid #FFFFFF`** agar tetap tajam di atas garis grid. Tanggal pasti memakai fill solid `#135E46`; pelaksanaan tentatif memakai hollow diamond (`background: #FFFFFF; border: 1.5px dashed #135E46`).
-  - **Continuous Full-Height `Bulan ini` Line:** Hapus segmen garis abu-abu terputus per baris. Tampilkan **1 garis vertikal kontinu 100% tinggi matrix** (`width: 1.5px`, `background: rgba(19, 94, 70, 0.45)`, tanpa celah antar baris) di tengah/tepi kolom bulan berjalan + wash kolom sangat tipis (`rgba(19, 94, 70, 0.03)`), serta **indikator dot `6px` Deep Emerald** (atau mini pill aksen) tepat di bawah label `Des 2026` pada header bulan sticky.
-  - **Legend sinkron:** Ikon legend di bar atas wajib mencerminkan bentuk baru secara persis: mini runway capsule (`22x10px` dengan dot kiri `4px`), diamond solid `9x9px`, diamond hollow-dashed `9x9px`, dan garis vertikal `1.5x14px` dengan dot atas `4px` `#135E46`. Hapus selector lama `.timeline-key > span`.
+  - **Continuous Full-Height `Bulan ini` Line:** Hapus segmen garis abu-abu terputus per baris. Tampilkan **1 garis vertikal kontinu 100% tinggi matrix** (`width: 1.5px`, `background: rgba(19, 94, 70, 0.45)`, tanpa celah antar baris) di kolom bulan berjalan + wash kolom sangat tipis (`rgba(19, 94, 70, 0.03)`), serta **indikator dot `6px` Deep Emerald** tepat di bawah label `Des 2026` pada header bulan sticky.
+  - **Legend sinkron:** Ikon legend di bar atas wajib mencerminkan bentuk baru secara persis: **mini emerald rail `22x4px` dengan end-cap nodes**, diamond solid `9x9px`, diamond hollow-dashed `9x9px`, dan garis vertikal `1.5x14px` dengan dot atas `4px` `#135E46`. Hapus selector lama `.timeline-key > span`.
 
 ### 4. Mode `Kalender` (`/kalender/:bulan`)
 
@@ -144,13 +146,15 @@ Publik melihat wordmark `orka.`, `Kalender proker`, `Pemakaian ruangan`, dan `Ma
 ### 5. `Pemakaian Ruangan` (`/ruangan`)
 
 - **Hapus CTA login ganda:** Tombol `Masuk sebagai PIC` di header diturunkan menjadi tombol sekunder/outline (CTA hitam solid tunggal ada di topbar).
-- **Enhanced Desktop Left Rail (`280 px`, sticky):**
-  - **Kartu Filter Terstruktur (L2 `#FFFFFF`, `border: 1px solid var(--hairline)`, `border-radius: 14px`, `padding: 16px`):** Diawali header ringkas (`Filter` + tautan `Reset` kondisional saat ada filter aktif).
-  - **Hierarki Primary Filter (`Ruangan`):** Ubah pill yang sebelumnya membungkus canggung (2+1) menjadi **daftar pilihan vertikal kompak 1-klik** (1 opsi per baris, full-width, `height: 36px`, `padding: 0 10px`, `border-radius: 8px`, `gap: 8px`). Opsi aktif memakai tint `#EAF4F0` + `border: 1px solid #C4DFD4` + teks `#0D4735` semibold + dot/check kiri `#135E46`; opsi tidak aktif transparan dengan hover `#EFEFED` (tetap 1 klik, skala rapi untuk 3 maupun lebih banyak ruangan).
-  - **Hierarki Secondary Filters (`Periode`, `Minggu`, `Ormawa`):** Dipisahkan oleh `1px solid var(--hairline)` (`margin: 12px 0`), memakai label `12px` `--muted` (`font-weight: 500`, `margin-bottom: 6px`), trigger dropdown non-modal yang ringkas (`height: 38px`, `background: var(--page)`, `border: 1px solid var(--hairline-strong)`, hover `--well`), dengan jarak `12px` antar field.
-  - **Closure Notice Card yang lebih rapat & crisp:** Kartu peringatan penutupan ruangan duduk terpisah di bawah kartu filter (`margin-top: 12px`, `background: #FEF9EB`, `border: 1px solid #EFE0B4`, `border-left: 3px solid #D97706`, `border-radius: 12px`, `padding: 12px 14px`), ikon peringatan `16px` sejajar baris pertama judul (`13px` semibold `#7A5208`), dan isi ringkas `12.5px` (`line-height: 1.45`, `#5B4B24`) agar tetap terlihat di atas fold tanpa ruang kosong berlebih.
-- **Right Canvas (`1fr`, dikelompokkan per hari):** Header grup tanggal (`Senin, 16 November`, `Rabu, 18 November`) dengan background lembut `var(--page)` dan `border-bottom: 1px solid var(--hairline)`.
-- **Room Ledger Row padat (~76-88 px):** Jam `tabular-nums` + 1 garis status kiri `3 px` (warna mengikuti status izin, tanpa variasi solid/putus/titik) | judul + metadata 1 baris (`Ruangan`, `Ormawa`) di tengah | status badge dari **Unified Badge System** (`gap: 6px` bila 2 badge berpasangan) + chevron `>` di kanan. Seluruh baris **1-klik langsung** membuka `UsageDetail` (tanpa tombol kotak `Detail` polos dan tanpa accordion perantara).
+- **Header Kontekstual dengan `Periode` Inline:** Pindahkan `Periode` keluar dari filter utama menjadi selector inline di sebelah judul halaman (`Pemakaian Ruangan [2026 / 2027 v]`, selaras dengan pola `Kalender Proker`) karena default tahun berjalan dan jarang diubah.
+- **Full-Width Scalable Filter Layout (hapus Left Rail 280px):**
+  - Gunakan lebar penuh (`max-width: 1200px`) untuk ledger pemakaian ruangan.
+  - **Horizontal Control Strip** di atas daftar (`border-bottom: 1px solid var(--hairline)`, `padding-bottom: 14px`):
+    - **Kiri (navigasi waktu 1-klik):** Stepper **`Minggu`** (`[ < | 16-22 Nov 2026 v | > ]`) plus tautan cepat `Minggu ini` saat pengguna berada di luar minggu berjalan.
+    - **Kanan (filter entitas scalable):** **Searchable non-modal `Ruangan` Combobox/Popover** (`Semua ruangan v`, `modal={false}`, input `Cari ruangan...` inline + daftar scrollable yang menskalakan mulus untuk 15-30+ ruangan kampus, lengkap dengan penanda ruangan yang sedang ditutup) + dropdown non-modal **`Ormawa`** + tombol teks **`Reset`** kondisional saat filter aktif.
+- **Full-Width Inline Closure Alert Banner (nol border kiri satu sisi):** Ditampilkan 1 baris ringkas tepat di atas ledger hanya saat ada penutupan aktif pada minggu/ruangan terpilih: latar `#FEF9EB`, **border keliling seragam `1px solid #EFE0B4`** (tanpa `border-left: 3px`), `border-radius: 10px`, `padding: 10px 14px`, ikon peringatan `16px` + judul tebal (`Aula Contoh ditutup 20-22 Nov 2026`) + alasan ringkas.
+- **Full-Width Ledger Canvas (dikelompokkan per hari):** Header grup tanggal (`Senin, 16 November`, `Rabu, 18 November`) dengan latar lembut `var(--page)` dan `border-bottom: 1px solid var(--hairline)`.
+- **Room Ledger Row bersih (~72-84 px, nol spine kiri):** Hapus `border-left: 3px` pada baris. Susunan: jam `tabular-nums` di kiri | judul + metadata 1 baris (`Ruangan`, `Ormawa`) di tengah | badge dari **2-Tier Restrained Status System** (`gap: 6px` bila status utama + flag pengecualian berpasangan) + chevron `>` di kanan. Seluruh baris **1-klik langsung** membuka `UsageDetail`.
 - Slot kosong tetap berbunyi: *"Belum ada pemakaian tercatat. Tetap cek dan urus izin melalui jalur resmi kampus."*
 
 ### 6. `Masuk` (`/masuk`), `Jadwal Ormawaku` (`/kelola`), & `Kelola Platform` (`/admin`)
@@ -160,21 +164,21 @@ Publik melihat wordmark `orka.`, `Kalender proker`, `Pemakaian ruangan`, dan `Ma
 - **ProgramDrawer:** Aksi `Ubah jadwal` pada sesi tampil **inline** (tidak disembunyikan di dalam `⋯`), dan perubahan field sesi langsung diterapkan saat klik `Simpan perubahan` (hapus langkah ganda `Terapkan jadwal sesi`).
 - **Kelola Platform (`/admin`):** Tambah count pill pada tab yang butuh aksi (`Tindak lanjut`, `Ormawa & akses`, `Peninjauan`); sediakan aksi cepat/langsung di `Tindak lanjut` tanpa lempar tab sia-sia; variasikan kepadatan baris antar tab (`Ruangan` & `Riwayat` lebih ringkas); bersihkan seluruh kode `Q-xx` dan kata `simulasi`.
 
-## Sistem Badge Terpadu, Badge Split & Click Budget
+## Sistem Badge 2-Tier Terkendali, Badge Split & Click Budget
 
-- **Unified Status Badge System (lintas seluruh halaman):** Seluruh status badge wajib memakai satu anatomi yang seragam, tenang, dan presisi: `display: inline-flex; align-items: center; gap: 6px; height: 24px; padding: 0 8px; border-radius: 6px; font-size: 12px; font-weight: 500; line-height: 1; white-space: nowrap; border: 1px solid <border>; background: <bg>; color: <text>;`. Tidak boleh ada kotak warna tebal, variasi tinggi/radius yang berbeda antar status, atau badge polos tanpa indikator kiri.
+- **2-Tier Restrained Status Badge System (lintas seluruh halaman):** Seluruh badge memakai anatomi seragam (`display: inline-flex; align-items: center; gap: 6px; height: 24px; padding: 0 9px; border-radius: 6px; font-size: 12px; font-weight: 500; line-height: 1; white-space: nowrap;`), namun dibagi tegas menjadi **2 tier** agar daftar tidak penuh warna pastel yang saling berebut perhatian:
 
-| Status | Teks | Latar (`bg`) | Border (`1px`) | Indikator kiri | Kontras teks/bg |
+| Tier & Status | Teks | Latar (`bg`) | Border (`1px`) | Indikator kiri | Kontras teks/bg |
 | --- | --- | --- | --- | --- | --- |
-| `Rencana` | `#334155` | `#F4F6F8` | `#DCE2E8` | Dot `6px` `#64748B` | `>= 9:1` (AAA) |
-| `Menunggu keputusan` | `#7A5208` | `#FEF9EB` | `#EFE0B4` | Dot `6px` `#C4841D` | `>= 6,2:1` (AA) |
-| `Peninjauan` | `#8A2C40` | `#FDF3F5` | `#F0CFD6` | Dot `6px` `#C2415E` | `>= 6,5:1` (AA) |
-| `Ditolak` | `#9E2424` | `#FDF2F2` | `#F2CECE` | Dot `6px` `#DC2626` | `>= 6,2:1` (AA) |
-| `Disetujui` | `#165740` | `#EEF8F3` | `#C5E2D6` | Ikon check `12px` `#135E46` | `>= 7,8:1` (AAA) |
-| `Perlu penyesuaian` | `#7A5208` | `#FEF9EB` | `#EFE0B4` | Dot `6px` `#D97706` | `>= 6,2:1` (AA) |
+| **Tier 1:** `Rencana` | `#141514` | `#FFFFFF` | `var(--hairline-strong)` | Dot `6px` `#64748B` | `18,31:1` (AAA) |
+| **Tier 1:** `Menunggu keputusan` | `#141514` | `#FFFFFF` | `var(--hairline-strong)` | Dot `6px` `#D97706` | `18,31:1` (AAA) |
+| **Tier 1:** `Disetujui` | `#141514` | `#FFFFFF` | `var(--hairline-strong)` | Ikon check `12px` `#135E46` | `18,31:1` (AAA) |
+| **Tier 1:** `Ditolak` | `#141514` | `#FFFFFF` | `var(--hairline-strong)` | Dot `6px` `#DC2626` | `18,31:1` (AAA) |
+| **Tier 2 (Flag):** `Perlu penyesuaian` | `#8A5A00` | `#FEF7E6` | `#EFE0B4` | Dot `6px` `#D97706` | `>= 5,5:1` (AA) |
+| **Tier 2 (Flag):** `Peninjauan` | `#9F1239` | `#FDF2F4` | `#F0CFD6` | Dot `6px` `#C2415E` | `>= 6,8:1` (AA) |
 
-- **Badge Split:** Pisahkan **Status Badge Terpadu** di atas dari **teks metadata polos tanpa kotak** (`Proker`/`Ruangan`, `+6 lainnya`, hitungan pengerjaan). Saat dua badge muncul bersebelahan (misal `Disetujui` + `Perlu penyesuaian`), beri `gap: 6px` dengan tinggi `24px` identik.
-- **Click Budget:** Maksimal `1 klik` untuk membuka detail dari kartu/baris mana pun (`/kalender`, `/timeline`, `/ruangan`, `/kelola`); filter dropdown auto-apply tanpa tombol `Terapkan`; form `Tambah jadwal` tetap `1-step submit` (tanpa wizard bertingkat).
+- **Badge Split:** Pisahkan **Status Badge 2-Tier** di atas dari **teks metadata polos tanpa kotak** (`Proker`/`Ruangan`, `+6 lainnya`, hitungan pengerjaan). Saat status utama dan flag pengecualian berpasangan (`Disetujui` + `Perlu penyesuaian`), pill netral Tier 1 dan tag lembut Tier 2 duduk rapi dengan `gap: 6px` sehingga flag pengecualian langsung terbaca tanpa bentrok warna.
+- **Click Budget:** Maksimal `1 klik` untuk membuka detail dari kartu/baris mana pun (`/kalender`, `/timeline`, `/ruangan`, `/kelola`); stepper `Minggu` 1-klik; filter dropdown & combobox auto-apply tanpa tombol `Terapkan`; form `Tambah jadwal` tetap `1-step submit` (tanpa wizard bertingkat).
 
 ## Sistem Modal & Dialog (Fixed-Frame + Universal Backdrop Close)
 
@@ -204,7 +208,8 @@ Pustaka **`motion`** disetujui untuk `layoutId` dan mikro-interaksi *spring*, wa
 
 | Titik interaksi | Pola gerak | Tujuan pengalaman |
 | --- | --- | --- |
-| Tab & sub-toggle (`ProgramsLayout`, `/kelola`, `/admin`) | **`motion` `layoutId` sliding pill** | Indikator aktif meluncur mulus tanpa unmount |
+| Tab & sub-toggle (`ProgramsLayout`, `/kelola`, `/admin`) | **`motion` `layoutId` sliding pill** + eager-import 3 tab inti (`Ringkasan`/`Timeline`/`Kalender`, tanpa `startViewTransition` di root) | Indikator aktif meluncur mulus tanpa dibekukan snapshot `root` atau kedipan `<Suspense>` |
+| Masuk konten `Ringkasan` (`MonthCard`) | **Deterministic `motion` entrance** (`opacity 0->1`, `y 8->0`, stagger `20-25ms`, durasi `180-200ms`, tanpa `whileInView`) | Grid 12 bulan selalu muncul mulus dan konsisten tanpa race condition |
 | Pilih tanggal di Detail Bulan (`/kalender/:bulan`) | **`layoutId="selected-day-pill"`** pada angka tanggal + cross-fade ringan (`140–150 ms`) di panel kanan | Menghubungkan klik kalender kiri dengan daftar kanan secara taktil |
 | Baris `Perlu dicek` & aksi 1-klik (`/kelola`) | **`AnimatePresence` + `layout` collapse** (`<= 220 ms`) + morph ikon centang Emerald | Item terkonfirmasi melipat naik mulus, tidak lenyap mendadak |
 | Drawer, modal & filter popover | **Spring sheet** (`ProgramDrawer`), **origin-aware popover** (`scale 0,97->1`, `120 ms`), sinkronisasi hover baris Timeline | Transisi terkontrol tanpa loncatan layout atau jeda saat ganti filter |
@@ -223,5 +228,6 @@ Halaman publik terbaca tanpa login. Kontak WhatsApp hanya tampil kepada PIC/BEM 
 4. Nol sisa `#002FA7`, nol em dash (`—`), nol copy mockup/simulasi/`Q-xx` pada URL normal (`?dev=1` saja untuk panel uji).
 5. Verifikasi `prefers-reduced-motion`, kondisi memuat/kosong/gagal/sukses, dan tidak ada klaim izin resmi atau ruangan pasti tersedia.
 6. Verifikasi seluruh modal memakai Fixed-Frame Shell (header & footer fixed, hanya body tengah scrollable) dan klik backdrop luar otomatis menutup semua modal.
+7. Verifikasi nol border aksen satu sisi di seluruh aplikasi (`MonthCard`, baris `/ruangan`, banner penutupan), jalur `Pengerjaan` Timeline berbentuk Slim Architectural Rail, serta filter `/ruangan` full-width dengan combobox `Ruangan` searchable.
 
 Pemeriksaan ini melengkapi AC-19/21/24/29/30/31 dalam [ACCEPTANCE_CRITERIA.md](ACCEPTANCE_CRITERIA.md).
