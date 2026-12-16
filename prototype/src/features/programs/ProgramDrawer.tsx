@@ -113,11 +113,44 @@ export function ProgramDrawer({
     onClose()
   }
 
+  const drawerFooter = showImpact ? (
+    <>
+      <Button
+        onClick={() => {
+          setShowImpact(false)
+          setCancelRemaining(false)
+          setImpactSnapshot(null)
+          setStaleConflict(false)
+        }}
+      >
+        Kembali ke editor
+      </Button>
+      <Button
+        variant="danger"
+        disabled={staleConflict && !impactSnapshot?.refreshed}
+        onClick={handleConfirmImpact}
+      >
+        {cancelRemaining
+          ? `Batalkan sisa kegiatan (${displayedAffectedRooms.length} ruangan terkait)`
+          : `Konfirmasi & batalkan ${displayedAffectedRooms.length} ruangan terkait`}
+      </Button>
+    </>
+  ) : editable ? (
+    <>
+      <Button onClick={onClose}>Batal</Button>
+      <Button variant="primary" onClick={handleSave}>
+        {hasRoomImpact ? 'Tinjau dampak & simpan' : 'Simpan perubahan'}
+        <Icon name="check" />
+      </Button>
+    </>
+  ) : undefined
+
   return (
     <Dialog
       title={showImpact ? 'Tinjau dampak pemakaian ruangan' : program.name}
       focusKey={showImpact ? 'impact' : 'editor'}
       drawer
+      footer={drawerFooter}
       onClose={onClose}
     >
       {showImpact ? (
@@ -212,28 +245,6 @@ export function ProgramDrawer({
               </label>
             </details>
           )}
-
-          <div className="wizard-actions">
-            <Button
-              onClick={() => {
-                setShowImpact(false)
-                setCancelRemaining(false)
-                setImpactSnapshot(null)
-                setStaleConflict(false)
-              }}
-            >
-              Kembali ke editor
-            </Button>
-            <Button
-              variant="danger"
-              disabled={staleConflict && !impactSnapshot?.refreshed}
-              onClick={handleConfirmImpact}
-            >
-              {cancelRemaining
-                ? `Batalkan sisa kegiatan (${displayedAffectedRooms.length} ruangan terkait)`
-                : `Konfirmasi & batalkan ${displayedAffectedRooms.length} ruangan terkait`}
-            </Button>
-          </div>
         </div>
       ) : (
         <div className="program-detail">
@@ -548,16 +559,6 @@ export function ProgramDrawer({
               ))}
             </ul>
           </section>
-
-          {editable && (
-            <div className="wizard-actions">
-              <Button onClick={onClose}>Batal</Button>
-              <Button variant="primary" onClick={handleSave}>
-                {hasRoomImpact ? 'Tinjau dampak & simpan' : 'Simpan perubahan'}
-                <Icon name="check" />
-              </Button>
-            </div>
-          )}
         </div>
       )}
     </Dialog>

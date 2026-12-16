@@ -117,7 +117,11 @@ export function Button({
 export function Badge({ children, tone = 'neutral' }: { children: ReactNode; tone?: string }) {
   return (
     <span className={`badge badge--${tone}`}>
-      {tone === 'success' && <Icon name="check" className="badge-icon" />}
+      {tone === 'success' ? (
+        <Icon name="check" className="badge-icon" />
+      ) : (
+        <span className="badge-dot" aria-hidden="true" />
+      )}
       {children}
     </span>
   )
@@ -127,6 +131,7 @@ export function Dialog({
   title,
   description,
   children,
+  footer,
   onClose,
   wide = false,
   drawer = false,
@@ -135,6 +140,7 @@ export function Dialog({
   title: string
   description?: string
   children: ReactNode
+  footer?: ReactNode
   onClose: () => void
   wide?: boolean
   drawer?: boolean
@@ -143,8 +149,12 @@ export function Dialog({
   const ref = useRef<HTMLDialogElement>(null)
   const heading = useRef<HTMLHeadingElement>(null)
   const prevFocusKey = useRef(focusKey)
+  const startedInsideRef = useRef(false)
   const id = useId()
   const [closing, setClosing] = useState(false)
+  const requestClose = () => {
+    if (!closing) setClosing(true)
+  }
   useEffect(() => {
     const dialog = ref.current!
     const trigger = document.activeElement instanceof HTMLElement ? document.activeElement : null
@@ -178,9 +188,18 @@ export function Dialog({
       className={`dialog ${wide ? 'dialog--wide' : ''} ${drawer ? 'dialog--drawer' : ''} ${closing ? 'is-closing' : ''}`}
       aria-labelledby={`${id}-title`}
       aria-describedby={description ? `${id}-description` : undefined}
+      onPointerDown={(event) => {
+        startedInsideRef.current = event.target !== event.currentTarget
+      }}
+      onClick={(event) => {
+        const clickedBackdrop = event.target === event.currentTarget && !startedInsideRef.current
+        startedInsideRef.current = false
+        if (clickedBackdrop) requestClose()
+      }}
       onCancel={(event) => {
         event.preventDefault()
-        setClosing(true)
+        if (event.currentTarget.querySelector('[role="listbox"]')) return
+        requestClose()
       }}
       onKeyDown={(event) => {
         if (event.key !== 'Tab') return
@@ -204,29 +223,27 @@ export function Dialog({
       }}
     >
       <div className="dialog-header">
-        <div>
+        <div className="dialog-heading">
           <h2 ref={heading} tabIndex={-1} id={`${id}-title`}>
             {title}
           </h2>
+          {description && (
+            <p className="dialog-description" id={`${id}-description`}>
+              {description}
+            </p>
+          )}
         </div>
         <Button
           variant="ghost"
-          className="icon-button"
+          className="icon-button dialog-close"
           aria-label="Tutup dialog"
-          onClick={() => setClosing(true)}
+          onClick={requestClose}
         >
           <Icon name="close" />
         </Button>
       </div>
-      {description && (
-        <p className="dialog-description" id={`${id}-description`}>
-          {description}
-        </p>
-      )}
       <div className="dialog-body">{children}</div>
-      <div className="dialog-footer">
-        <Button onClick={() => setClosing(true)}>Tutup</Button>
-      </div>
+      <div className="dialog-footer">{footer ?? <Button onClick={requestClose}>Tutup</Button>}</div>
     </dialog>
   )
 }

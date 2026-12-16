@@ -120,6 +120,7 @@ for (const [a, b, minimum] of [
   ['on-primary', 'primary-hover', 4.5],
   ['info-text', 'info-bg', 4.5],
   ['warning-text', 'warning-bg', 4.5],
+  ['review-text', 'review-bg', 4.5],
   ['success-text', 'success-bg', 4.5],
   ['danger-text', 'danger-bg', 4.5],
   ['control-border', 'surface', 3],

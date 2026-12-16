@@ -98,65 +98,80 @@ export default function RoomsPage() {
       <div className="rooms-layout">
         <aside className="rooms-rail" aria-label="Filter pemakaian ruangan">
           <div className="rooms-rail-card">
+            <div className="rooms-rail-head">
+              <h2>Filter</h2>
+              {hasFilter && (
+                <button
+                  type="button"
+                  className="rooms-rail-reset"
+                  onClick={() => {
+                    setRoom('all')
+                    setOrg('all')
+                  }}
+                >
+                  Reset
+                </button>
+              )}
+            </div>
             <div className="field">
               <span className="field-label-inline">Ruangan</span>
-              <div className="room-pill-group" role="group" aria-label="Filter ruangan">
-                {roomPills.map((opt) => (
-                  <button
-                    key={opt.value}
-                    type="button"
-                    className={`room-filter-pill ${room === opt.value ? 'is-active' : ''}`}
-                    aria-pressed={room === opt.value}
-                    onClick={() => setRoom(opt.value)}
-                  >
-                    {opt.label}
-                  </button>
-                ))}
+              <div className="room-option-list" role="group" aria-label="Filter ruangan">
+                {roomPills.map((opt) => {
+                  const active = room === opt.value
+                  return (
+                    <button
+                      key={opt.value}
+                      type="button"
+                      className={`room-option-btn ${active ? 'is-active' : ''}`}
+                      aria-pressed={active}
+                      onClick={() => setRoom(opt.value)}
+                    >
+                      {active ? (
+                        <Icon name="check" className="room-option-icon" />
+                      ) : (
+                        <span className="room-option-dot" aria-hidden="true" />
+                      )}
+                      <span>{opt.label}</span>
+                    </button>
+                  )
+                })}
               </div>
             </div>
-            <div className="field">
-              <label htmlFor="rooms-period">Periode</label>
-              <Select
-                id="rooms-period"
-                label="Periode akademik"
-                value={period}
-                onChange={(val) => setPeriod(val as '2026/2027' | '2025/2026')}
-                options={periodOptions}
-              />
-            </div>
-            {!isArchive && (
+            <div className="rooms-rail-divider" aria-hidden="true" />
+            <div className="rooms-rail-secondary">
               <div className="field">
-                <label htmlFor="rooms-week">Minggu</label>
+                <label htmlFor="rooms-period">Periode</label>
                 <Select
-                  id="rooms-week"
-                  label="Rentang minggu"
-                  value={week}
-                  onChange={setWeek}
-                  options={weekOptions}
+                  id="rooms-period"
+                  label="Periode akademik"
+                  value={period}
+                  onChange={(val) => setPeriod(val as '2026/2027' | '2025/2026')}
+                  options={periodOptions}
                 />
               </div>
-            )}
-            <div className="field">
-              <label htmlFor="rooms-org">Ormawa</label>
-              <Select
-                id="rooms-org"
-                label="Filter ormawa"
-                value={org}
-                onChange={setOrg}
-                options={orgOptions}
-              />
+              {!isArchive && (
+                <div className="field">
+                  <label htmlFor="rooms-week">Minggu</label>
+                  <Select
+                    id="rooms-week"
+                    label="Rentang minggu"
+                    value={week}
+                    onChange={setWeek}
+                    options={weekOptions}
+                  />
+                </div>
+              )}
+              <div className="field">
+                <label htmlFor="rooms-org">Ormawa</label>
+                <Select
+                  id="rooms-org"
+                  label="Filter ormawa"
+                  value={org}
+                  onChange={setOrg}
+                  options={orgOptions}
+                />
+              </div>
             </div>
-            {hasFilter && (
-              <Button
-                variant="ghost"
-                onClick={() => {
-                  setRoom('all')
-                  setOrg('all')
-                }}
-              >
-                Reset filter
-              </Button>
-            )}
           </div>
 
           {!isArchive && (room === 'all' || room === 'aula') && week === 'week1' && (
@@ -197,7 +212,7 @@ export default function RoomsPage() {
                     <div className="ledger-day-rows">
                       {group.usages.map((usage) => {
                         const tone = usage.dispute
-                          ? 'danger'
+                          ? 'review'
                           : usage.adjustment
                             ? 'warning'
                             : roomStatus[usage.status].tone
@@ -222,7 +237,7 @@ export default function RoomsPage() {
                                 {roomStatus[usage.status].label}
                               </Badge>
                               {usage.adjustment && <Badge tone="warning">Perlu penyesuaian</Badge>}
-                              {usage.dispute && <Badge tone="danger">Peninjauan</Badge>}
+                              {usage.dispute && <Badge tone="review">Peninjauan</Badge>}
                               <Icon name="chevron" />
                             </span>
                           </button>

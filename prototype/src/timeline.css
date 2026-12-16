@@ -62,10 +62,13 @@
 }
 .timeline-intro {
   display: flex;
+  flex-wrap: wrap;
   justify-content: space-between;
-  gap: 24px;
+  gap: 12px 24px;
   align-items: center;
-  margin-bottom: 24px;
+  padding: 18px 24px;
+  margin-bottom: 0;
+  border-bottom: 1px solid var(--hairline);
 }
 .timeline-intro h2 {
   font-size: 19px;
@@ -74,8 +77,8 @@
 }
 .timeline-intro p {
   color: var(--muted);
-  margin-top: 5px;
-  font-size: var(--font-label);
+  margin: 0;
+  font-size: var(--font-small);
 }
 .timeline-key {
   display: flex;
@@ -95,8 +98,8 @@
   max-height: clamp(460px, calc(100dvh - 300px), 700px);
   overflow: auto;
   overscroll-behavior: contain;
-  border: 1px solid var(--hairline);
-  border-radius: 12px;
+  border: 0;
+  border-radius: 0;
   background: var(--surface);
   scrollbar-width: thin;
 }
@@ -230,16 +233,20 @@
   grid-row: 1;
   grid-column: 1 / -1;
   justify-self: start;
-  display: flex;
+  display: inline-flex;
   align-items: center;
-  gap: 8px;
-  padding: 8px 15px;
+  gap: 6px;
+  height: 24px;
+  padding: 0 10px;
   margin-left: 6px;
-  border: 1px dashed var(--border);
+  border: 1px dashed var(--hairline-strong);
   border-radius: 6px;
-  background: white;
+  background: transparent;
   color: var(--muted);
-  font-size: var(--font-small);
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1;
+  z-index: 1;
 }
 .timeline-unknown .icon {
   width: 13px;
@@ -310,7 +317,10 @@
   font-weight: 700;
 }
 .timeline-footnote {
-  margin-top: 20px;
+  margin-top: 0;
+  padding: 16px 24px;
+  border-top: 1px solid var(--hairline);
+  background: var(--page);
 }
 .timeline-mobile {
   display: none;
@@ -811,6 +821,7 @@
   .timeline-mobile {
     display: grid;
     gap: 12px;
+    padding: 16px;
   }
   .timeline-mobile-card {
     display: flex;
@@ -904,26 +915,37 @@
   }
 }
 
-/* Redesign: Timeline current-month marker, capsule bars & diamond execution markers */
+/* Redesign: Signature Orka Timeline (runway capsule, continuous now-line, refined diamond) */
 .timeline-lead {
   color: var(--muted);
   font-size: var(--font-small);
+  line-height: 1.5;
 }
 .timeline-key {
   display: inline-flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: 10px;
-  font-size: var(--font-small);
+  gap: 10px 16px;
+  font-size: 13px;
   color: var(--muted);
 }
 .timeline-key-pill {
-  display: inline-block;
-  width: 18px;
-  height: 9px;
-  border-radius: 3px;
-  background: var(--accent-soft);
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  width: 22px;
+  height: 10px;
+  border-radius: 4px;
+  background: linear-gradient(90deg, rgb(19 94 70 / 0.14) 0%, rgb(19 94 70 / 0.04) 100%);
   border: 1px solid var(--accent-border);
-  border-left: 3px solid var(--accent);
+  padding-left: 2px;
+}
+.timeline-key-pill::before {
+  content: '';
+  width: 4px;
+  height: 4px;
+  border-radius: 999px;
+  background: var(--accent);
 }
 .timeline-key-diamond {
   display: inline-block;
@@ -938,40 +960,91 @@
   border: 1.5px dashed var(--accent);
 }
 .timeline-key-now {
+  position: relative;
   display: inline-block;
-  width: 2px;
+  width: 1.5px;
   height: 14px;
-  background: var(--accent);
+  margin: 0 2px;
+  background: rgb(19 94 70 / 0.55);
   border-radius: 999px;
 }
+.timeline-key-now::before {
+  content: '';
+  position: absolute;
+  top: -1px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 4px;
+  height: 4px;
+  border-radius: 999px;
+  background: var(--accent);
+}
 .timeline-months > span.is-current-month {
+  position: relative;
   color: var(--accent);
   font-weight: 700;
+  background: rgb(19 94 70 / 0.04);
 }
-.timeline-current-line {
+.timeline-months > span.is-current-month::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  bottom: -3px;
+  transform: translateX(-50%);
+  width: 6px;
+  height: 6px;
+  border-radius: 999px;
+  background: var(--accent);
+  box-shadow: 0 0 0 2px var(--page);
+  z-index: 6;
+}
+.timeline-current-col {
   grid-row: 1 / -1;
-  justify-self: center;
-  width: 2px;
-  height: 100%;
-  background: rgb(19 94 70 / 0.22);
+  align-self: stretch;
+  position: relative;
+  height: calc(100% + 13px);
+  margin: -7px 0 -6px;
+  background: rgb(19 94 70 / 0.03);
   pointer-events: none;
   z-index: 0;
 }
+.timeline-current-col::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 1.5px;
+  background: rgb(19 94 70 / 0.45);
+}
 .timeline-bar--runway {
   border-radius: 6px;
-  height: 26px;
-  padding: 0 8px;
-  background: var(--accent-soft);
+  height: 24px;
+  padding: 0 10px 0 8px;
+  justify-content: flex-start;
+  gap: 6px;
+  background: linear-gradient(90deg, rgb(19 94 70 / 0.11) 0%, rgb(19 94 70 / 0.04) 100%);
   border: 1px solid var(--accent-border);
-  border-left: 3px solid var(--accent);
-  color: var(--text);
-  font-size: 12.5px;
-  font-weight: 560;
+  color: var(--accent-hover);
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
   box-shadow: none;
   z-index: 1;
 }
+.timeline-bar--runway::before {
+  content: '';
+  width: 6px;
+  height: 6px;
+  border-radius: 999px;
+  background: var(--accent);
+  flex-shrink: 0;
+}
 .timeline-bar--runway:hover {
   border-color: var(--accent);
+  background: linear-gradient(90deg, rgb(19 94 70 / 0.16) 0%, rgb(19 94 70 / 0.08) 100%);
   box-shadow: var(--shadow-xs);
   transform: translateY(-1px);
 }
@@ -991,17 +1064,27 @@
   width: 10px;
   height: 10px;
   background: var(--accent);
-  border: 2px solid var(--surface);
+  border: 0;
   border-radius: 2px;
   transform: rotate(45deg);
-  box-shadow: 0 1px 3px rgb(20 21 20 / 0.2);
+  box-shadow:
+    0 0 0 2px var(--surface),
+    0 1px 3px rgb(20 21 20 / 0.18);
   transition: transform var(--fast);
 }
 .execution-marker--diamond.is-tentative .diamond-pin {
   background: var(--surface);
   border: 1.5px dashed var(--accent);
-  box-shadow: none;
+  box-shadow: 0 0 0 2px var(--surface);
 }
 .execution-marker--diamond:hover .diamond-pin {
-  transform: rotate(45deg) scale(1.25);
+  transform: rotate(45deg) scale(1.22);
+}
+@media (max-width: 960px) {
+  .timeline-intro {
+    padding: 16px 20px;
+  }
+  .timeline-footnote {
+    padding: 14px 20px;
+  }
 }

@@ -1,9 +1,10 @@
 import { useState } from 'react'
 import { describe, expect, it } from 'vitest'
-import { render, screen, within } from '@testing-library/react'
+import { fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { MemoryRouter } from 'react-router'
 import { AppRoutes } from '../src/app/AppRouter'
+import { Button, Dialog } from '../src/components/ui'
 import { MonthCalendar } from '../src/features/MonthCalendar'
 import { calendarFixtures } from '../src/calendar-fixtures'
 import { evaluateInlineConflict } from '../src/features/room-usages/inlineConflict'
@@ -528,5 +529,69 @@ describe('ProgramsLayout Persistent Shell & Clean Copy (?dev=1)', () => {
 
     expect(await screen.findByRole('heading', { name: /Kalender Proker/i })).toBeInTheDocument()
     expect(screen.getByText(/Ruang uji UI/i)).toBeInTheDocument()
+  })
+})
+
+describe('Fixed-Frame Modals & Universal Backdrop Auto-Close', () => {
+  it('renders fixed header, scrollable body, and fixed footer and closes on backdrop click', async () => {
+    let closed = false
+    render(
+      <Dialog
+        title="Konfirmasi uji"
+        description="Deskripsi ringkas modal"
+        onClose={() => {
+          closed = true
+        }}
+        footer={<Button variant="primary">Simpan</Button>}
+      >
+        <p>Isi body modal</p>
+      </Dialog>,
+    )
+
+    const dialog = screen.getByRole('dialog')
+    const header = dialog.querySelector(':scope > .dialog-header')
+    const body = dialog.querySelector(':scope > .dialog-body')
+    const footer = dialog.querySelector(':scope > .dialog-footer')
+
+    expect(header).not.toBeNull()
+    expect(body).not.toBeNull()
+    expect(footer).not.toBeNull()
+    expect(
+      within(footer as HTMLElement).getByRole('button', { name: 'Simpan' }),
+    ).toBeInTheDocument()
+
+    // Clicking inside body does NOT close modal
+    fireEvent.pointerDown(body as HTMLElement)
+    fireEvent.click(body as HTMLElement)
+    expect(closed).toBe(false)
+
+    // Clicking backdrop (dialog element itself) closes modal
+    fireEvent.pointerDown(dialog)
+    fireEvent.click(dialog)
+    await waitFor(() => expect(closed).toBe(true))
+  })
+
+  it('auto-closes form/drawer modals on backdrop click as well', async () => {
+    let closed = false
+    render(
+      <ToastProvider>
+        <ProgramDrawer
+          program={reviewPrograms.closure}
+          canEdit
+          onClose={() => {
+            closed = true
+          }}
+        />
+      </ToastProvider>,
+    )
+
+    const dialog = screen.getByRole('dialog')
+    expect(dialog.querySelector(':scope > .dialog-header')).not.toBeNull()
+    expect(dialog.querySelector(':scope > .dialog-body')).not.toBeNull()
+    expect(dialog.querySelector(':scope > .dialog-footer')).not.toBeNull()
+
+    fireEvent.pointerDown(dialog)
+    fireEvent.click(dialog)
+    await waitFor(() => expect(closed).toBe(true))
   })
 })

@@ -443,7 +443,7 @@ export default function ManagePage() {
                       <div className="status-pair">
                         <span className="meta-tag">Ruangan</span>
                         {usage.adjustment && <Badge tone="warning">Perlu penyesuaian</Badge>}
-                        {usage.dispute && <Badge tone="danger">Dalam peninjauan</Badge>}
+                        {usage.dispute && <Badge tone="review">Peninjauan</Badge>}
                       </div>
                       <strong className="agenda-card-title">{usage.title}</strong>
                       <div className="agenda-unified-meta">
@@ -573,17 +573,11 @@ export default function ManagePage() {
       )}
 
       {cancelUsage && (
-        <Dialog title="Konfirmasi pembatalan pemakaian" onClose={() => setCancelUsage(null)}>
-          <div className="room-form">
-            <p>
-              Membatalkan <strong>{cancelUsage.title}</strong> ({roomNames[cancelUsage.room]} ·{' '}
-              {cancelUsage.date}, {cancelUsage.time} WIB) akan langsung melepas slot di Orka.
-            </p>
-            <p className="field-help">
-              Bila izin sudah diajukan/disetujui kampus, pastikan pembatalannya juga disampaikan ke
-              pihak kampus.
-            </p>
-            <div className="wizard-actions">
+        <Dialog
+          title="Konfirmasi pembatalan pemakaian"
+          onClose={() => setCancelUsage(null)}
+          footer={
+            <>
               <Button onClick={() => setCancelUsage(null)}>Kembali</Button>
               <Button
                 variant="danger"
@@ -595,7 +589,18 @@ export default function ManagePage() {
               >
                 Batalkan pemakaian
               </Button>
-            </div>
+            </>
+          }
+        >
+          <div className="room-form">
+            <p>
+              Membatalkan <strong>{cancelUsage.title}</strong> ({roomNames[cancelUsage.room]} ·{' '}
+              {cancelUsage.date}, {cancelUsage.time} WIB) akan langsung melepas slot di Orka.
+            </p>
+            <p className="field-help">
+              Bila izin sudah diajukan/disetujui kampus, pastikan pembatalannya juga disampaikan ke
+              pihak kampus.
+            </p>
           </div>
         </Dialog>
       )}
@@ -617,9 +622,6 @@ export default function ManagePage() {
               Status sebelumnya dipertahankan dan catatan masuk antrean peninjauan BEM untuk
               klarifikasi jalur resmi kampus.
             </p>
-            <div className="wizard-actions">
-              <Button onClick={() => setDisputeUsage(null)}>Tutup</Button>
-            </div>
           </div>
         </Dialog>
       )}
@@ -634,38 +636,16 @@ export default function ManagePage() {
             setSecurityOpen(false)
             setConfirmRevoke(false)
           }}
-        >
-          {!confirmRevoke ? (
-            <div className="room-form">
-              <p>
-                Pergantian pengurus ormawa memakai akun Google resmi yang sama. Mengganti password
-                Google saja tidak otomatis mengeluarkan sesi Orka yang masih aktif di perangkat
-                lama.
-              </p>
-              <p className="field-help">
-                Gunakan tindakan ini saat serah terima kepengurusan atau bila akses perlu diputus
-                dari semua perangkat.
-              </p>
-              <div className="wizard-actions">
+          footer={
+            !confirmRevoke ? (
+              <>
                 <Button onClick={() => setSecurityOpen(false)}>Tutup</Button>
                 <Button variant="danger" onClick={() => setConfirmRevoke(true)}>
                   Akhiri semua sesi aktif
                 </Button>
-              </div>
-            </div>
-          ) : (
-            <div className="room-form">
-              <div className="inline-conflict-banner inline-conflict-banner--danger" role="alert">
-                <Icon name="warning" />
-                <div>
-                  <strong>Semua perangkat yang memakai akun resmi ini akan keluar</strong>
-                  <p>
-                    Termasuk perangkat ini. Pengurus aktif perlu masuk ulang dengan akun Google
-                    resmi setelah serah terima selesai.
-                  </p>
-                </div>
-              </div>
-              <div className="wizard-actions">
+              </>
+            ) : (
+              <>
                 <Button onClick={() => setConfirmRevoke(false)}>Kembali</Button>
                 <Button
                   variant="danger"
@@ -682,6 +662,33 @@ export default function ManagePage() {
                 >
                   Ya, akhiri semua sesi sekarang
                 </Button>
+              </>
+            )
+          }
+        >
+          {!confirmRevoke ? (
+            <div className="room-form">
+              <p>
+                Pergantian pengurus ormawa memakai akun Google resmi yang sama. Mengganti password
+                Google saja tidak otomatis mengeluarkan sesi Orka yang masih aktif di perangkat
+                lama.
+              </p>
+              <p className="field-help">
+                Gunakan tindakan ini saat serah terima kepengurusan atau bila akses perlu diputus
+                dari semua perangkat.
+              </p>
+            </div>
+          ) : (
+            <div className="room-form">
+              <div className="inline-conflict-banner inline-conflict-banner--danger" role="alert">
+                <Icon name="warning" />
+                <div>
+                  <strong>Semua perangkat yang memakai akun resmi ini akan keluar</strong>
+                  <p>
+                    Termasuk perangkat ini. Pengurus aktif perlu masuk ulang dengan akun Google
+                    resmi setelah serah terima selesai.
+                  </p>
+                </div>
               </div>
             </div>
           )}

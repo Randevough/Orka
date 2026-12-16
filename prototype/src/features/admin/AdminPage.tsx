@@ -119,7 +119,7 @@ export default function AdminPage() {
               </article>
               <article className="agenda-unified-card">
                 <div className="agenda-unified-main">
-                  <Badge tone="danger">1 peninjauan izin aktif</Badge>
+                  <Badge tone="review">1 peninjauan izin aktif</Badge>
                   <strong>Laporan izin bertentangan · Ruang Rapat Contoh</strong>
                   <p style={{ color: 'var(--muted)', fontSize: 'var(--font-small)' }}>
                     Koreksi sengketa hanya oleh pengelola BEM dan tercatat pada riwayat audit.
@@ -290,7 +290,30 @@ export default function AdminPage() {
       </section>
 
       {roomFormOpen && (
-        <Dialog title="Tambah ruangan kampus" onClose={() => setRoomFormOpen(false)}>
+        <Dialog
+          title="Tambah ruangan kampus"
+          onClose={() => setRoomFormOpen(false)}
+          footer={
+            <>
+              <Button onClick={() => setRoomFormOpen(false)}>Batal</Button>
+              <Button
+                variant="primary"
+                onClick={() => {
+                  if (!roomName.trim()) {
+                    showToast('Nama ruangan wajib diisi.', 'danger')
+                    return
+                  }
+                  showToast(`Ruangan "${roomName.trim()}" disimpan.`, 'success')
+                  setRoomName('')
+                  setRoomLocation('')
+                  setRoomFormOpen(false)
+                }}
+              >
+                Simpan ruangan
+              </Button>
+            </>
+          }
+        >
           <div className="room-form">
             <div className="field">
               <label htmlFor="admin-room-name">Nama ruangan</label>
@@ -310,42 +333,16 @@ export default function AdminPage() {
                 onChange={(e) => setRoomLocation(e.target.value)}
               />
             </div>
-            <div className="wizard-actions">
-              <Button onClick={() => setRoomFormOpen(false)}>Batal</Button>
-              <Button
-                variant="primary"
-                onClick={() => {
-                  if (!roomName.trim()) {
-                    showToast('Nama ruangan wajib diisi.', 'danger')
-                    return
-                  }
-                  showToast(`Ruangan "${roomName.trim()}" disimpan.`, 'success')
-                  setRoomName('')
-                  setRoomLocation('')
-                  setRoomFormOpen(false)
-                }}
-              >
-                Simpan ruangan
-              </Button>
-            </div>
           </div>
         </Dialog>
       )}
 
       {revokeOrgName && (
-        <Dialog title="Konfirmasi pencabutan akses ormawa" onClose={() => setRevokeOrgName(null)}>
-          <div className="room-form">
-            <div className="inline-conflict-banner inline-conflict-banner--danger" role="alert">
-              <Icon name="warning" />
-              <div>
-                <strong>Cabut akses &amp; akhiri semua sesi aktif {revokeOrgName}?</strong>
-                <p>
-                  Seluruh sesi aktif akun resmi akan diakhiri. Data proker dan riwayat ormawa tetap
-                  tersimpan.
-                </p>
-              </div>
-            </div>
-            <div className="wizard-actions">
+        <Dialog
+          title="Konfirmasi pencabutan akses ormawa"
+          onClose={() => setRevokeOrgName(null)}
+          footer={
+            <>
               <Button onClick={() => setRevokeOrgName(null)}>Batal</Button>
               <Button
                 variant="danger"
@@ -359,25 +356,30 @@ export default function AdminPage() {
               >
                 Konfirmasi cabut akses
               </Button>
+            </>
+          }
+        >
+          <div className="room-form">
+            <div className="inline-conflict-banner inline-conflict-banner--danger" role="alert">
+              <Icon name="warning" />
+              <div>
+                <strong>Cabut akses &amp; akhiri semua sesi aktif {revokeOrgName}?</strong>
+                <p>
+                  Seluruh sesi aktif akun resmi akan diakhiri. Data proker dan riwayat ormawa tetap
+                  tersimpan.
+                </p>
+              </div>
             </div>
           </div>
         </Dialog>
       )}
 
       {archivePeriodName && (
-        <Dialog title="Konfirmasi pengarsipan periode" onClose={() => setArchivePeriodName(null)}>
-          <div className="room-form">
-            <div className="inline-conflict-banner inline-conflict-banner--warning" role="alert">
-              <Icon name="warning" />
-              <div>
-                <strong>Periode {archivePeriodName} akan menjadi hanya baca</strong>
-                <p>
-                  PIC tidak lagi dapat mengubah proker atau pemakaian pada periode ini. Koreksi
-                  setelah arsip hanya melalui jalur khusus BEM dengan audit.
-                </p>
-              </div>
-            </div>
-            <div className="wizard-actions">
+        <Dialog
+          title="Konfirmasi pengarsipan periode"
+          onClose={() => setArchivePeriodName(null)}
+          footer={
+            <>
               <Button onClick={() => setArchivePeriodName(null)}>Batal</Button>
               <Button
                 variant="danger"
@@ -388,6 +390,19 @@ export default function AdminPage() {
               >
                 Arsipkan periode
               </Button>
+            </>
+          }
+        >
+          <div className="room-form">
+            <div className="inline-conflict-banner inline-conflict-banner--warning" role="alert">
+              <Icon name="warning" />
+              <div>
+                <strong>Periode {archivePeriodName} akan menjadi hanya baca</strong>
+                <p>
+                  PIC tidak lagi dapat mengubah proker atau pemakaian pada periode ini. Koreksi
+                  setelah arsip hanya melalui jalur khusus BEM dengan audit.
+                </p>
+              </div>
             </div>
           </div>
         </Dialog>
@@ -438,6 +453,20 @@ export default function AdminPage() {
           title="Peninjauan laporan izin bertentangan"
           wide
           onClose={() => setDisputeOpen(false)}
+          footer={
+            <>
+              <Button onClick={() => setDisputeOpen(false)}>Tutup</Button>
+              <Button
+                variant="primary"
+                onClick={() => {
+                  showToast('Hasil klarifikasi sengketa dicatat di riwayat audit BEM.', 'success')
+                  setDisputeOpen(false)
+                }}
+              >
+                Catat hasil klarifikasi BEM
+              </Button>
+            </>
+          }
         >
           <div className="room-form">
             <Badge tone="warning">Menunggu klarifikasi kampus</Badge>
@@ -456,18 +485,6 @@ export default function AdminPage() {
               Hanya pengelola BEM yang dapat mencatat hasil koreksi sengketa dengan jejak audit,
               tetap mematuhi batas satu izin disetujui per slot beririsan.
             </p>
-            <div className="wizard-actions">
-              <Button onClick={() => setDisputeOpen(false)}>Tutup</Button>
-              <Button
-                variant="primary"
-                onClick={() => {
-                  showToast('Hasil klarifikasi sengketa dicatat di riwayat audit BEM.', 'success')
-                  setDisputeOpen(false)
-                }}
-              >
-                Catat hasil klarifikasi BEM
-              </Button>
-            </div>
           </div>
         </Dialog>
       )}

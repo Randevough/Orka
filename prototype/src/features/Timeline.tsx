@@ -110,7 +110,7 @@ export function Timeline({
                     </div>
                     <div className="timeline-track" role="cell">
                       <span
-                        className="timeline-current-line"
+                        className="timeline-current-col"
                         style={{ gridColumn: CURRENT_MONTH_INDEX + 1 }}
                         aria-hidden="true"
                       />

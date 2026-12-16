@@ -150,7 +150,20 @@ export function UnifiedScheduleModal({
   }
 
   return (
-    <Dialog title="Tambah jadwal" wide onClose={onClose}>
+    <Dialog
+      title="Tambah jadwal"
+      wide
+      onClose={onClose}
+      footer={
+        <>
+          <Button onClick={onClose}>Batal</Button>
+          <Button variant="primary" disabled={hasBlockedRoom} onClick={handleSubmit}>
+            {mode === 'program' ? 'Simpan proker' : 'Simpan pemakaian ruangan'}
+            <Icon name="check" />
+          </Button>
+        </>
+      }
+    >
       <div className="room-form program-form">
         <SlidingTabs
           label="Jenis jadwal"
@@ -552,14 +565,6 @@ export function UnifiedScheduleModal({
             </p>
           </>
         )}
-
-        <div className="wizard-actions">
-          <Button onClick={onClose}>Batal</Button>
-          <Button variant="primary" disabled={hasBlockedRoom} onClick={handleSubmit}>
-            {mode === 'program' ? 'Simpan proker' : 'Simpan pemakaian ruangan'}
-            <Icon name="check" />
-          </Button>
-        </div>
       </div>
     </Dialog>
   )
