@@ -12,7 +12,6 @@ export function AccessProvider({
 }) {
   const [account, setAccount] = useState<AccountPreview>(initialAccount)
   const [period, setPeriod] = useState<'2026/2027' | '2025/2026'>('2026/2027')
-  const [fallbackLogos, setFallbackLogos] = useState(false)
 
   return (
     <AccessContext.Provider
@@ -21,8 +20,6 @@ export function AccessProvider({
         setAccount,
         period,
         setPeriod,
-        fallbackLogos,
-        setFallbackLogos,
       }}
     >
       {children}

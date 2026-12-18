@@ -2,7 +2,7 @@
 
 Palet aktif **D-55: ultramarine + paper**. Isi/kontrol default 16 px, label 15 px, keterangan minimal 14 px. Dropdown hover/active solid biru dengan teks putih dan jarak lega. Lihat [DESIGN.md](../DESIGN.md) dan [hasil review D-55](../UI_READABILITY_REVIEW.md).
 
-Logo brand contoh tetap lokal dan multicolor; sumber ada di [SOURCES.md](public/logos/SOURCES.md). File design-exploration/ merupakan riwayat perbandingan, bukan palet produk aktif.
+Logo ormawa memakai monogram lokal tanpa merek pihak ketiga. File design-exploration/ merupakan riwayat perbandingan, bukan palet produk aktif.
 
 Sesuai D-45, penanda preview/pratinjau/data dummy di tampilan utama dihapus. Status pengembangan dicatat di sini: seluruh isi tetap fiktif/statis, input tidak tersimpan, dan layanan nyata belum terhubung. Penghapusan label tidak menambah perilaku data.
 
@@ -38,7 +38,7 @@ Lihat [hasil review Timeline](../TIMELINE_UI_REVIEW.md) untuk pemeriksaan, scree
 
 ## Yang dapat dicoba
 
-- Kalender 12 bulan dan filter skenario Semua ormawa/Hima A Contoh.
+- Kalender 12 bulan dan filter skenario Semua ormawa/Hima A.
 - Periode aktif contoh dan arsip kosong contoh, tanpa perhitungan tanggal.
 - Klik bulan → halaman kalender/Agenda → detail proker; jadwal tentatif tidak diberi tanggal palsu.
 - Panduan membaca kalender, masuk simulasi, dan pratinjau ringkas ruangan.
@@ -55,12 +55,10 @@ Paket agenda/detail/formulir ruangan D-56 sudah tersedia untuk review. Paket kel
 
 Pilih Pemakaian ruangan pada navigasi. Agenda/detail dapat dibuka publik. Formulir simulasi tersedia di Ruang uji UI → Buka formulir pemakaian · PIC. Filter membuka dataset contoh; hasil tinjauan mengikuti skenario review, bukan input. Simpan tidak mengubah daftar. Lihat ../ROOMS_UI_REVIEW.md untuk pemeriksaan dan batas.
 
-
 ## Kelola ormawa/PIC (D-57)
 
-Masuk → Masuk dengan Google → Buka kelola ormawa membuka simulasi Hima A. Ruang uji akses pada dialog masuk dan Ruang uji UI di Kelola menyediakan variasi contoh. Tab Proker/Pemakaian ruangan/Riwayat serta formulir bisa ditinjau tanpa menyimpan atau mengirim data. Lihat [MANAGE_UI_REVIEW.md](../MANAGE_UI_REVIEW.md) untuk cakupan dan pemeriksaan.
-
+Masuk → Masuk dengan Google membuka Jadwal Ormawaku untuk Hima A. Dengan ?dev=1, Ruang uji akses pada dialog masuk dan Ruang uji UI di Kelola menyediakan variasi contoh. Tab Proker/Pemakaian ruangan/Riwayat serta formulir bisa ditinjau tanpa menyimpan atau mengirim data. Lihat [MANAGE_UI_REVIEW.md](../MANAGE_UI_REVIEW.md) untuk cakupan dan pemeriksaan.
 
 ## Kelola platform/BEM (D-58)
 
-Masuk → Ruang uji akses → Skenario masuk → Pengelola platform BEM → Masuk dengan Google → Buka kelola platform. Semua pilihan hanya simulasi. Tindak lanjut, akun/ormawa, ruangan, periode/arsip, peninjauan dan riwayat dapat direview. Tidak ada perubahan akses atau data nyata. Lihat [PLATFORM_UI_REVIEW.md](../PLATFORM_UI_REVIEW.md).
+Dengan ?dev=1, Masuk → Ruang uji akses → Skenario masuk → Admin utama → Masuk dengan Google → Buka halaman Admin. Admin utama hanya memiliki halaman publik dan /admin; BEM adalah akun ormawa biasa. Lihat [PLATFORM_UI_REVIEW.md](../PLATFORM_UI_REVIEW.md).

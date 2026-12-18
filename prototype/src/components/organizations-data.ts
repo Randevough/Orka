@@ -1,51 +1,41 @@
 export const organizations = {
   bem: {
-    name: 'BEM Contoh',
+    name: 'BEM',
     initials: 'BM',
     color: 'blue',
-    logo: '/logos/google.svg',
-    brand: 'Google',
   },
   hima: {
-    name: 'Hima A Contoh',
+    name: 'Hima A',
     initials: 'HA',
     color: 'violet',
-    logo: '/logos/slack.svg',
-    brand: 'Slack',
   },
   himab: {
-    name: 'Hima B Contoh',
+    name: 'Hima B',
     initials: 'HB',
     color: 'rose',
-    logo: '/logos/figma.svg',
-    brand: 'Figma',
   },
   sport: {
-    name: 'UKM Olahraga Contoh',
+    name: 'UKM Olahraga',
     initials: 'OR',
     color: 'ochre',
-    logo: '/logos/discord.svg',
-    brand: 'Discord',
   },
   art: {
-    name: 'UKM Seni Contoh',
+    name: 'UKM Seni',
     initials: 'SN',
     color: 'teal',
-    logo: '/logos/github.svg',
-    brand: 'GitHub',
   },
 } as const
 
 export type OrgId = keyof typeof organizations
 
 export const eventOrganizations: Record<string, OrgId[]> = {
-  'BEM Contoh': ['bem'],
-  'Hima A Contoh': ['hima'],
-  'Hima B Contoh': ['himab'],
-  'UKM Seni Contoh': ['art'],
-  'UKM Olahraga Contoh': ['sport'],
-  'Hima A Contoh + UKM Seni Contoh': ['hima', 'art'],
-  'BEM Contoh + Hima A Contoh': ['bem', 'hima'],
+  BEM: ['bem'],
+  'Hima A': ['hima'],
+  'Hima B': ['himab'],
+  'UKM Seni': ['art'],
+  'UKM Olahraga': ['sport'],
+  'Hima A + UKM Seni': ['hima', 'art'],
+  'BEM + Hima A': ['bem', 'hima'],
 }
 
 export const monthOrganizations: OrgId[][] = [

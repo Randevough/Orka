@@ -6,8 +6,6 @@ export type AccessContextValue = {
   setAccount: (next: AccountPreview) => void
   period: '2026/2027' | '2025/2026'
   setPeriod: (next: '2026/2027' | '2025/2026') => void
-  fallbackLogos: boolean
-  setFallbackLogos: (next: boolean) => void
 }
 
 export const AccessContext = createContext<AccessContextValue | null>(null)
