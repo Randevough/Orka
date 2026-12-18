@@ -1,7 +1,7 @@
 import { organizations } from '../components/organizations-data.ts'
 import { roomNames, usageExamples } from '../room-fixtures.ts'
 import type { RoomUsage } from '../room-fixtures.ts'
-import { addDays } from './clock.ts'
+import { addDays, wibLocalToInstant } from './clock.ts'
 import { intervalsOverlapHalfOpen, parseTimeToMinutes } from './months.ts'
 
 // Satu sumber jadwal: agenda, Kelola, dan form cek bentrok semuanya membaca daftar ini.
@@ -128,3 +128,63 @@ export function hasClosureInWeek(weekStart: string, room: string): boolean {
 }
 
 export { roomNames }
+
+// Sesi proker ormawa lain dengan jam lengkap, dipakai untuk info irisan (tidak memblokir).
+export type OtherProgramSession = {
+  programName: string
+  orgName: string
+  date: string
+  start: string | null
+  end: string | null
+}
+
+export const otherProgramSessions: OtherProgramSession[] = [
+  {
+    programName: 'Forum kebangsaan',
+    orgName: 'BEM',
+    date: '2026-12-23',
+    start: '09:00',
+    end: '12:00',
+  },
+  {
+    programName: 'Pentas seni akhir tahun',
+    orgName: 'UKM Seni',
+    date: '2026-12-23',
+    start: '10:00',
+    end: null,
+  },
+]
+
+// Info irisan hanya bila kedua sisi punya jam mulai dan selesai.
+export function programOverlaps(
+  date: string,
+  start: string | null,
+  end: string | null,
+): OtherProgramSession[] {
+  if (!start || !end) return []
+  const a = parseTimeToMinutes(start)
+  const b = parseTimeToMinutes(end)
+  if (a === null || b === null || b <= a) return []
+  return otherProgramSessions.filter((s) => {
+    if (s.date !== date || !s.start || !s.end) return false
+    const c = parseTimeToMinutes(s.start)
+    const d = parseTimeToMinutes(s.end)
+    return c !== null && d !== null && intervalsOverlapHalfOpen(a, b, c, d)
+  })
+}
+
+// Akhir sesi dari teks jadwal seperti "19 Desember 2026 · 09.00–11.00".
+// Jam selesai dipakai bila ada; bila tidak, sesi berakhir saat hari berikutnya dimulai (WIB).
+export function sessionEndsAt(when: string): string | null {
+  const [datePart, timePart] = when.split(/\s*·\s*/)
+  const isoDate = parseDisplayDate(datePart.trim())
+  if (!isoDate) return null
+  const time = timePart ? parseDisplayTime(timePart.trim()) : null
+  return wibLocalToInstant(time ? `${isoDate}T${time.end}` : `${addDays(isoDate, 1)}T00:00`)
+}
+
+export function executedBlockReason(when: string, now: Date): string | null {
+  const endsAt = sessionEndsAt(when)
+  if (!endsAt) return 'Tanggal sesi belum pasti'
+  return Date.parse(endsAt) > now.getTime() ? 'Sesi belum selesai' : null
+}

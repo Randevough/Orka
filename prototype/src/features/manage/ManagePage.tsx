@@ -49,6 +49,7 @@ export default function ManagePage() {
   const [viewMode, setViewMode] = useState<ViewMode>('agenda')
   const [filter, setFilter] = useState<FilterMode>('all')
   const [addModalMode, setAddModalMode] = useState<'program' | 'room' | null>(null)
+  const [editingUsage, setEditingUsage] = useState<RoomUsage | undefined>(undefined)
   const [activeProgram, setActiveProgram] = useState<{
     program: ProgramDetail
     editable: boolean
@@ -581,7 +582,10 @@ export default function ManagePage() {
                             ? [
                                 {
                                   label: 'Edit rencana',
-                                  onSelect: () => setAddModalMode('room'),
+                                  onSelect: () => {
+                                    setEditingUsage(usage)
+                                    setAddModalMode('room')
+                                  },
                                 },
                               ]
                             : []),
@@ -630,7 +634,14 @@ export default function ManagePage() {
       )}
 
       {addModalMode && (
-        <UnifiedScheduleModal initialMode={addModalMode} onClose={() => setAddModalMode(null)} />
+        <UnifiedScheduleModal
+          initialMode={addModalMode}
+          editUsage={editingUsage}
+          onClose={() => {
+            setAddModalMode(null)
+            setEditingUsage(undefined)
+          }}
+        />
       )}
 
       {activeProgram && (

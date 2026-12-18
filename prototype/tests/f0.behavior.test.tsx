@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { describe, expect, it } from 'vitest'
+import { afterEach, describe, expect, it } from 'vitest'
 import { fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { MemoryRouter } from 'react-router'
@@ -49,6 +49,10 @@ describe('Phase 0 Routing', () => {
   })
 })
 
+afterEach(() => {
+  window.history.pushState({}, '', '/')
+})
+
 describe('Jadwal Ormawaku & Unified Form', () => {
   it('defaults to Daftar Agenda, toggles to Kalender Bulanan, and supports 1-click Masih jalan + toast', async () => {
     const user = userEvent.setup()
@@ -86,7 +90,7 @@ describe('Jadwal Ormawaku & Unified Form', () => {
     const dialog = screen.getByRole('dialog')
     await user.type(within(dialog).getByLabelText(/Nama proker/i), 'Festival Kampus')
 
-    const roomToggle = within(dialog).getByLabelText(/Sekalian catat ruangan\?/i)
+    const roomToggle = within(dialog).getByRole('button', { name: /\+ Ruangan/i })
     await user.click(roomToggle)
     expect(
       within(dialog).getByText(/Tersimpan sebagai pemakaian ruangan terpisah/i),
@@ -224,6 +228,7 @@ describe('ProgramDrawer Focus, Per-Session Impact & Stale Reload (P0-1, P0-3)', 
 
   it('excludes executed sessions and terminal usages on partial cancel and refreshes impact state on stale conflict reload (P0-3)', async () => {
     const user = userEvent.setup()
+    window.history.pushState({}, '', '/?dev=1&now=2026-12-27')
 
     // Unit check: terminal usages are always excluded
     const affectedWithTerminal = computeAffectedRoomUsages({

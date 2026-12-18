@@ -4,112 +4,167 @@ import { SlidingTabs } from '../../components/ui/SlidingTabs'
 import { Select } from '../../components/Select'
 import { OrgLogo } from '../../components/Organizations'
 import { useToast } from '../../lib/toast-context'
-import { addDays, appMonthParam, appToday } from '../../lib/clock'
+import { addDays, appToday } from '../../lib/clock'
 import { roomNames } from '../../room-fixtures'
+import type { RoomUsage } from '../../room-fixtures'
 import { evaluateInlineConflict } from './inlineConflict'
 import { InlineConflictBanner } from './InlineConflictBanner'
+import { OptionChips } from './schedule-form/Chips'
+import { SessionFields } from './schedule-form/SessionFields'
+import { canSave, createSession, roomConflict } from './schedule-form/formState'
+import type { RoomId, SessionForm } from './schedule-form/formState'
 
 type ScheduleMode = 'program' | 'room'
 
-type SessionFormItem = {
-  id: number
-  precision: 'date' | 'month'
+type Origin = {
+  purpose: string
+  room: RoomId
   date: string
-  startTime: string
-  endTime: string
-  month: string
-  includeRoom: boolean
-  room: 'aula' | 'rapat'
-  roomStart: string
-  roomEnd: string
+  start: string
+  end: string
+  label: string
 }
 
-const roomOptions = [
-  { value: 'aula', label: roomNames.aula },
-  { value: 'rapat', label: roomNames.rapat },
-]
+function hhmm(iso: string) {
+  return iso.slice(11, 16)
+}
+
+function originOf(usage: RoomUsage): Origin {
+  const draft = usage.draft
+  const date = draft ? draft.start.slice(0, 10) : ''
+  const start = draft ? hhmm(draft.start) : ''
+  const end = draft ? hhmm(draft.end) : ''
+  return {
+    purpose: usage.title,
+    room: usage.room,
+    date,
+    start,
+    end,
+    label: `${roomNames[usage.room]} · ${usage.date} ${start.replace(':', '.')}–${end.replace(':', '.')} WIB`,
+  }
+}
+
+function originChanges(origin: Origin, next: Omit<Origin, 'label'>) {
+  const rows: { label: string; before: string; after: string }[] = []
+  if (origin.purpose !== next.purpose)
+    rows.push({ label: 'Keperluan', before: origin.purpose, after: next.purpose || '(kosong)' })
+  if (origin.room !== next.room)
+    rows.push({ label: 'Ruangan', before: roomNames[origin.room], after: roomNames[next.room] })
+  if (origin.date !== next.date)
+    rows.push({ label: 'Tanggal', before: origin.date, after: next.date || '(kosong)' })
+  if (origin.start !== next.start || origin.end !== next.end)
+    rows.push({
+      label: 'Jam (WIB)',
+      before: `${origin.start}–${origin.end}`,
+      after: `${next.start}–${next.end}`,
+    })
+  return rows
+}
 
 export function UnifiedScheduleModal({
   initialMode = 'program',
   onClose,
   onSaved,
+  editUsage,
 }: {
   initialMode?: ScheduleMode
+  editUsage?: RoomUsage
   onClose: () => void
   onSaved?: (summary: string) => void
 }) {
   const { showToast } = useToast()
-  const [mode, setMode] = useState<ScheduleMode>(initialMode)
+  const origin = editUsage ? originOf(editUsage) : null
+  const [mode, setMode] = useState<ScheduleMode>(editUsage ? 'room' : initialMode)
+  const [confirmDiscard, setConfirmDiscard] = useState(false)
+  const [formError, setFormError] = useState<string | null>(null)
 
-  // Mode Proker
+  // Proker: inti (nama + kapan) dan detail opsional lewat chip.
   const [name, setName] = useState('')
+  const [sessions, setSessions] = useState<SessionForm[]>([createSession(1)])
+  const [showCollab, setShowCollab] = useState(false)
   const [collabBem, setCollabBem] = useState(false)
   const [collabArt, setCollabArt] = useState(false)
-  const [hasWorkRange, setHasWorkRange] = useState(false)
+  const [showWork, setShowWork] = useState(false)
   const [workStart, setWorkStart] = useState(appToday())
   const [workEnd, setWorkEnd] = useState(addDays(appToday(), 14))
   const [openEnd, setOpenEnd] = useState(false)
-  const [sessions, setSessions] = useState<SessionFormItem[]>([
-    {
-      id: 1,
-      precision: 'date',
-      date: addDays(appToday(), 7),
-      startTime: '09:00',
-      endTime: '12:00',
-      month: appMonthParam(),
-      includeRoom: false,
-      room: 'aula',
-      roomStart: '08:00',
-      roomEnd: '13:00',
-    },
-  ])
 
-  // Mode Pakai ruangan saja
-  const [purpose, setPurpose] = useState('')
-  const [standaloneRoom, setStandaloneRoom] = useState<'aula' | 'rapat'>('rapat')
-  const [standaloneDate, setStandaloneDate] = useState(addDays(appToday(), 7))
-  const [standaloneStart, setStandaloneStart] = useState('13:00')
-  const [standaloneEnd, setStandaloneEnd] = useState('15:00')
+  // Pakai ruangan saja.
+  const [purpose, setPurpose] = useState(origin?.purpose ?? '')
+  const [room, setRoom] = useState<RoomId>(origin?.room ?? 'rapat')
+  const [date, setDate] = useState(origin?.date ?? addDays(appToday(), 7))
+  const [start, setStart] = useState(origin?.start ?? '13:00')
+  const [end, setEnd] = useState(origin?.end ?? '15:00')
   const [linkedProgram, setLinkedProgram] = useState('none')
+  const standaloneConflict = evaluateInlineConflict({
+    room,
+    date,
+    start,
+    end,
+    excludeId: editUsage?.id,
+  })
 
-  const [formError, setFormError] = useState<string | null>(null)
+  const changes = origin
+    ? originChanges(origin, { purpose: purpose.trim(), room, date, start, end })
+    : []
+  const requestClose = () => {
+    if (origin && changes.length > 0) setConfirmDiscard(true)
+    else onClose()
+  }
 
-  const patchSession = (id: number, patch: Partial<SessionFormItem>) => {
+  const patchSession = (id: number, patch: Partial<SessionForm>) =>
     setSessions((prev) =>
-      prev.map((item) => {
-        if (item.id !== id) return item
-        const next = { ...item, ...patch }
-        if (patch.includeRoom && !item.includeRoom) {
-          next.roomStart = item.startTime || '08:00'
-          next.roomEnd = item.endTime || '12:00'
+      prev.map((s) => {
+        if (s.id !== id) return s
+        const next = { ...s, ...patch }
+        if (patch.showRoom && !s.showRoom) {
+          next.roomStart = s.startTime || '13:00'
+          next.roomEnd = s.startTime ? s.endTime : '15:00'
         }
         return next
       }),
     )
+
+  const first = sessions[0]
+  const dateOnly = first.precision === 'date'
+  const toggleFirst = (key: 'showTime' | 'showRoom') =>
+    patchSession(first.id, {
+      [key]: !first[key],
+      ...(key === 'showTime' && first.showTime ? { startTime: '', endTime: '' } : {}),
+    })
+
+  const chips = [
+    {
+      id: 'time',
+      label: 'Jam',
+      active: first.showTime,
+      disabledReason: dateOnly ? undefined : 'Pilih tanggal pasti dulu',
+    },
+    { id: 'collab', label: 'Kolaborator', active: showCollab },
+    { id: 'work', label: 'Pengerjaan', active: showWork },
+    { id: 'session', label: 'Sesi lain', active: sessions.length > 1 },
+    {
+      id: 'room',
+      label: 'Ruangan',
+      active: first.showRoom,
+      disabledReason: dateOnly ? undefined : 'Pilih tanggal pasti dulu',
+    },
+  ].map((chip) => ({ ...chip, label: `+ ${chip.label}` }))
+
+  const onChip = (id: string) => {
+    if (id === 'time') toggleFirst('showTime')
+    if (id === 'room') toggleFirst('showRoom')
+    if (id === 'collab') setShowCollab((v) => !v)
+    if (id === 'work') setShowWork((v) => !v)
+    if (id === 'session')
+      setSessions((prev) =>
+        prev.length > 1 ? prev.slice(0, 1) : [...prev, createSession(prev.length + 1, 14)],
+      )
   }
 
-  const standaloneConflict = evaluateInlineConflict({
-    room: standaloneRoom,
-    date: standaloneDate,
-    start: standaloneStart,
-    end: standaloneEnd,
-  })
-
-  const sessionConflicts = sessions.map((session) =>
-    session.precision === 'date' && session.includeRoom
-      ? evaluateInlineConflict({
-          room: session.room,
-          date: session.date,
-          start: session.roomStart,
-          end: session.roomEnd,
-        })
-      : null,
-  )
-
-  const hasBlockedRoom =
-    mode === 'room'
-      ? standaloneConflict.blocked
-      : sessionConflicts.some((res) => res?.blocked === true)
+  const programSaveable = canSave(name, sessions)
+  const blocked =
+    mode === 'room' ? standaloneConflict.blocked : sessions.some((s) => roomConflict(s)?.blocked)
 
   const handleSubmit = () => {
     if (mode === 'program') {
@@ -117,25 +172,20 @@ export function UnifiedScheduleModal({
         setFormError('Nama proker wajib diisi.')
         return
       }
-      if (hasWorkRange && !workStart) {
-        setFormError('Tanggal mulai pengerjaan wajib diisi.')
-        return
-      }
-      if (hasBlockedRoom) {
+      if (!programSaveable) {
         setFormError('Perbaiki bentrokan atau penutupan ruangan sebelum menyimpan.')
         return
       }
-      const linkedRoomCount = sessions.filter((s) => s.precision === 'date' && s.includeRoom).length
+      const linked = sessions.filter((s) => s.showRoom && s.precision === 'date').length
       const summary =
-        linkedRoomCount > 0
-          ? `Proker "${name.trim()}" dan ${linkedRoomCount} pemakaian ruangan terpisah tersimpan.`
+        linked > 0
+          ? `Proker "${name.trim()}" dan ${linked} pemakaian ruangan terpisah tersimpan.`
           : `Proker "${name.trim()}" tersimpan.`
       showToast(summary, 'success')
       onSaved?.(summary)
       onClose()
       return
     }
-
     if (!purpose.trim()) {
       setFormError('Keperluan pemakaian ruangan wajib diisi.')
       return
@@ -144,7 +194,9 @@ export function UnifiedScheduleModal({
       setFormError('Ruangan tidak tersedia atau beririsan dengan izin disetujui.')
       return
     }
-    const summary = `Pemakaian ${roomNames[standaloneRoom]} untuk "${purpose.trim()}" dicatat sebagai Rencana.`
+    const summary = editUsage
+      ? `Perubahan pemakaian ${roomNames[room]} untuk "${purpose.trim()}" tersimpan.`
+      : `Pemakaian ${roomNames[room]} untuk "${purpose.trim()}" dicatat sebagai Rencana.`
     showToast(summary, 'success')
     onSaved?.(summary)
     onClose()
@@ -152,32 +204,59 @@ export function UnifiedScheduleModal({
 
   return (
     <Dialog
-      title="Tambah jadwal"
+      title={editUsage ? 'Edit rencana ruangan' : 'Tambah jadwal'}
       wide
-      onClose={onClose}
+      onClose={requestClose}
       footer={
         <>
-          <Button onClick={onClose}>Batal</Button>
-          <Button variant="primary" disabled={hasBlockedRoom} onClick={handleSubmit}>
-            {mode === 'program' ? 'Simpan proker' : 'Simpan pemakaian ruangan'}
+          <Button onClick={requestClose}>Batal</Button>
+          <Button
+            variant="primary"
+            disabled={blocked || (origin !== null && changes.length === 0)}
+            onClick={handleSubmit}
+          >
+            {mode === 'program'
+              ? 'Simpan proker'
+              : editUsage
+                ? 'Simpan perubahan'
+                : 'Simpan pemakaian ruangan'}
             <Icon name="check" />
           </Button>
         </>
       }
     >
       <div className="room-form program-form">
-        <SlidingTabs
-          label="Jenis jadwal"
-          value={mode}
-          onChange={(next) => {
-            setMode(next)
-            setFormError(null)
-          }}
-          options={[
-            { value: 'program', label: 'Proker', icon: 'calendar' },
-            { value: 'room', label: 'Pakai ruangan saja', icon: 'room' },
-          ]}
-        />
+        {!editUsage && (
+          <SlidingTabs
+            label="Jenis jadwal"
+            value={mode}
+            onChange={(next) => {
+              setMode(next)
+              setFormError(null)
+            }}
+            options={[
+              { value: 'program', label: 'Proker', icon: 'calendar' },
+              { value: 'room', label: 'Pakai ruangan saja', icon: 'room' },
+            ]}
+          />
+        )}
+
+        {origin && (
+          <div className="feedback-panel" role="status">
+            <Icon name="info" />
+            <span>
+              <strong>Mengganti: {editUsage?.title}</strong> · {origin.label}
+            </span>
+          </div>
+        )}
+        {confirmDiscard && (
+          <div className="inline-conflict-banner inline-conflict-banner--warning" role="alert">
+            <Icon name="warning" />
+            <span>Buang {changes.length} perubahan?</span>
+            <Button onClick={() => setConfirmDiscard(false)}>Lanjut edit</Button>
+            <Button onClick={onClose}>Buang perubahan</Button>
+          </div>
+        )}
 
         <div className="room-owner">
           <OrgLogo id="hima" />
@@ -209,271 +288,117 @@ export function UnifiedScheduleModal({
               />
             </div>
 
-            <fieldset className="room-link-choice">
-              <legend>Penyelenggara kolaborasi · opsional</legend>
-              <p className="field-help">
-                Hima A tetap pengelola utama. Kolaborator tampil bersama tanpa hak edit otomatis.
-              </p>
-              <label className="choice">
-                <input
-                  type="checkbox"
-                  checked={collabBem}
-                  onChange={(e) => setCollabBem(e.target.checked)}
-                />
-                BEM
-              </label>
-              <label className="choice">
-                <input
-                  type="checkbox"
-                  checked={collabArt}
-                  onChange={(e) => setCollabArt(e.target.checked)}
-                />
-                UKM Seni
-              </label>
-            </fieldset>
+            <SessionFields
+              session={first}
+              label="Pelaksanaan"
+              onPatch={(patch) => patchSession(first.id, patch)}
+            />
 
-            <div className="field">
-              <label className="choice">
-                <input
-                  type="checkbox"
-                  checked={hasWorkRange}
-                  onChange={(e) => setHasWorkRange(e.target.checked)}
-                />
-                Isi rentang pengerjaan (persiapan sampai selesai · tanggal wajib)
-              </label>
-              <div className="morph-collapse" data-open={hasWorkRange}>
-                <div className="morph-collapse-inner">
-                  <div className="field-pair" style={{ paddingTop: 10 }}>
-                    <div className="field">
-                      <label htmlFor="work-start-date">Mulai pengerjaan</label>
-                      <input
-                        id="work-start-date"
-                        type="date"
-                        value={workStart}
-                        onChange={(e) => setWorkStart(e.target.value)}
-                      />
-                    </div>
-                    <div className="field">
-                      <label htmlFor="work-end-date">Akhir pengerjaan</label>
-                      <input
-                        id="work-end-date"
-                        type="date"
-                        disabled={openEnd}
-                        value={workEnd}
-                        onChange={(e) => setWorkEnd(e.target.value)}
-                      />
-                    </div>
-                  </div>
-                  <label className="choice">
+            <OptionChips chips={chips} onToggle={onChip} />
+
+            {showCollab && (
+              <fieldset className="room-link-choice">
+                <legend>Kolaborator</legend>
+                <p className="field-help">
+                  Hima A tetap pengelola utama. Kolaborator tampil bersama tanpa hak edit otomatis.
+                </p>
+                <label className="choice">
+                  <input
+                    type="checkbox"
+                    checked={collabBem}
+                    onChange={(e) => setCollabBem(e.target.checked)}
+                  />
+                  BEM
+                </label>
+                <label className="choice">
+                  <input
+                    type="checkbox"
+                    checked={collabArt}
+                    onChange={(e) => setCollabArt(e.target.checked)}
+                  />
+                  UKM Seni
+                </label>
+              </fieldset>
+            )}
+
+            {showWork && (
+              <div className="field">
+                <div className="field-pair">
+                  <div className="field">
+                    <label htmlFor="work-start-date">Mulai pengerjaan</label>
                     <input
-                      type="checkbox"
-                      checked={openEnd}
-                      onChange={(e) => setOpenEnd(e.target.checked)}
+                      id="work-start-date"
+                      type="date"
+                      value={workStart}
+                      onChange={(e) => setWorkStart(e.target.value)}
                     />
-                    Akhir pengerjaan belum pasti
-                  </label>
-                </div>
-              </div>
-            </div>
-
-            <div className="field">
-              <div className="manage-section-heading">
-                <h3>Sesi pelaksanaan ({sessions.length})</h3>
-                <Button
-                  onClick={() =>
-                    setSessions((prev) => [
-                      ...prev,
-                      {
-                        id: prev.length + 1,
-                        precision: 'date',
-                        date: addDays(appToday(), 14),
-                        startTime: '09:00',
-                        endTime: '11:00',
-                        month: appMonthParam(),
-                        includeRoom: false,
-                        room: 'rapat',
-                        roomStart: '08:30',
-                        roomEnd: '11:30',
-                      },
-                    ])
-                  }
-                >
-                  <Icon name="plus" />
-                  Tambah sesi
-                </Button>
-              </div>
-
-              {sessions.map((session, idx) => {
-                const conflict = sessionConflicts[idx]
-                return (
-                  <div className="program-session-card" key={session.id}>
-                    <div className="manage-section-heading">
-                      <strong>Sesi {idx + 1}</strong>
-                      {sessions.length > 1 && (
-                        <Button
-                          variant="ghost"
-                          onClick={() =>
-                            setSessions((prev) => prev.filter((item) => item.id !== session.id))
-                          }
-                        >
-                          Hapus sesi
-                        </Button>
-                      )}
-                    </div>
-
-                    <div className="field">
-                      <label htmlFor={`session-precision-${session.id}`}>Ketepatan jadwal</label>
-                      <Select
-                        id={`session-precision-${session.id}`}
-                        label="Ketepatan jadwal sesi"
-                        value={session.precision}
-                        onChange={(val) =>
-                          patchSession(session.id, {
-                            precision: val as 'date' | 'month',
-                            includeRoom: val === 'month' ? false : session.includeRoom,
-                          })
-                        }
-                        options={[
-                          {
-                            value: 'date',
-                            label: 'Tanggal pasti (jam opsional)',
-                            description: 'Bisa sekalian catat pemakaian ruangan.',
-                          },
-                          {
-                            value: 'month',
-                            label: 'Bulan saja (tentatif)',
-                            description: 'Cocok saat tanggal belum ditetapkan.',
-                          },
-                        ]}
-                      />
-                    </div>
-
-                    {session.precision === 'month' ? (
-                      <div className="field">
-                        <label htmlFor={`session-month-${session.id}`}>Bulan perkiraan</label>
-                        <input
-                          id={`session-month-${session.id}`}
-                          type="month"
-                          value={session.month}
-                          onChange={(e) => patchSession(session.id, { month: e.target.value })}
-                        />
-                      </div>
-                    ) : (
-                      <>
-                        <div className="field-pair">
-                          <div className="field">
-                            <label htmlFor={`session-date-${session.id}`}>
-                              Tanggal pelaksanaan
-                            </label>
-                            <input
-                              id={`session-date-${session.id}`}
-                              type="date"
-                              value={session.date}
-                              onChange={(e) => patchSession(session.id, { date: e.target.value })}
-                            />
-                          </div>
-                          <div className="field">
-                            <label htmlFor={`session-start-${session.id}`}>
-                              Jam mulai (opsional · WIB)
-                            </label>
-                            <input
-                              id={`session-start-${session.id}`}
-                              type="time"
-                              value={session.startTime}
-                              onChange={(e) =>
-                                patchSession(session.id, { startTime: e.target.value })
-                              }
-                            />
-                          </div>
-                        </div>
-                        <div className="field">
-                          <label htmlFor={`session-end-${session.id}`}>
-                            Jam selesai (opsional · WIB)
-                          </label>
-                          <input
-                            id={`session-end-${session.id}`}
-                            type="time"
-                            value={session.endTime}
-                            onChange={(e) => patchSession(session.id, { endTime: e.target.value })}
-                          />
-                        </div>
-
-                        <label className="choice">
-                          <input
-                            type="checkbox"
-                            checked={session.includeRoom}
-                            onChange={(e) =>
-                              patchSession(session.id, { includeRoom: e.target.checked })
-                            }
-                          />
-                          Sekalian catat ruangan?
-                        </label>
-
-                        <div className="morph-collapse" data-open={session.includeRoom}>
-                          <div className="morph-collapse-inner">
-                            <div style={{ display: 'grid', gap: 12, paddingTop: 12 }}>
-                              <p className="field-help">
-                                Tersimpan sebagai pemakaian ruangan terpisah yang terhubung ke sesi
-                                ini (izin tetap diurus terpisah ke kampus).
-                              </p>
-                              <div className="field">
-                                <label htmlFor={`session-room-${session.id}`}>Ruangan</label>
-                                <Select
-                                  id={`session-room-${session.id}`}
-                                  label="Pilih ruangan sesi"
-                                  value={session.room}
-                                  onChange={(val) =>
-                                    patchSession(session.id, { room: val as 'aula' | 'rapat' })
-                                  }
-                                  options={roomOptions}
-                                />
-                              </div>
-                              <div className="field-pair">
-                                <div className="field">
-                                  <label htmlFor={`session-room-start-${session.id}`}>
-                                    Mulai pakai (WIB)
-                                  </label>
-                                  <input
-                                    id={`session-room-start-${session.id}`}
-                                    type="time"
-                                    value={session.roomStart}
-                                    onChange={(e) =>
-                                      patchSession(session.id, { roomStart: e.target.value })
-                                    }
-                                  />
-                                </div>
-                                <div className="field">
-                                  <label htmlFor={`session-room-end-${session.id}`}>
-                                    Selesai pakai (WIB)
-                                  </label>
-                                  <input
-                                    id={`session-room-end-${session.id}`}
-                                    type="time"
-                                    value={session.roomEnd}
-                                    onChange={(e) =>
-                                      patchSession(session.id, { roomEnd: e.target.value })
-                                    }
-                                  />
-                                </div>
-                              </div>
-                              {conflict && (
-                                <InlineConflictBanner
-                                  result={conflict}
-                                  showVerifiedContact
-                                  onContactPreview={(org) =>
-                                    showToast(`Kontak WhatsApp pengurus ${org} dibuka.`, 'info')
-                                  }
-                                />
-                              )}
-                            </div>
-                          </div>
-                        </div>
-                      </>
-                    )}
                   </div>
-                )
-              })}
-            </div>
+                  <div className="field">
+                    <label htmlFor="work-end-date">Akhir pengerjaan</label>
+                    <input
+                      id="work-end-date"
+                      type="date"
+                      disabled={openEnd}
+                      value={workEnd}
+                      onChange={(e) => setWorkEnd(e.target.value)}
+                    />
+                  </div>
+                </div>
+                <label className="choice">
+                  <input
+                    type="checkbox"
+                    checked={openEnd}
+                    onChange={(e) => setOpenEnd(e.target.checked)}
+                  />
+                  Akhir pengerjaan belum pasti
+                </label>
+              </div>
+            )}
+
+            {sessions.slice(1).map((session, idx) => (
+              <div className="program-session-card" key={session.id}>
+                <div className="manage-section-heading">
+                  <strong>Sesi {idx + 2}</strong>
+                  <Button
+                    variant="ghost"
+                    onClick={() => setSessions((prev) => prev.filter((s) => s.id !== session.id))}
+                  >
+                    Hapus sesi
+                  </Button>
+                </div>
+                <SessionFields
+                  session={session}
+                  label={`Sesi ${idx + 2}`}
+                  onPatch={(patch) => patchSession(session.id, patch)}
+                />
+                <OptionChips
+                  chips={[
+                    {
+                      id: 'time',
+                      label: '+ Jam',
+                      active: session.showTime,
+                      disabledReason:
+                        session.precision === 'date' ? undefined : 'Pilih tanggal pasti dulu',
+                    },
+                    {
+                      id: 'room',
+                      label: '+ Ruangan',
+                      active: session.showRoom,
+                      disabledReason:
+                        session.precision === 'date' ? undefined : 'Pilih tanggal pasti dulu',
+                    },
+                  ]}
+                  onToggle={(id) =>
+                    patchSession(
+                      session.id,
+                      id === 'time'
+                        ? { showTime: !session.showTime }
+                        : { showRoom: !session.showRoom },
+                    )
+                  }
+                />
+              </div>
+            ))}
 
             <p className="field-help">
               Rencana ruangan yang belum disetujui batal otomatis setelah 168 jam (7 hari) tanpa
@@ -494,36 +419,36 @@ export function UnifiedScheduleModal({
                 }}
               />
             </div>
-
             <div className="field">
               <label htmlFor="standalone-room">Ruangan</label>
               <Select
                 id="standalone-room"
                 label="Ruangan"
-                value={standaloneRoom}
-                onChange={(val) => setStandaloneRoom(val as 'aula' | 'rapat')}
-                options={roomOptions}
+                value={room}
+                onChange={(v) => setRoom(v as RoomId)}
+                options={[
+                  { value: 'aula', label: roomNames.aula },
+                  { value: 'rapat', label: roomNames.rapat },
+                ]}
               />
             </div>
-
             <div className="field">
               <label htmlFor="standalone-date">Tanggal (WIB)</label>
               <input
                 id="standalone-date"
                 type="date"
-                value={standaloneDate}
-                onChange={(e) => setStandaloneDate(e.target.value)}
+                value={date}
+                onChange={(e) => setDate(e.target.value)}
               />
             </div>
-
             <div className="field-pair">
               <div className="field">
                 <label htmlFor="standalone-start">Jam mulai (WIB)</label>
                 <input
                   id="standalone-start"
                   type="time"
-                  value={standaloneStart}
-                  onChange={(e) => setStandaloneStart(e.target.value)}
+                  value={start}
+                  onChange={(e) => setStart(e.target.value)}
                 />
               </div>
               <div className="field">
@@ -531,12 +456,11 @@ export function UnifiedScheduleModal({
                 <input
                   id="standalone-end"
                   type="time"
-                  value={standaloneEnd}
-                  onChange={(e) => setStandaloneEnd(e.target.value)}
+                  value={end}
+                  onChange={(e) => setEnd(e.target.value)}
                 />
               </div>
             </div>
-
             <div className="field">
               <label htmlFor="standalone-link">Kaitkan ke sesi proker · opsional</label>
               <Select
@@ -546,22 +470,33 @@ export function UnifiedScheduleModal({
                 onChange={setLinkedProgram}
                 options={[
                   { value: 'none', label: 'Pemakaian mandiri (rapat / kegiatan rutin)' },
-                  {
-                    value: 'closure-s3',
-                    label: 'Lokakarya tiga sesi · Sesi 3 (26 Desember 2026)',
-                  },
+                  { value: 'closure-s3', label: 'Lokakarya tiga sesi · Sesi 3 (26 Desember 2026)' },
                 ]}
               />
             </div>
-
+            {changes.length > 0 && (
+              <section className="change-summary" aria-label="Ringkasan perubahan">
+                <h3 className="section-title">Ringkasan perubahan</h3>
+                <ul>
+                  {changes.map((c) => (
+                    <li key={c.label}>
+                      <strong>{c.label}</strong>
+                      <span>
+                        Sebelum: {c.before} → Sesudah: {c.after}
+                      </span>
+                    </li>
+                  ))}
+                </ul>
+              </section>
+            )}
             <InlineConflictBanner
               result={standaloneConflict}
               showVerifiedContact
               onContactPreview={(org) =>
                 showToast(`Kontak WhatsApp pengurus ${org} dibuka.`, 'info')
               }
+              onChangeSlot={() => document.getElementById('standalone-start')?.focus()}
             />
-
             <p className="field-help">
               Termasuk waktu persiapan dan beres-beres. Rencana tanpa pembaruan/konfirmasi selama
               168 jam (7 hari) batal otomatis.

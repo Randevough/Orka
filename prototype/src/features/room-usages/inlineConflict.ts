@@ -4,7 +4,7 @@ import { closureFor, overlappingUsages } from '../../lib/schedule-source'
 
 export type InlineConflictResult = {
   blocked: boolean
-  kind: 'free' | 'pending' | 'approved' | 'closed' | 'invalid'
+  kind: 'free' | 'pending' | 'approved' | 'closed' | 'invalid' | 'error'
   title: string
   detail: string
   orgName?: string
@@ -17,13 +17,16 @@ export function evaluateInlineConflict({
   start,
   end,
   simulatedOutcome,
+  excludeId,
 }: {
   room: 'aula' | 'rapat'
   date: string
   start: string
   end: string
-  simulatedOutcome?: 'auto' | 'pending' | 'approved' | 'closed'
+  simulatedOutcome?: 'auto' | 'pending' | 'approved' | 'closed' | 'error'
+  excludeId?: string
 }): InlineConflictResult {
+  if (simulatedOutcome === 'error') throw new Error('slot check unavailable')
   if (simulatedOutcome === 'closed') {
     return {
       blocked: true,
@@ -76,7 +79,7 @@ export function evaluateInlineConflict({
     }
   }
 
-  const matching = overlappingUsages(room, date, startMin, endMin)
+  const matching = overlappingUsages(room, date, startMin, endMin, excludeId)
   const describe = (m: (typeof matching)[number]) =>
     `${m.usage.title} · ${m.start.replace(':', '.')}–${m.end.replace(':', '.')} WIB`
 
