@@ -122,7 +122,7 @@ describe('Inline Conflict Rules (Q-04, Q-07, D-48)', () => {
     })
     expect(approvedConflict.blocked).toBe(true)
     expect(approvedConflict.kind).toBe('approved')
-    expect(approvedConflict.waContactLabel).toContain('WhatsApp')
+    expect(approvedConflict.waMessage).toContain('BEM')
 
     // Overlapping UKM Seni pending 08:00-12:00 -> warning only (not blocked)
     const pendingConflict = evaluateInlineConflict({
@@ -486,7 +486,7 @@ describe('ProgramsLayout Persistent Shell & Clean Copy (?dev=1)', () => {
 
     expect(await screen.findByRole('heading', { name: /Kalender Proker/i })).toBeInTheDocument()
     const tabGroup = screen.getByRole('group', { name: /Tampilan kalender proker/i })
-    expect(within(tabGroup).getByRole('button', { name: /Ringkasan/i })).toHaveAttribute(
+    expect(within(tabGroup).getByRole('button', { name: /Setahun/i })).toHaveAttribute(
       'aria-pressed',
       'true',
     )
@@ -502,12 +502,12 @@ describe('ProgramsLayout Persistent Shell & Clean Copy (?dev=1)', () => {
     )
 
     // Switch to Kalender: opens default current month (Desember 2026) inside ProgramsLayout
-    await user.click(within(tabGroup).getByRole('button', { name: /Kalender/i }))
+    await user.click(within(tabGroup).getByRole('button', { name: /Bulan/i }))
     expect(
       await screen.findByRole('heading', { level: 2, name: /^Desember 2026$/i }),
     ).toBeInTheDocument()
     expect(screen.getByRole('group', { name: /Tampilan kalender proker/i })).toBe(tabGroup)
-    expect(within(tabGroup).getByRole('button', { name: /Kalender/i })).toHaveAttribute(
+    expect(within(tabGroup).getByRole('button', { name: /Bulan/i })).toHaveAttribute(
       'aria-pressed',
       'true',
     )
