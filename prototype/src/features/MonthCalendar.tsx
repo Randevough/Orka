@@ -241,7 +241,12 @@ export function MonthCalendar({
                                     transition={{ type: 'spring', stiffness: 520, damping: 36 }}
                                   />
                                 )}
-                                <span className="date-number-label">{day.day}</span>
+                                <span
+                                  className="date-number-label"
+                                  aria-hidden={day.outside || undefined}
+                                >
+                                  {day.outside ? '' : day.day}
+                                </span>
                               </span>
                             </button>
                           </div>
