@@ -97,7 +97,7 @@ export default function RoomsPage() {
   const [finderOpen, setFinderOpen] = useState(false)
 
   const isArchive = period === '2025/2026'
-  const signedIn = account !== 'public'
+  const signedIn = account === 'active'
   const selectedWeekStart = week
   const weekIndex = Math.max(
     0,
@@ -156,7 +156,7 @@ export default function RoomsPage() {
                 <Icon name="plus" />
                 Catat pemakaian ruangan
               </Button>
-            ) : !signedIn ? (
+            ) : account === 'public' ? (
               <Button variant="secondary" onClick={() => navigate('/masuk')}>
                 Masuk sebagai pengurus
               </Button>

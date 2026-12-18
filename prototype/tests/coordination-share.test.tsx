@@ -179,3 +179,17 @@ describe('room board', () => {
     expect(board.textContent).toMatch(/\d{2}\.\d{2}–\d{2}\.\d{2}/)
   })
 })
+
+describe('shareablePath validation', () => {
+  it('drops invalid values on allowed keys', () => {
+    expect(
+      shareablePath(
+        '/ruangan',
+        '?ormawa=%3Cscript%3E&ruangan=gudang&minggu=besok&bulan=2026-13&tampilan=x',
+      ),
+    ).toBe('/ruangan')
+    expect(shareablePath('/kalender', '?ormawa=hima&bulan=2026-12&tampilan=bulan')).toBe(
+      '/kalender?ormawa=hima&bulan=2026-12&tampilan=bulan',
+    )
+  })
+})

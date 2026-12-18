@@ -29,14 +29,20 @@ export function withParams(
 }
 
 // Hanya kunci tampilan publik yang ikut ke tautan bagikan; kunci lain (mis. dev) dibuang.
-const SHAREABLE_KEYS = ['ormawa', 'ruangan', 'minggu', 'bulan', 'tampilan'] as const
+const SHAREABLE_VALIDATORS = {
+  ormawa: (value: string) => (ORG_FILTER_VALUES as readonly string[]).includes(value),
+  ruangan: (value: string) => (ROOM_FILTER_VALUES as readonly string[]).includes(value),
+  minggu: (value: string) => /^\d{4}-\d{2}-\d{2}$/.test(value),
+  bulan: (value: string) => /^\d{4}-(0[1-9]|1[0-2])$/.test(value),
+  tampilan: (value: string) => (VIEW_VALUES as readonly string[]).includes(value),
+} as const
 
 export function shareablePath(pathname: string, search: string): string {
   const source = new URLSearchParams(search)
   const clean = new URLSearchParams()
-  for (const key of SHAREABLE_KEYS) {
+  for (const [key, isValid] of Object.entries(SHAREABLE_VALIDATORS)) {
     const value = source.get(key)
-    if (value) clean.set(key, value)
+    if (value && isValid(value)) clean.set(key, value)
   }
   const query = clean.toString()
   return query ? `${pathname}?${query}` : pathname
