@@ -12,7 +12,7 @@
   background: var(--warning-bg);
   color: var(--warning-text);
   border-radius: 8px;
-  font-size: var(--font-small);
+  font-size: var(--text-sm);
 }
 .rooms-closure > .icon {
   margin-top: 3px;
@@ -24,7 +24,7 @@
   display: flex;
   align-items: center;
   gap: 8px;
-  font-size: var(--font-small);
+  font-size: var(--text-sm);
 }
 .room-org .org-logo {
   width: 24px;
@@ -54,19 +54,19 @@
 }
 .room-facts dt {
   color: var(--muted);
-  font-size: 13.5px;
+  font-size: var(--text-sm);
   line-height: 1.45;
 }
 .room-facts dd {
   margin: 0;
-  font-size: 14.5px;
+  font-size: var(--text-sm);
   line-height: 1.45;
   font-variant-numeric: tabular-nums;
   overflow-wrap: anywhere;
 }
 .room-facts small {
   display: block;
-  font-size: 13px;
+  font-size: var(--text-sm);
   color: var(--muted);
   margin-top: 3px;
 }
@@ -77,12 +77,12 @@
   border-radius: 10px;
 }
 .room-contact h3 {
-  font-size: 14px;
+  font-size: var(--text-sm);
   font-weight: 600;
 }
 .room-contact p {
   color: var(--muted);
-  font-size: 13.5px;
+  font-size: var(--text-sm);
   line-height: 1.5;
   margin-top: 4px;
 }
@@ -92,7 +92,7 @@
   gap: 12px;
 }
 .room-owner p {
-  font-size: var(--font-small);
+  font-size: var(--text-sm);
   color: var(--muted);
 }
 .room-form .field,
@@ -117,7 +117,7 @@
 }
 .room-link-choice legend {
   padding-bottom: 10px;
-  font-size: var(--font-label);
+  font-size: var(--text-sm);
 }
 .room-feedback--danger {
   color: var(--danger-text);
@@ -136,14 +136,7 @@
   }
   .room-form input[type='datetime-local'] {
     width: 100%;
-    font-size: 16px;
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  .rooms-page *,
-  .room-form * {
-    animation: none !important;
-    transition: none !important;
+    font-size: var(--text-md);
   }
 }
 
@@ -183,18 +176,20 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 36px;
-  height: 36px;
+  width: var(--hit-min);
+  height: var(--hit-min);
   border: 0;
   border-radius: 8px;
   background: transparent;
   color: var(--text);
   cursor: pointer;
   flex-shrink: 0;
-  transition: background var(--fast);
+  transition: background var(--dur-micro) var(--ease-out);
 }
-.week-stepper-btn:hover:not(:disabled) {
-  background: var(--well);
+@media (hover: hover) {
+  .week-stepper-btn:hover:not(:disabled) {
+    background: var(--well);
+  }
 }
 .week-stepper-btn:disabled {
   opacity: 0.35;
@@ -208,23 +203,25 @@
   border: 0 !important;
   background: transparent !important;
   box-shadow: none !important;
-  min-height: 36px;
+  min-height: var(--hit-min);
   padding: 6px 10px;
-  font-size: 13.5px;
-  font-weight: 560;
+  font-size: var(--text-sm);
+  font-weight: 500;
   min-width: 156px;
 }
-.week-stepper-select:hover {
-  background: var(--well) !important;
+@media (hover: hover) {
+  .week-stepper-select:hover {
+    background: var(--well) !important;
+  }
 }
 .week-jump-btn {
-  min-height: 38px;
+  min-height: var(--hit-min);
   padding: 6px 10px;
-  font-size: 13px;
+  font-size: var(--text-sm);
 }
 .rooms-archive-period-label {
-  font-size: 13.5px;
-  font-weight: 560;
+  font-size: var(--text-sm);
+  font-weight: 500;
   color: var(--muted);
 }
 .rooms-filter-controls {
@@ -237,13 +234,13 @@
 }
 .room-combobox-trigger {
   min-width: 184px;
-  min-height: 40px;
-  font-size: 13.5px;
+  min-height: var(--hit-min);
+  font-size: var(--text-sm);
 }
 .rooms-filter-controls .org-select {
   min-width: 168px;
-  min-height: 40px;
-  font-size: 13.5px;
+  min-height: var(--hit-min);
+  font-size: var(--text-sm);
 }
 .rooms-closure-banner {
   margin: 0;
@@ -264,12 +261,12 @@
 }
 .rooms-closure-banner p {
   margin: 0;
-  font-size: 13px;
+  font-size: var(--text-sm);
   line-height: 1.45;
   color: var(--warning-text);
 }
 .rooms-closure-banner strong {
-  font-weight: 620;
+  font-weight: 600;
 }
 .rooms-ledger {
   display: grid;
@@ -279,8 +276,8 @@
 }
 .ledger-day-heading {
   padding: 10px 18px;
-  font-size: 12.5px;
-  font-weight: 620;
+  font-size: var(--text-xs);
+  font-weight: 600;
   color: var(--muted);
   background: var(--page);
   border-bottom: 1px solid var(--hairline);
@@ -302,16 +299,18 @@
   background: var(--surface);
   text-align: left;
   cursor: pointer;
-  transition: background var(--fast);
+  transition: background var(--dur-micro) var(--ease-out);
 }
 .ledger-day-rows .ledger-row:last-child {
   border-bottom: 0;
 }
-.ledger-row:hover {
-  background: var(--page);
+@media (hover: hover) {
+  .ledger-row:hover {
+    background: var(--page);
+  }
 }
 .ledger-time {
-  font-size: 14.5px;
+  font-size: var(--text-sm);
   font-weight: 640;
   color: var(--text);
   font-variant-numeric: tabular-nums;
@@ -323,13 +322,13 @@
   min-width: 0;
 }
 .ledger-main strong {
-  font-size: 15.5px;
+  font-size: var(--text-md);
   font-weight: 600;
   color: var(--text);
   overflow-wrap: anywhere;
 }
 .ledger-meta {
-  font-size: 13.5px;
+  font-size: var(--text-sm);
   color: var(--muted);
   overflow: hidden;
   text-overflow: ellipsis;
@@ -393,12 +392,12 @@
   padding: 0 2px;
 }
 .rooms-canvas-header h2 {
-  font-size: 18px;
-  font-weight: 650;
+  font-size: var(--text-lg);
+  font-weight: 600;
   letter-spacing: -0.015em;
 }
 .rooms-canvas-header > span {
-  font-size: var(--font-small);
+  font-size: var(--text-sm);
   color: var(--muted);
   font-variant-numeric: tabular-nums;
 }

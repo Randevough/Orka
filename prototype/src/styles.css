@@ -72,11 +72,11 @@ a,
 select,
 input {
   transition:
-    background-color var(--fast),
-    border-color var(--fast),
-    color var(--fast),
-    box-shadow var(--fast),
-    transform var(--fast);
+    background-color var(--dur-micro) var(--ease-out),
+    border-color var(--dur-micro) var(--ease-out),
+    color var(--dur-micro) var(--ease-out),
+    box-shadow var(--dur-micro) var(--ease-out),
+    transform var(--dur-micro) var(--ease-out);
 }
 .icon {
   width: 20px;
@@ -124,7 +124,7 @@ input {
   gap: 44px;
 }
 .wordmark {
-  font-size: 33px;
+  font-size: var(--text-2xl);
   font-weight: 780;
   letter-spacing: -2px;
   line-height: 1;
@@ -156,16 +156,20 @@ input {
   width: 18px;
   height: 18px;
 }
-.nav-link:hover {
-  background: rgb(37 37 37 / 0.045);
-  color: var(--text);
+@media (hover: hover) {
+  .nav-link:hover {
+    background: rgb(37 37 37 / 0.045);
+    color: var(--text);
+  }
 }
 .nav-link--active {
   color: var(--text);
   font-weight: 580;
 }
-.nav-link--active:hover {
-  background: rgb(19 94 70 / 0.06);
+@media (hover: hover) {
+  .nav-link--active:hover {
+    background: rgb(19 94 70 / 0.06);
+  }
 }
 .nav-link-indicator {
   position: absolute;
@@ -189,16 +193,18 @@ input {
   border: 1px solid var(--control-border);
   border-radius: var(--radius-control);
   background: var(--surface);
-  font-size: var(--font-body);
-  font-weight: 550;
+  font-size: var(--text-md);
+  font-weight: 500;
   line-height: 1.4;
 }
-.button:hover:not(:disabled) {
-  background: var(--subtle);
+@media (hover: hover) {
+  .button:hover:not(:disabled) {
+    background: var(--subtle);
+  }
 }
 .button:active:not(:disabled) {
   transform: scale(0.98);
-  background: #e7e8eb;
+  background: var(--skeleton);
 }
 .button--primary {
   background: var(--primary);
@@ -208,14 +214,16 @@ input {
     inset 0 1px 0 rgb(255 255 255 / 0.16),
     0 1px 2px rgb(20 21 20 / 0.22);
 }
-.button--primary:hover:not(:disabled) {
-  background: var(--primary-hover);
-  box-shadow:
-    inset 0 1px 0 rgb(255 255 255 / 0.16),
-    0 4px 12px rgb(20 21 20 / 0.2);
+@media (hover: hover) {
+  .button--primary:hover:not(:disabled) {
+    background: var(--primary-hover);
+    box-shadow:
+      inset 0 1px 0 rgb(255 255 255 / 0.16),
+      0 4px 12px rgb(20 21 20 / 0.2);
+  }
 }
 .button--primary:active:not(:disabled) {
-  background: #111;
+  background: var(--primary);
 }
 .button--ghost {
   background: transparent;
@@ -226,8 +234,10 @@ input {
   color: var(--danger-text);
   border-color: var(--danger-text);
 }
-.button--danger:hover:not(:disabled) {
-  background: var(--danger-bg);
+@media (hover: hover) {
+  .button--danger:hover:not(:disabled) {
+    background: var(--danger-bg);
+  }
 }
 .button:disabled {
   background: var(--subtle);
@@ -259,26 +269,26 @@ input {
   margin-bottom: 32px;
 }
 h3 {
-  font-size: var(--font-body);
+  font-size: var(--text-md);
   line-height: 1.4;
   font-weight: 600;
 }
 h1 {
-  font-size: 36px;
-  letter-spacing: -1.5px;
+  font-size: var(--text-2xl);
+  letter-spacing: -0.02em;
   line-height: 1.2;
-  font-weight: 650;
+  font-weight: 600;
   text-wrap: balance;
 }
 .page-heading p {
   margin-top: 12px;
   color: var(--muted);
-  font-size: var(--font-body);
+  font-size: var(--text-md);
   line-height: 1.65;
 }
 .guide-button {
   flex-shrink: 0;
-  font-size: var(--font-small);
+  font-size: var(--text-sm);
   background: transparent;
 }
 .guide-button .icon {
@@ -312,18 +322,12 @@ h1 {
   align-items: center;
   gap: 12px 18px;
 }
-.programs-title-group h1 {
-  font-size: clamp(28px, 3vw, 34px);
-  font-weight: 700;
-  line-height: 1.18;
-  letter-spacing: -0.03em;
-}
 .programs-period-inline .custom-select {
   background: var(--well);
   border: 1px solid transparent;
   padding: 6px 12px;
-  min-height: 40px;
-  font-size: var(--font-label);
+  min-height: var(--hit-min);
+  font-size: var(--text-sm);
   font-weight: 600;
 }
 .programs-control-strip {
@@ -342,7 +346,7 @@ h1 {
   justify-content: space-between;
   gap: 8px 16px;
   color: var(--muted);
-  font-size: var(--font-small);
+  font-size: var(--text-sm);
 }
 .programs-summary-line strong {
   color: var(--text);
@@ -384,7 +388,7 @@ h1 {
   border-radius: var(--radius-control);
   min-height: 44px;
   padding: 10px 36px 10px 38px;
-  font-size: var(--font-small);
+  font-size: var(--text-sm);
   color: var(--text);
   min-width: 184px;
 }
@@ -416,12 +420,12 @@ h1 {
   box-shadow: var(--shadow-card);
   overflow: hidden;
   transition:
-    transform var(--fast),
-    border-color var(--fast),
-    box-shadow var(--fast);
+    transform var(--dur-micro) var(--ease-out),
+    border-color var(--dur-micro) var(--ease-out),
+    box-shadow var(--dur-micro) var(--ease-out);
 }
 .month-card--current {
-  background: #f9fcfa;
+  background: var(--accent-wash);
   border-color: var(--accent-border);
   box-shadow:
     var(--shadow-card),
@@ -440,8 +444,8 @@ h1 {
   border-radius: 999px;
   background: var(--accent-soft);
   color: var(--accent);
-  font-size: 11.5px;
-  font-weight: 620;
+  font-size: var(--text-xs);
+  font-weight: 600;
   line-height: 1.3;
 }
 .month-card-count-chip {
@@ -454,8 +458,8 @@ h1 {
   border-radius: 999px;
   background: var(--well);
   color: var(--text);
-  font-size: 12.5px;
-  font-weight: 620;
+  font-size: var(--text-xs);
+  font-weight: 600;
   line-height: 1;
   font-variant-numeric: tabular-nums;
   flex-shrink: 0;
@@ -464,14 +468,18 @@ h1 {
   background: var(--accent-soft);
   color: var(--accent-hover);
 }
-.month-card:hover {
-  background: var(--surface);
-  border-color: rgb(19 94 70 / 0.35);
-  box-shadow: var(--shadow-card-hover);
-  transform: translateY(-1px);
+@media (hover: hover) {
+  .month-card:hover {
+    background: var(--surface);
+    border-color: rgb(19 94 70 / 0.35);
+    box-shadow: var(--shadow-card-hover);
+    transform: translateY(-1px);
+  }
 }
-.month-card--current:hover {
-  background: #f5faf7;
+@media (hover: hover) {
+  .month-card--current:hover {
+    background: var(--accent-wash);
+  }
 }
 .month-card:active {
   transform: scale(0.99);
@@ -480,7 +488,7 @@ h1 {
   display: inline-flex;
   align-self: flex-start;
   margin-top: 2px;
-  font-size: 12.5px;
+  font-size: var(--text-xs);
   font-weight: 500;
   color: var(--muted);
 }
@@ -491,12 +499,12 @@ h1 {
   gap: 8px;
 }
 .month-name {
-  font-size: var(--font-body);
-  font-weight: 620;
+  font-size: var(--text-md);
+  font-weight: 600;
   letter-spacing: -0.2px;
 }
 .month-year {
-  font-size: var(--font-small);
+  font-size: var(--text-sm);
   color: var(--muted);
   font-variant-numeric: tabular-nums;
 }
@@ -530,20 +538,20 @@ h1 {
 }
 .event-dot--outline {
   background: transparent;
-  border: 1px solid #7d8592;
+  border: 1px solid var(--control-border);
 }
 .event-name {
   display: -webkit-box;
   -webkit-line-clamp: 2;
   -webkit-box-orient: vertical;
   overflow: hidden;
-  font-size: 14.5px;
-  font-weight: 550;
+  font-size: var(--text-sm);
+  font-weight: 500;
   line-height: 1.4;
 }
 .event-org {
   display: block;
-  font-size: 12.5px;
+  font-size: var(--text-xs);
   color: var(--muted);
   margin-top: 1px;
   line-height: 1.35;
@@ -563,7 +571,7 @@ h1 {
   gap: 6px;
   min-height: 24px;
   padding: 0 8px;
-  font-size: 12px;
+  font-size: var(--text-xs);
   font-weight: 500;
   background: var(--surface);
   color: var(--text);
@@ -611,8 +619,8 @@ h1 {
 .meta-tag {
   display: inline-flex;
   align-items: center;
-  font-size: 12.5px;
-  font-weight: 550;
+  font-size: var(--text-xs);
+  font-weight: 500;
   color: var(--muted);
   line-height: 1.4;
 }
@@ -623,7 +631,7 @@ h1 {
   gap: 8px;
   flex: 1;
   color: var(--muted);
-  font-size: 13.5px;
+  font-size: var(--text-sm);
   padding-top: 2px;
 }
 .month-card-footer--compact {
@@ -635,28 +643,30 @@ h1 {
   border-top: 1px solid var(--hairline);
 }
 .month-footer-meta {
-  font-size: 12.5px;
+  font-size: var(--text-xs);
   color: var(--muted);
   font-variant-numeric: tabular-nums;
 }
 .month-card-footer--compact .org-logo {
   width: 20px;
   height: 20px;
-  font-size: 9.5px;
+  font-size: var(--text-xs);
 }
 .month-card--empty {
-  background: #f2f2ef;
+  background: var(--well);
   border: 1px solid var(--hairline);
   box-shadow: none;
 }
 .month-card--empty .month-name {
   color: var(--muted);
 }
-.month-card--empty:hover {
-  background: #ecece8;
-  border-color: var(--hairline-strong);
-  box-shadow: none;
-  transform: none;
+@media (hover: hover) {
+  .month-card--empty:hover {
+    background: var(--well);
+    border-color: var(--hairline-strong);
+    box-shadow: none;
+    transform: none;
+  }
 }
 .legend {
   display: flex;
@@ -677,10 +687,12 @@ h1 {
   background: transparent;
   width: 100%;
   min-height: 48px;
-  font-size: var(--font-small);
+  font-size: var(--text-sm);
 }
-.tools-toggle:hover {
-  background: #ededf0;
+@media (hover: hover) {
+  .tools-toggle:hover {
+    background: var(--well);
+  }
 }
 .tools-toggle > span {
   display: flex;
@@ -690,7 +702,7 @@ h1 {
 .tools-toggle .icon {
   width: 16px;
   height: 16px;
-  transition: transform var(--fast);
+  transition: transform var(--dur-micro) var(--ease-out);
 }
 .rotated {
   transform: rotate(180deg);
@@ -705,7 +717,7 @@ h1 {
   background: var(--surface);
   box-shadow: 0 24px 48px -12px rgb(20 21 20 / 0.18);
   overflow: hidden;
-  animation: dialog-in var(--dialog-enter) var(--ease-out);
+  animation: dialog-in var(--dur-sheet) var(--ease-out);
 }
 .dialog[open] {
   display: flex;
@@ -716,14 +728,14 @@ h1 {
 }
 .dialog::backdrop {
   background: rgb(20 24 32 / 0.34);
-  animation: backdrop-in var(--dialog-enter) ease-out;
+  animation: backdrop-in var(--dur-sheet) ease-out;
 }
 .dialog.is-closing {
-  animation: dialog-out var(--dialog-exit) ease-in forwards;
+  animation: dialog-out var(--dur-base) ease-in forwards;
   pointer-events: none;
 }
 .dialog.is-closing::backdrop {
-  animation: backdrop-out var(--dialog-exit) ease-in forwards;
+  animation: backdrop-out var(--dur-base) ease-in forwards;
 }
 .dialog-header {
   flex: 0 0 auto;
@@ -741,21 +753,23 @@ h1 {
   gap: 4px;
 }
 .dialog-close {
-  width: 32px;
-  height: 32px;
-  min-width: 32px;
-  min-height: 32px;
+  width: var(--hit-min);
+  height: var(--hit-min);
+  min-width: var(--hit-min);
+  min-height: var(--hit-min);
   padding: 0;
   border-radius: 8px;
   flex-shrink: 0;
 }
-.dialog-close:hover {
-  background: var(--well);
+@media (hover: hover) {
+  .dialog-close:hover {
+    background: var(--well);
+  }
 }
 .dialog h2 {
-  font-size: 19px;
+  font-size: var(--text-lg);
   line-height: 1.3;
-  font-weight: 650;
+  font-weight: 600;
   letter-spacing: -0.02em;
   overflow-wrap: anywhere;
 }
@@ -763,12 +777,12 @@ h1 {
   outline: none;
 }
 .dialog h3 {
-  font-size: var(--font-body);
+  font-size: var(--text-md);
   font-weight: 600;
 }
 .dialog-description {
   color: var(--muted);
-  font-size: var(--font-small);
+  font-size: var(--text-sm);
   line-height: 1.45;
   padding: 0;
 }
@@ -791,7 +805,7 @@ h1 {
   background: var(--page);
 }
 .dialog-footer > span {
-  font-size: var(--font-small);
+  font-size: var(--text-sm);
   color: var(--muted);
 }
 .feedback-panel {
@@ -802,7 +816,7 @@ h1 {
   background: var(--info-bg);
   color: var(--info-text);
   border-radius: 9px;
-  font-size: var(--font-small);
+  font-size: var(--text-sm);
   line-height: 1.65;
 }
 .feedback-panel .icon {
@@ -831,13 +845,13 @@ h1 {
   border-bottom: 1px solid var(--border);
 }
 dt {
-  font-size: var(--font-small);
+  font-size: var(--text-sm);
   color: var(--muted);
   margin-bottom: 5px;
 }
 dd {
   margin: 0;
-  font-size: var(--font-body);
+  font-size: var(--text-md);
 }
 .login-preview {
   display: flex;
@@ -863,7 +877,7 @@ dd {
 .login-preview > p {
   color: var(--muted);
   line-height: 1.8;
-  font-size: var(--font-label);
+  font-size: var(--text-sm);
 }
 .login-preview .feedback-panel {
   text-align: left;
@@ -875,8 +889,8 @@ dd {
 }
 .field label,
 legend {
-  font-size: var(--font-label);
-  font-weight: 550;
+  font-size: var(--text-sm);
+  font-weight: 500;
 }
 .field input,
 .field select {
@@ -884,7 +898,7 @@ legend {
   border-radius: 8px;
   padding: 11px 12px;
   min-height: 44px;
-  font-size: var(--font-body);
+  font-size: var(--text-md);
   background: white;
   color: var(--text);
   width: 100%;
@@ -893,7 +907,7 @@ legend {
   border-color: var(--danger-text);
 }
 .field-help {
-  font-size: var(--font-small);
+  font-size: var(--text-sm);
   color: var(--muted);
   line-height: 1.7;
 }
@@ -910,14 +924,14 @@ legend {
   display: flex;
   align-items: center;
   gap: 9px;
-  font-size: var(--font-label);
+  font-size: var(--text-sm);
   min-height: 44px;
   cursor: pointer;
 }
 .choice input {
   accent-color: var(--primary);
-  width: 17px;
-  height: 17px;
+  width: 20px;
+  height: 20px;
 }
 .page-state {
   min-height: 380px;
@@ -930,12 +944,12 @@ legend {
   padding: 40px 20px;
 }
 .page-state h2 {
-  font-size: 20px;
+  font-size: var(--text-lg);
   letter-spacing: -0.5px;
 }
 .page-state p {
   color: var(--muted);
-  font-size: var(--font-label);
+  font-size: var(--text-sm);
   max-width: 350px;
 }
 .state-icon {
@@ -953,7 +967,7 @@ legend {
 .empty-notice {
   display: flex;
   gap: 10px;
-  font-size: var(--font-small);
+  font-size: var(--text-sm);
   color: var(--muted);
   padding: 12px 14px;
   background: var(--subtle);
@@ -967,7 +981,7 @@ legend {
 .spinner {
   width: 15px;
   height: 15px;
-  border: 1.5px solid #9ba2ad;
+  border: 1.5px solid var(--control-border);
   border-top-color: var(--text);
   border-radius: 50%;
   animation: spin 0.8s linear infinite;
@@ -1012,14 +1026,11 @@ legend {
     gap: 28px;
   }
   .guide-button {
-    font-size: var(--font-small);
+    font-size: var(--text-sm);
     padding-inline: 12px;
   }
   .page-heading {
     gap: 16px;
-  }
-  h1 {
-    font-size: 32px;
   }
   .month-card {
     padding-inline: 14px;
@@ -1035,7 +1046,7 @@ legend {
     gap: 18px;
   }
   .page-heading .guide-button {
-    font-size: var(--font-small);
+    font-size: var(--text-sm);
   }
   .header-inner {
     padding-inline: 24px;
@@ -1060,14 +1071,14 @@ legend {
     justify-content: space-between;
   }
   .wordmark {
-    font-size: 31px;
+    font-size: var(--text-2xl);
     margin-top: 14px;
     margin-bottom: 8px;
   }
   .login-button {
     margin-top: 12px;
     margin-bottom: 8px;
-    min-height: 40px;
+    min-height: var(--hit-min);
     padding: 8px 13px;
   }
   .main-nav {
@@ -1078,7 +1089,7 @@ legend {
   }
   .nav-link {
     padding: 9px 10px;
-    font-size: var(--font-small);
+    font-size: var(--text-sm);
     min-height: 44px;
     flex: 1;
     justify-content: center;
@@ -1091,17 +1102,12 @@ legend {
   .page-shell {
     padding: 28px 16px 24px;
   }
-  h1 {
-    font-size: 30px;
-    letter-spacing: -1.15px;
-    line-height: 1.18;
-  }
   .page-heading {
     gap: 18px;
     margin-bottom: 24px;
   }
   .page-heading p {
-    font-size: var(--font-label);
+    font-size: var(--text-sm);
     max-width: 310px;
     margin-top: 12px;
   }
@@ -1116,7 +1122,7 @@ legend {
   }
   .org-filter select {
     width: 100%;
-    font-size: var(--font-label);
+    font-size: var(--text-sm);
   }
   .month-grid {
     grid-template-columns: minmax(0, 1fr);
@@ -1127,17 +1133,17 @@ legend {
     padding: 16px 18px;
   }
   .month-name {
-    font-size: var(--font-body);
+    font-size: var(--text-md);
   }
   .month-card-events {
     padding: 12px 0;
     gap: 8px;
   }
   .event-name {
-    font-size: 14.5px;
+    font-size: var(--text-sm);
   }
   .event-org {
-    font-size: 12.5px;
+    font-size: var(--text-xs);
   }
   .legend {
     gap: 14px;
@@ -1163,7 +1169,7 @@ legend {
     min-height: 44px;
   }
   .dialog h2 {
-    font-size: 18px;
+    font-size: var(--text-lg);
   }
   .dialog-body {
     padding: 16px 18px;
@@ -1173,18 +1179,29 @@ legend {
   }
   .dialog-footer > span {
     max-width: 170px;
-    font-size: var(--font-small);
+    font-size: var(--text-sm);
   }
 }
+
+time,
+.tabular,
+[data-tabular] {
+  font-variant-numeric: tabular-nums;
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
-  *::after {
+  *::after,
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
     scroll-behavior: auto !important;
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
   }
+  .month-card:active,
   .button:active:not(:disabled) {
     transform: none;
   }

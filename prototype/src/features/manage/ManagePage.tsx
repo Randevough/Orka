@@ -371,7 +371,7 @@ export default function ManagePage() {
               <article className="agenda-unified-card" key={`${entry.date}-${entry.title}`}>
                 <div className="agenda-unified-main">
                   <strong>{entry.title}</strong>
-                  <p style={{ color: 'var(--muted)', fontSize: 'var(--font-small)' }}>
+                  <p style={{ color: 'var(--muted)', fontSize: 'var(--text-sm)' }}>
                     {entry.detail}
                   </p>
                   <div className="agenda-unified-meta">

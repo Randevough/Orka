@@ -187,7 +187,7 @@ export function Dialog({
     if (!closing) return
     const timer = window.setTimeout(
       onClose,
-      matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 140,
+      matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 180,
     )
     return () => window.clearTimeout(timer)
   }, [closing, onClose])

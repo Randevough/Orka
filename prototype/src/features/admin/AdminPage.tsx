@@ -130,7 +130,7 @@ export default function AdminPage() {
                   <div className="agenda-unified-main">
                     <Badge tone="warning">{pendingOrgs.length} akun menunggu verifikasi</Badge>
                     <strong>Verifikasi akun resmi ormawa</strong>
-                    <p style={{ color: 'var(--muted)', fontSize: 'var(--font-small)' }}>
+                    <p style={{ color: 'var(--muted)', fontSize: 'var(--text-sm)' }}>
                       {pendingOrgs.map((o) => o.name).join(' dan ')} menunggu pengaitan akun Google
                       resmi. Verifikasi dilakukan satu per satu.
                     </p>
@@ -145,7 +145,7 @@ export default function AdminPage() {
                   <div className="agenda-unified-main">
                     <Badge tone="review">1 peninjauan izin aktif</Badge>
                     <strong>Laporan izin bertentangan · Ruang Rapat</strong>
-                    <p style={{ color: 'var(--muted)', fontSize: 'var(--font-small)' }}>
+                    <p style={{ color: 'var(--muted)', fontSize: 'var(--text-sm)' }}>
                       Hanya Admin utama yang menyelesaikan sengketa dan tercatat pada riwayat audit.
                     </p>
                   </div>
@@ -156,7 +156,7 @@ export default function AdminPage() {
                 <div className="agenda-unified-main">
                   <Badge tone="warning">Penutupan aktif · Aula</Badge>
                   <strong>Informasi ruangan tidak tersedia</strong>
-                  <p style={{ color: 'var(--muted)', fontSize: 'var(--font-small)' }}>
+                  <p style={{ color: 'var(--muted)', fontSize: 'var(--text-sm)' }}>
                     18–20 Desember 2026 karena perawatan kampus.
                   </p>
                 </div>
@@ -235,7 +235,7 @@ export default function AdminPage() {
                       </Badge>
                       {r.closure && <Badge tone="warning">Tutup: {r.closure}</Badge>}
                     </div>
-                    <span style={{ color: 'var(--muted)', fontSize: 'var(--font-small)' }}>
+                    <span style={{ color: 'var(--muted)', fontSize: 'var(--text-sm)' }}>
                       {r.location}
                     </span>
                   </div>
@@ -266,7 +266,7 @@ export default function AdminPage() {
                           : 'Draf'}
                     </Badge>
                   </div>
-                  <span style={{ color: 'var(--muted)', fontSize: 'var(--font-small)' }}>
+                  <span style={{ color: 'var(--muted)', fontSize: 'var(--text-sm)' }}>
                     {p.start} sampai {p.end}
                   </span>
                 </div>
@@ -287,7 +287,7 @@ export default function AdminPage() {
             <article className="agenda-unified-card">
               <div className="agenda-unified-main">
                 <strong>Cek rutin kampus</strong>
-                <p style={{ color: 'var(--muted)', fontSize: 'var(--font-small)' }}>
+                <p style={{ color: 'var(--muted)', fontSize: 'var(--text-sm)' }}>
                   Hari dan jam saat Admin utama mengecek izin ke kampus. Rencana yang batasnya jatuh
                   sebelum waktu ini bisa dikonfirmasi sekaligus oleh Pengurus. Zona waktu WIB.
                 </p>
@@ -367,7 +367,7 @@ export default function AdminPage() {
               <div className="agenda-unified-main">
                 <Badge tone="review">Laporan kedua ditahan</Badge>
                 <strong>Ruang Rapat · 16 Desember 2026 · 13.00–15.00 WIB</strong>
-                <p style={{ color: 'var(--muted)', fontSize: 'var(--font-small)' }}>
+                <p style={{ color: 'var(--muted)', fontSize: 'var(--text-sm)' }}>
                   Hima A melaporkan izin yang bentrok dengan izin disetujui milik BEM. Status
                   sebelumnya tetap berlaku sampai hasil cek kampus dicatat.
                 </p>
@@ -383,7 +383,7 @@ export default function AdminPage() {
               <article className="agenda-unified-card" key={`${h.date}-${h.title}`}>
                 <div className="agenda-unified-main">
                   <strong>{h.title}</strong>
-                  <p style={{ color: 'var(--muted)', fontSize: 'var(--font-small)' }}>{h.detail}</p>
+                  <p style={{ color: 'var(--muted)', fontSize: 'var(--text-sm)' }}>{h.detail}</p>
                   <div className="agenda-unified-meta">
                     <span>{h.actor}</span>
                     <span>·</span>

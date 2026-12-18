@@ -229,3 +229,76 @@ assert.equal(disputeUsages[0].time, disputeUsages[1].time)
 assert.equal(disputeUsages.filter((item) => item.status === 'approved').length, 1)
 assert.ok(archivedPrograms.length && archivedUsages.length)
 console.log('Lulus: dataset BEM, filter akun, periode, sengketa dan arsip contoh.')
+
+// Penjaga kebersihan token: gagal bila CSS/teks menyimpang dari token bersama.
+const cssDir = new URL('../src/', import.meta.url)
+const cssNames = (await readdir(cssDir)).filter((n) => n.endsWith('.css'))
+const cssSources = {}
+for (const name of cssNames) cssSources[name] = await readFile(new URL(name, cssDir), 'utf8')
+const stripComments = (css) => css.replace(/\/\*[\s\S]*?\*\//g, '')
+const offenders = (test) =>
+  Object.entries(cssSources).flatMap(([name, css]) =>
+    stripComments(css)
+      .split('\n')
+      .filter((line) => test(line, name))
+      .map((line) => `${name}: ${line.trim()}`),
+  )
+
+assert.deepEqual(
+  offenders((line, name) => name !== 'tokens.css' && /#[0-9a-fA-F]{3,8}\b/.test(line)),
+  [],
+  'Warna hex mentah hanya boleh ada di tokens.css',
+)
+assert.deepEqual(
+  offenders((line, name) => name !== 'tokens.css' && /font-size:\s*[0-9]/.test(line)),
+  [],
+  'font-size harus memakai token --text-*',
+)
+assert.deepEqual(
+  offenders(
+    (line) =>
+      /border-(left|right)(-width)?:\s(?!0\b|none)[^;]*/.test(line) &&
+      !/var\(--(hairline|hairline-strong|border|line-soft)\)/.test(line),
+  ),
+  [],
+  'Border aksen satu sisi tidak diizinkan',
+)
+const keyframeNames = Object.values(cssSources)
+  .flatMap((css) => [...stripComments(css).matchAll(/@keyframes\s+([\w-]+)/g)])
+  .map((m) => m[1])
+assert.deepEqual(
+  keyframeNames.filter((n, i) => keyframeNames.indexOf(n) !== i),
+  [],
+  '@keyframes ganda',
+)
+assert.deepEqual(
+  offenders((line, name) => {
+    if (name === 'tokens.css' || /infinite/.test(line)) return false
+    return [...line.matchAll(/(?<![\w.-])(\d*\.?\d+)(ms|s)\b/g)].some(
+      ([, n, unit]) => (unit === 's' ? Number(n) * 1000 : Number(n)) > 220,
+    )
+  }),
+  [],
+  'Durasi gerak lebih dari 220ms',
+)
+for (const name of cssNames) {
+  const css = cssSources[name]
+  assert.ok(!/--(fast|dialog-enter|dialog-exit|font-label)\b/.test(css), `${name}: token lama`)
+}
+const tsxFiles = []
+async function collect(url) {
+  for (const entry of await readdir(url, { withFileTypes: true })) {
+    const child = new URL(entry.name + (entry.isDirectory() ? '/' : ''), url)
+    if (entry.isDirectory()) await collect(child)
+    else if (/\.tsx$/.test(entry.name)) tsxFiles.push(child)
+  }
+}
+await collect(cssDir)
+const bannedCopy = [/\bFase\s*\d/i, /\bWave\s*\d/i, /\bPIC\b/, /\bContoh\b/, /\bmockup\b/i]
+for (const url of tsxFiles) {
+  const text = await readFile(url, 'utf8')
+  const strings = [...text.matchAll(/>([^<>{}\n]{3,})</g)].map((m) => m[1])
+  for (const rx of bannedCopy)
+    assert.ok(!strings.some((s) => rx.test(s)), `${url.pathname}: teks UI melanggar ${rx}`)
+}
+console.log('Lulus: penjaga token (hex, font, border aksen, keyframes, durasi, teks UI).')
