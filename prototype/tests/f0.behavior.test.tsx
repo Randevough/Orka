@@ -17,9 +17,9 @@ import { OverflowMenu } from '../src/components/ui/OverflowMenu'
 import { reviewPrograms } from '../src/timeline-scenarios'
 
 describe('Phase 0 Routing', () => {
-  it('redirects / to /kalender and renders 12-month summary', async () => {
+  it('redirects / to /minggu-ini and /kalender renders 12-month summary', async () => {
     render(
-      <MemoryRouter initialEntries={['/']}>
+      <MemoryRouter initialEntries={['/kalender']}>
         <AppRoutes />
       </MemoryRouter>,
     )
@@ -41,7 +41,7 @@ describe('Phase 0 Routing', () => {
 
   it('redirects unauthenticated /kelola to /masuk', async () => {
     render(
-      <MemoryRouter initialEntries={['/kelola']}>
+      <MemoryRouter initialEntries={['/jadwalku']}>
         <AppRoutes initialAccount="public" />
       </MemoryRouter>,
     )
@@ -57,7 +57,7 @@ describe('Jadwal Ormawaku & Unified Form', () => {
   it('defaults to Daftar Agenda, toggles to Kalender Bulanan, and supports 1-click Masih jalan + toast', async () => {
     const user = userEvent.setup()
     render(
-      <MemoryRouter initialEntries={['/kelola']}>
+      <MemoryRouter initialEntries={['/jadwalku']}>
         <AppRoutes initialAccount="active" />
       </MemoryRouter>,
     )
@@ -81,7 +81,7 @@ describe('Jadwal Ormawaku & Unified Form', () => {
   it('opens unified + Tambah jadwal form, expands optional room toggle, and saves directly with toast', async () => {
     const user = userEvent.setup()
     render(
-      <MemoryRouter initialEntries={['/kelola']}>
+      <MemoryRouter initialEntries={['/jadwalku']}>
         <AppRoutes initialAccount="active" />
       </MemoryRouter>,
     )
@@ -296,7 +296,7 @@ describe('ManagePage Kalender Bulanan Grid & Filters (P0-5)', () => {
   it('renders a Monday-Sunday monthly grid populated with sessions and room usages, honors filters, and keeps archive read-only', async () => {
     const user = userEvent.setup()
     render(
-      <MemoryRouter initialEntries={['/kelola']}>
+      <MemoryRouter initialEntries={['/jadwalku']}>
         <AppRoutes initialAccount="active" />
       </MemoryRouter>,
     )

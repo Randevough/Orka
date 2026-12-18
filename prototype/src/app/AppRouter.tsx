@@ -12,6 +12,7 @@ import MonthDetailPage from '../features/programs/MonthDetailPage'
 import TimelinePage from '../features/programs/TimelinePage'
 
 const RoomsPage = lazy(() => import('../features/room-usages/RoomsPage'))
+const ThisWeekPage = lazy(() => import('../features/week/ThisWeekPage'))
 const ManagePage = lazy(() => import('../features/manage/ManagePage'))
 const AdminPage = lazy(() => import('../features/admin/AdminPage'))
 const LoginPage = lazy(() => import('../features/auth/LoginPage'))
@@ -33,14 +34,16 @@ export function AppRoutes({ initialAccount = 'public' }: { initialAccount?: Acco
             <Suspense fallback={<RouteFallback />}>
               <Routes>
                 <Route element={<AppShell />}>
-                  <Route path="/" element={<Navigate to="/kalender" replace />} />
+                  <Route path="/" element={<Navigate to="/minggu-ini" replace />} />
+                  <Route path="/minggu-ini" element={<ThisWeekPage />} />
                   <Route element={<ProgramsLayout />}>
                     <Route path="/kalender" element={<CalendarSummaryPage />} />
                     <Route path="/kalender/:bulan" element={<MonthDetailPage />} />
                     <Route path="/timeline" element={<TimelinePage />} />
                   </Route>
                   <Route path="/ruangan" element={<RoomsPage />} />
-                  <Route path="/kelola" element={<ManagePage />} />
+                  <Route path="/jadwalku" element={<ManagePage />} />
+                  <Route path="/kelola" element={<Navigate to="/jadwalku" replace />} />
                   <Route path="/admin" element={<AdminPage />} />
                   <Route path="/masuk" element={<LoginPage />} />
                   <Route path="*" element={<NotFoundPage />} />

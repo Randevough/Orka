@@ -40,8 +40,8 @@ describe('copy hygiene per route', () => {
     ['/timeline', 'public'],
     ['/ruangan', 'public'],
     ['/masuk', 'public'],
-    ['/kelola', 'active'],
-    ['/kelola', 'unverified'],
+    ['/jadwalku', 'active'],
+    ['/jadwalku', 'unverified'],
     ['/admin', 'admin'],
   ]
   it.each(routes)('%s as %s has no fixture or internal text', async (path, account) => {
@@ -59,15 +59,15 @@ describe('copy hygiene per route', () => {
 describe('roles and routes', () => {
   it('shows Admin nav only for the primary admin, without Jadwal Ormawaku', async () => {
     await renderRoute('/admin', 'admin')
-    const nav = screen.getByRole('navigation')
+    const nav = screen.getByRole('navigation', { name: 'Navigasi utama' })
     expect(within(nav).getByRole('link', { name: /^Admin$/ })).toBeInTheDocument()
-    expect(within(nav).queryByRole('link', { name: /Jadwal Ormawaku/ })).not.toBeInTheDocument()
+    expect(within(nav).queryByRole('link', { name: /Jadwalku/ })).not.toBeInTheDocument()
   })
 
   it('hides Admin nav from ormawa accounts', async () => {
-    await renderRoute('/kelola', 'active')
-    const nav = screen.getByRole('navigation')
-    expect(within(nav).getByRole('link', { name: /Jadwal Ormawaku/ })).toBeInTheDocument()
+    await renderRoute('/jadwalku', 'active')
+    const nav = screen.getByRole('navigation', { name: 'Navigasi utama' })
+    expect(within(nav).getByRole('link', { name: /Jadwalku/ })).toBeInTheDocument()
     expect(within(nav).queryByRole('link', { name: /^Admin$/ })).not.toBeInTheDocument()
   })
 
@@ -79,14 +79,14 @@ describe('roles and routes', () => {
   it.each(['unverified', 'revoked'] as const)(
     'shows a waiting state instead of forms for %s accounts',
     async (account) => {
-      await renderRoute('/kelola', account)
+      await renderRoute('/jadwalku', account)
       expect(screen.queryByRole('button', { name: /Tambah jadwal/ })).not.toBeInTheDocument()
       expect(screen.getByRole('button', { name: /Lihat kalender publik/ })).toBeInTheDocument()
     },
   )
 
   it('labels the unverified state as waiting for the primary admin', async () => {
-    await renderRoute('/kelola', 'unverified')
+    await renderRoute('/jadwalku', 'unverified')
     expect(screen.getByText(/Menunggu verifikasi Admin utama/)).toBeInTheDocument()
   })
 })
@@ -112,7 +112,7 @@ describe('success feedback matches visible state', () => {
 
   it('handover dialog uses the new wording', async () => {
     const user = userEvent.setup()
-    await renderRoute('/kelola', 'active')
+    await renderRoute('/jadwalku', 'active')
     await user.click(await screen.findByRole('button', { name: /Serah terima pengurus/ }))
     expect(
       await screen.findByRole('button', { name: /Keluarkan semua perangkat/ }),

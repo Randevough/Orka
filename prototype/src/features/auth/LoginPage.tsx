@@ -20,7 +20,7 @@ export default function LoginPage() {
           setAccount(access)
           withViewTransition(() => {
             if (access === 'admin') navigate('/admin')
-            else navigate('/kelola')
+            else navigate('/jadwalku')
           })
         }}
       />

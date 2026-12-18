@@ -130,7 +130,7 @@
     width: 100%;
   }
 }
-/* Kalender Bulanan /kelola (P0-5, mobile-safe 360px+) */
+/* Kalender Bulanan /jadwalku (P0-5, mobile-safe 360px+) */
 .manage-calendar-wrap {
   padding: 0 24px 24px;
   display: grid;

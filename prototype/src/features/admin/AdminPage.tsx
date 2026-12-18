@@ -77,7 +77,7 @@ export default function AdminPage() {
           Akun ormawa, termasuk BEM, tidak memiliki hak Admin utama. Gunakan Jadwal Ormawaku untuk
           mengelola agenda ormawamu.
         </p>
-        <Button variant="primary" onClick={() => withViewTransition(() => navigate('/kelola'))}>
+        <Button variant="primary" onClick={() => withViewTransition(() => navigate('/jadwalku'))}>
           Buka Jadwal Ormawaku
         </Button>
       </section>

@@ -15,6 +15,19 @@ export function AppShell() {
     withViewTransition(() => navigate(to))
   }
 
+  const bottomItems: {
+    to: string
+    label: string
+    icon: 'clock' | 'calendar' | 'room' | 'settings'
+  }[] = [
+    { to: '/minggu-ini', label: 'Minggu ini', icon: 'clock' },
+    { to: '/kalender', label: 'Kalender', icon: 'calendar' },
+    { to: '/ruangan', label: 'Ruangan', icon: 'room' },
+  ]
+  if (account === 'admin') bottomItems.push({ to: '/admin', label: 'Admin', icon: 'settings' })
+  else if (account !== 'public')
+    bottomItems.push({ to: '/jadwalku', label: 'Jadwalku', icon: 'settings' })
+
   return (
     <>
       <a className="skip-link" href="#main">
@@ -24,16 +37,35 @@ export function AppShell() {
         <div className="header-inner">
           <NavLink
             className="wordmark"
-            to="/kalender"
-            aria-label="Orka, kalender proker"
+            to="/minggu-ini"
+            aria-label="Orka, minggu ini"
             onClick={(event) => {
               event.preventDefault()
-              go('/kalender')
+              go('/minggu-ini')
             }}
           >
             orka<span className="wordmark-period">.</span>
           </NavLink>
           <nav className="main-nav" aria-label="Navigasi utama">
+            <NavLink
+              to="/minggu-ini"
+              className={({ isActive }) => `nav-link ${isActive ? 'nav-link--active' : ''}`}
+            >
+              {({ isActive }) => (
+                <>
+                  <Icon name="clock" />
+                  Minggu ini
+                  {isActive && (
+                    <motion.span
+                      layoutId="main-nav-indicator"
+                      className="nav-link-indicator"
+                      aria-hidden="true"
+                      transition={{ type: 'spring', stiffness: 480, damping: 36 }}
+                    />
+                  )}
+                </>
+              )}
+            </NavLink>
             <NavLink
               to="/kalender"
               className={() => `nav-link ${isProgramsActive ? 'nav-link--active' : ''}`}
@@ -73,13 +105,13 @@ export function AppShell() {
             </NavLink>
             {account !== 'public' && account !== 'admin' && (
               <NavLink
-                to="/kelola"
+                to="/jadwalku"
                 className={({ isActive }) => `nav-link ${isActive ? 'nav-link--active' : ''}`}
               >
                 {({ isActive }) => (
                   <>
                     <Icon name="settings" />
-                    Jadwal Ormawaku
+                    Jadwalku
                     {isActive && (
                       <motion.span
                         layoutId="main-nav-indicator"
@@ -122,7 +154,7 @@ export function AppShell() {
                 go('/masuk')
               } else {
                 setAccount('public')
-                go('/kalender')
+                go('/minggu-ini')
               }
             }}
           >
@@ -133,6 +165,20 @@ export function AppShell() {
       <main id="main" tabIndex={-1} className="page-shell">
         <Outlet />
       </main>
+      <nav className="bottom-nav" aria-label="Navigasi bawah">
+        {bottomItems.map((item) => (
+          <NavLink
+            key={item.to}
+            to={item.to}
+            className={({ isActive }) =>
+              `bottom-nav-link ${isActive || (item.to === '/kalender' && isProgramsActive) ? 'bottom-nav-link--active' : ''}`
+            }
+          >
+            <Icon name={item.icon} />
+            {item.label}
+          </NavLink>
+        ))}
+      </nav>
     </>
   )
 }

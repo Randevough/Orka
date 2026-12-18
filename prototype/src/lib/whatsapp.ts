@@ -1,5 +1,5 @@
 import { WHATSAPP_CONTACT_FIXTURES } from './contracts'
-import type { AccessState, Id } from './contracts'
+import type { AccessState, AccountPreview, Id } from './contracts'
 
 const DIGITS = /^[1-9][0-9]{1,14}$/
 
@@ -38,4 +38,19 @@ export function projectWhatsAppUrl(
   const contact = WHATSAPP_CONTACT_FIXTURES.find((c) => c.orgId === targetOrgId)
   if (!contact || !contact.consent) return undefined
   return buildWhatsAppUrl(contact.phoneDigits, text) ?? undefined
+}
+
+// Pratinjau akun di prototipe dipetakan ke status akses; 'active' adalah Pengurus Hima A.
+export function accessStateOf(account: AccountPreview): AccessState {
+  switch (account) {
+    case 'public':
+      return { status: 'public' }
+    case 'unverified':
+    case 'revoked':
+      return { status: account, accountId: 'preview-account' }
+    case 'admin':
+      return { status: 'active', role: 'admin', accountId: 'preview-admin' }
+    case 'active':
+      return { status: 'active', role: 'pengurus', accountId: 'preview-account', orgId: 'hima' }
+  }
 }

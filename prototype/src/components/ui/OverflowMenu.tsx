@@ -1,4 +1,5 @@
 import { useEffect, useId, useRef, useState } from 'react'
+import type { ComponentProps } from 'react'
 import { Button, Icon } from '../ui'
 
 export type OverflowMenuItem = {
@@ -7,7 +8,17 @@ export type OverflowMenuItem = {
   onSelect: () => void
 }
 
-export function OverflowMenu({ label, items }: { label: string; items: OverflowMenuItem[] }) {
+export function OverflowMenu({
+  label,
+  items,
+  triggerText,
+  icon = 'ellipsis',
+}: {
+  label: string
+  items: OverflowMenuItem[]
+  triggerText?: string
+  icon?: ComponentProps<typeof Icon>['name']
+}) {
   const [open, setOpen] = useState(false)
   const [pendingFocusIndex, setPendingFocusIndex] = useState<number>(0)
   const wrapRef = useRef<HTMLDivElement>(null)
@@ -75,7 +86,8 @@ export function OverflowMenu({ label, items }: { label: string; items: OverflowM
           }
         }}
       >
-        <Icon name="ellipsis" />
+        <Icon name={icon} />
+        {triggerText}
       </Button>
       {open && (
         <div
