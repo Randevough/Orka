@@ -9,7 +9,7 @@ import { roomStatus } from '../../fixtures'
 import { roomNames, roomViews, usageExamples } from '../../room-fixtures'
 import type { RoomUsage } from '../../room-fixtures'
 import { archiveRoomUsages } from '../../archive-fixtures'
-import { UsageDetail } from '../Rooms'
+import { UsageDetail } from './UsageDetail'
 import { useAccess } from '../../app/access-context'
 import { UnifiedScheduleModal } from './UnifiedScheduleModal'
 

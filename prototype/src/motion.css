@@ -308,48 +308,6 @@
 }
 
 /* Hook 5: Inline status pill morph */
-.status-select-inline {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  min-height: 44px;
-  padding: 6px 12px;
-  border-radius: 999px;
-  border: 1px solid var(--control-border);
-  background: var(--surface);
-  color: var(--text);
-  font-size: var(--font-small);
-  font-weight: 600;
-  cursor: pointer;
-  transition:
-    background-color var(--motion-micro) ease-out,
-    color var(--motion-micro) ease-out,
-    border-color var(--motion-micro) ease-out;
-}
-
-.status-select-inline[data-tone='info'] {
-  background: var(--info-bg);
-  color: var(--info-text);
-  border-color: var(--accent-border);
-}
-
-.status-select-inline[data-tone='warning'] {
-  background: var(--warning-bg);
-  color: var(--warning-text);
-  border-color: var(--warning-text);
-}
-
-.status-select-inline[data-tone='success'] {
-  background: var(--success-bg);
-  color: var(--success-text);
-  border-color: var(--success-text);
-}
-
-.status-select-inline[data-tone='danger'] {
-  background: var(--danger-bg);
-  color: var(--danger-text);
-  border-color: var(--danger-text);
-}
 
 /* Hook 6: Modal, drawer & dropdown spring-like entrance + backdrop blur */
 .dialog::backdrop {
@@ -762,7 +720,6 @@
   .morph-collapse-inner,
   .month-card,
   .button,
-  .status-select-inline,
   .dialog--drawer,
   .toast-item,
   .overflow-menu-popover {
