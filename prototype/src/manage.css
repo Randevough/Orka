@@ -355,3 +355,57 @@
     display: none;
   }
 }
+
+/* Kontrol Jadwalku & Admin yang rapi di layar sempit */
+@media (max-width: 639px) {
+  .manage-toolbar .sliding-tabs,
+  .manage-toolbar-tabs .sliding-tabs {
+    display: flex;
+    flex-wrap: wrap;
+    overflow: visible;
+    width: 100%;
+  }
+  .manage-toolbar .sliding-tabs > button {
+    flex: 1 1 auto;
+    justify-content: center;
+    min-height: 44px;
+  }
+  .manage-header-actions {
+    width: 100%;
+  }
+  .manage-header-actions .button {
+    flex: 1 1 100%;
+    min-height: 44px;
+    justify-content: center;
+  }
+  .urgent-strip {
+    padding: 14px;
+  }
+  .urgent-row {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .urgent-row .button {
+    min-height: 44px;
+    justify-content: center;
+  }
+  .agenda-unified-list {
+    padding: 0 16px 16px;
+  }
+  .agenda-unified-card {
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+  .agenda-unified-card .button {
+    min-height: 44px;
+  }
+}
+.button:disabled,
+button:disabled {
+  cursor: not-allowed;
+}
+.agenda-unified-card {
+  transition:
+    border-color var(--dur-micro) ease,
+    background-color var(--dur-micro) ease;
+}
