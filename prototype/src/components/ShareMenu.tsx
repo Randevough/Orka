@@ -5,10 +5,10 @@ import { buildShareUrl } from '../lib/whatsapp'
 import { shareablePath } from '../lib/url-state'
 
 // Bagikan tampilan publik: hanya path + filter/periode/tampilan, tanpa data akun.
-export function ShareMenu({ summary }: { summary: string }) {
+export function ShareMenu({ summary, target }: { summary: string; target?: string }) {
   const location = useLocation()
   const { showToast } = useToast()
-  const url = `${window.location.origin}${shareablePath(location.pathname, location.search)}`
+  const url = `${window.location.origin}${target ?? shareablePath(location.pathname, location.search)}`
 
   const copy = async () => {
     try {

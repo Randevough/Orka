@@ -8,7 +8,19 @@ export type InlineConflictResult = {
   title: string
   detail: string
   orgName?: string
-  waContactLabel?: string
+  orgId?: string
+  // Pesan WhatsApp berbahasa Indonesia untuk pengurus ormawa yang beririsan.
+  waMessage?: string
+}
+
+export function coordinationMessage(
+  orgName: string,
+  room: 'aula' | 'rapat',
+  date: string,
+  start: string,
+  end: string,
+): string {
+  return `Halo pengurus ${orgName}, kami dari Hima A. Jadwal kami di ${roomNames[room]} pada ${date} pukul ${start.replace(':', '.')}–${end.replace(':', '.')} WIB beririsan dengan jadwal kalian. Boleh kita koordinasikan?`
 }
 
 export function evaluateInlineConflict({
@@ -43,7 +55,8 @@ export function evaluateInlineConflict({
       title: 'Beririsan dengan izin yang sudah disetujui',
       detail: 'Admin utama · 13.00–15.00 WIB. Pengajuan baru ditolak sampai ruang atau jam diubah.',
       orgName: 'BEM',
-      waContactLabel: 'Hubungi pengurus BEM via WhatsApp',
+      orgId: 'bem',
+      waMessage: coordinationMessage('BEM', room, date, start, end),
     }
   }
   if (simulatedOutcome === 'pending') {
@@ -53,7 +66,8 @@ export function evaluateInlineConflict({
       title: 'Beririsan dengan rencana / menunggu keputusan lain',
       detail: 'UKM Seni · 08.00–12.00 WIB. Kamu tetap dapat menyimpan sambil berkoordinasi.',
       orgName: 'UKM Seni',
-      waContactLabel: 'Hubungi pengurus UKM Seni via WhatsApp',
+      orgId: 'art',
+      waMessage: coordinationMessage('UKM Seni', room, date, start, end),
     }
   }
 
@@ -91,7 +105,8 @@ export function evaluateInlineConflict({
       title: 'Beririsan dengan izin yang sudah disetujui',
       detail: `${approved.orgName} · ${describe(approved)} (Disetujui). Ubah ruangan atau jam untuk menyimpan.`,
       orgName: approved.orgName,
-      waContactLabel: `Hubungi pengurus ${approved.orgName} via WhatsApp`,
+      orgId: approved.usage.org,
+      waMessage: coordinationMessage(approved.orgName, room, date, start, end),
     }
   }
 
@@ -103,7 +118,8 @@ export function evaluateInlineConflict({
       title: 'Beririsan dengan rencana lain yang belum disetujui',
       detail: `${pending.orgName} · ${describe(pending)} (Rencana / menunggu). Kamu tetap boleh menyimpan sambil koordinasi pengurus.`,
       orgName: pending.orgName,
-      waContactLabel: `Hubungi pengurus ${pending.orgName} via WhatsApp`,
+      orgId: pending.usage.org,
+      waMessage: coordinationMessage(pending.orgName, room, date, start, end),
     }
   }
 

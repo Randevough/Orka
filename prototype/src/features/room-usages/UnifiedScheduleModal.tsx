@@ -63,11 +63,13 @@ function originChanges(origin: Origin, next: Omit<Origin, 'label'>) {
 
 export function UnifiedScheduleModal({
   initialMode = 'program',
+  prefill,
   onClose,
   onSaved,
   editUsage,
 }: {
   initialMode?: ScheduleMode
+  prefill?: { room: RoomId; date: string; start: string; end: string }
   editUsage?: RoomUsage
   onClose: () => void
   onSaved?: (summary: string) => void
@@ -91,10 +93,10 @@ export function UnifiedScheduleModal({
 
   // Pakai ruangan saja.
   const [purpose, setPurpose] = useState(origin?.purpose ?? '')
-  const [room, setRoom] = useState<RoomId>(origin?.room ?? 'rapat')
-  const [date, setDate] = useState(origin?.date ?? addDays(appToday(), 7))
-  const [start, setStart] = useState(origin?.start ?? '13:00')
-  const [end, setEnd] = useState(origin?.end ?? '15:00')
+  const [room, setRoom] = useState<RoomId>(origin?.room ?? prefill?.room ?? 'rapat')
+  const [date, setDate] = useState(origin?.date ?? prefill?.date ?? addDays(appToday(), 7))
+  const [start, setStart] = useState(origin?.start ?? prefill?.start ?? '13:00')
+  const [end, setEnd] = useState(origin?.end ?? prefill?.end ?? '15:00')
   const [linkedProgram, setLinkedProgram] = useState('none')
   const standaloneConflict = evaluateInlineConflict({
     room,
@@ -491,10 +493,6 @@ export function UnifiedScheduleModal({
             )}
             <InlineConflictBanner
               result={standaloneConflict}
-              showVerifiedContact
-              onContactPreview={(org) =>
-                showToast(`Kontak WhatsApp pengurus ${org} dibuka.`, 'info')
-              }
               onChangeSlot={() => document.getElementById('standalone-start')?.focus()}
             />
             <p className="field-help">

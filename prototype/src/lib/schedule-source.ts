@@ -132,6 +132,7 @@ export { roomNames }
 // Sesi proker ormawa lain dengan jam lengkap, dipakai untuk info irisan (tidak memblokir).
 export type OtherProgramSession = {
   programName: string
+  orgId: string
   orgName: string
   date: string
   start: string | null
@@ -141,6 +142,7 @@ export type OtherProgramSession = {
 export const otherProgramSessions: OtherProgramSession[] = [
   {
     programName: 'Forum kebangsaan',
+    orgId: 'bem',
     orgName: 'BEM',
     date: '2026-12-23',
     start: '09:00',
@@ -148,6 +150,7 @@ export const otherProgramSessions: OtherProgramSession[] = [
   },
   {
     programName: 'Pentas seni akhir tahun',
+    orgId: 'art',
     orgName: 'UKM Seni',
     date: '2026-12-23',
     start: '10:00',
@@ -187,4 +190,44 @@ export function executedBlockReason(when: string, now: Date): string | null {
   const endsAt = sessionEndsAt(when)
   if (!endsAt) return 'Tanggal sesi belum pasti'
   return Date.parse(endsAt) > now.getTime() ? 'Sesi belum selesai' : null
+}
+
+export const BOARD_START = '08:00'
+export const BOARD_END = '17:00'
+const MIN_FREE_MINUTES = 60
+
+export type FreeSlot = { start: string; end: string }
+
+function formatMinutes(total: number): string {
+  return `${String(Math.floor(total / 60)).padStart(2, '0')}:${String(total % 60).padStart(2, '0')}`
+}
+
+// Celah kosong (>= 1 jam) pada jam layanan untuk satu ruangan dan tanggal.
+// Ruangan yang ditutup seharian mengembalikan daftar kosong dan closed = true.
+export function freeSlotsFor(
+  room: RoomId,
+  date: string,
+  dayStart: string = BOARD_START,
+  dayEnd: string = BOARD_END,
+): { closed: boolean; slots: FreeSlot[] } {
+  const from = parseTimeToMinutes(dayStart) ?? 8 * 60
+  const to = parseTimeToMinutes(dayEnd) ?? 17 * 60
+  if (closureFor(room, date, from, to)) return { closed: true, slots: [] }
+
+  const busy = overlappingUsages(room, date, from, to)
+    .map((s) => [parseTimeToMinutes(s.start) ?? from, parseTimeToMinutes(s.end) ?? to] as const)
+    .sort((a, b) => a[0] - b[0])
+
+  const slots: FreeSlot[] = []
+  let cursor = from
+  for (const [start, end] of busy) {
+    if (start - cursor >= MIN_FREE_MINUTES) {
+      slots.push({ start: formatMinutes(cursor), end: formatMinutes(start) })
+    }
+    cursor = Math.max(cursor, end)
+  }
+  if (to - cursor >= MIN_FREE_MINUTES) {
+    slots.push({ start: formatMinutes(cursor), end: formatMinutes(to) })
+  }
+  return { closed: false, slots }
 }

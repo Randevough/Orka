@@ -1,18 +1,15 @@
 import { Button, Icon } from '../../components/ui'
+import { CoordinationLink } from '../../components/CoordinationLink'
 import type { InlineConflictResult } from './inlineConflict'
 
 // Dua varian: blokir (harus diubah) dan peringatan (tetap bisa disimpan). Hasil bebas hanya info.
 export function InlineConflictBanner({
   result,
-  showVerifiedContact,
-  onContactPreview,
   onChangeSlot,
   onDetachRoom,
   onRetry,
 }: {
   result: InlineConflictResult
-  showVerifiedContact: boolean
-  onContactPreview?: (orgName: string) => void
   onChangeSlot?: () => void
   onDetachRoom?: () => void
   onRetry?: () => void
@@ -47,14 +44,12 @@ export function InlineConflictBanner({
           {result.title}
         </strong>
         <p>{result.detail}</p>
-        {showVerifiedContact && result.waContactLabel && result.orgName && (
-          <button
-            type="button"
-            className="wa-inline-link"
-            onClick={() => onContactPreview?.(result.orgName!)}
-          >
-            {result.waContactLabel}
-          </button>
+        {result.orgId && result.orgName && result.waMessage && (
+          <CoordinationLink
+            orgId={result.orgId}
+            orgName={result.orgName}
+            message={result.waMessage}
+          />
         )}
         {(variant === 'blocker' && (onChangeSlot || onDetachRoom)) || result.kind === 'error' ? (
           <div className="inline-conflict-actions">

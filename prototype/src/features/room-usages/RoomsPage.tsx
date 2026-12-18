@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { useNavigate } from 'react-router'
+import { useNavigate, useSearchParams } from 'react-router'
 import { Badge, Button, Icon } from '../../components/ui'
 import { Select } from '../../components/Select'
 import type { SelectOption } from '../../components/Select'
@@ -7,10 +7,20 @@ import { OrgLogo } from '../../components/Organizations'
 import { organizations } from '../../components/organizations-data'
 import { roomStatus } from '../../fixtures'
 import { roomNames } from '../../room-fixtures'
-import { hasClosureInWeek, usagesForWeek } from '../../lib/schedule-source'
+import { freeSlotsFor, hasClosureInWeek, usagesForWeek } from '../../lib/schedule-source'
+import type { FreeSlot, RoomId } from '../../lib/schedule-source'
+import { ShareMenu } from '../../components/ShareMenu'
+import { pickParam, withParams } from '../../lib/url-state.ts'
 import type { RoomUsage } from '../../room-fixtures'
 import { archiveRoomUsages } from '../../archive-fixtures'
-import { addDays, appToday, formatWeekLabel, weekStartOf } from '../../lib/clock'
+import {
+  addDays,
+  appToday,
+  formatShortDate,
+  formatWeekLabel,
+  isoWeekday,
+  weekStartOf,
+} from '../../lib/clock'
 import { UsageDetail } from './UsageDetail'
 import { useAccess } from '../../app/access-context'
 import { UnifiedScheduleModal } from './UnifiedScheduleModal'
@@ -21,9 +31,18 @@ const periodOptions: SelectOption[] = [
 ]
 
 const thisWeekStart = weekStartOf(appToday())
-const weekOptions: SelectOption[] = [
-  { value: 'week1', label: formatWeekLabel(thisWeekStart), description: 'Minggu ini' },
-  { value: 'week2', label: formatWeekLabel(addDays(thisWeekStart, 7)) },
+const weekOptions: (SelectOption & { param: string })[] = [
+  {
+    value: thisWeekStart,
+    param: thisWeekStart,
+    label: formatWeekLabel(thisWeekStart),
+    description: 'Minggu ini',
+  },
+  {
+    value: addDays(thisWeekStart, 7),
+    param: addDays(thisWeekStart, 7),
+    label: formatWeekLabel(addDays(thisWeekStart, 7)),
+  },
 ]
 
 const orgOptions: SelectOption[] = [
@@ -45,15 +64,39 @@ function groupByDay(list: RoomUsage[]): { day: string; usages: RoomUsage[] }[] {
 export default function RoomsPage() {
   const navigate = useNavigate()
   const { account, period, setPeriod } = useAccess()
-  const [week, setWeek] = useState('week1')
-  const [room, setRoom] = useState('all')
-  const [org, setOrg] = useState('all')
+  const [searchParams, setSearchParams] = useSearchParams()
+  // Minggu, ruangan, dan ormawa hidup di URL; nilai tak dikenal kembali ke bawaan.
+  const week = pickParam(
+    searchParams.get('minggu'),
+    weekOptions.map((opt) => opt.param),
+    weekOptions[0].param,
+  )
+  const room = pickParam(searchParams.get('ruangan'), ['all', 'aula', 'rapat'] as const, 'all')
+  const org = pickParam(searchParams.get('ormawa'), ['all', 'hima'] as const, 'all')
+  const updateParams = (updates: Record<string, string | null>) =>
+    setSearchParams(
+      withParams(searchParams, updates, {
+        minggu: weekOptions[0].param,
+        ruangan: 'all',
+        ormawa: 'all',
+      }),
+      { replace: true },
+    )
+  const setWeek = (value: string) => updateParams({ minggu: value })
+  const setRoom = (value: string) => updateParams({ ruangan: value })
+  const setOrg = (value: string) => updateParams({ ormawa: value })
+  const [prefill, setPrefill] = useState<{
+    room: RoomId
+    date: string
+    start: string
+    end: string
+  } | null>(null)
   const [detail, setDetail] = useState<RoomUsage | null>(null)
   const [addOpen, setAddOpen] = useState(false)
 
   const isArchive = period === '2025/2026'
   const signedIn = account !== 'public'
-  const selectedWeekStart = week === 'week2' ? addDays(thisWeekStart, 7) : thisWeekStart
+  const selectedWeekStart = week
   const weekIndex = Math.max(
     0,
     weekOptions.findIndex((opt) => opt.value === week),
@@ -99,6 +142,7 @@ export default function RoomsPage() {
             {isArchive && <Badge>Arsip (hanya baca)</Badge>}
           </div>
           <div className="manage-header-actions">
+            <ShareMenu summary={`Pemakaian ruangan ${formatWeekLabel(selectedWeekStart)}`} />
             {signedIn && !isArchive ? (
               <Button variant="primary" onClick={() => setAddOpen(true)}>
                 <Icon name="plus" />
@@ -148,11 +192,11 @@ export default function RoomsPage() {
                     <Icon name="arrow" />
                   </button>
                 </div>
-                {week !== 'week1' && (
+                {week !== weekOptions[0].value && (
                   <Button
                     variant="ghost"
                     className="week-jump-btn"
-                    onClick={() => setWeek('week1')}
+                    onClick={() => setWeek(weekOptions[0].value)}
                   >
                     Minggu ini
                   </Button>
@@ -188,8 +232,7 @@ export default function RoomsPage() {
                 variant="ghost"
                 className="reset-filter"
                 onClick={() => {
-                  setRoom('all')
-                  setOrg('all')
+                  updateParams({ ruangan: null, ormawa: null })
                 }}
               >
                 Reset
@@ -208,6 +251,15 @@ export default function RoomsPage() {
               informasi perawatan kampus; pengajuan baru pada rentang ini diblokir.
             </p>
           </div>
+        )}
+
+        {!isArchive && (
+          <AvailabilityBoard
+            weekStart={selectedWeekStart}
+            room={room}
+            canBook={account === 'active'}
+            onPick={setPrefill}
+          />
         )}
 
         <div className="rooms-canvas-header">
@@ -275,6 +327,92 @@ export default function RoomsPage() {
       {detail && <UsageDetail usage={detail} archive={isArchive} onClose={() => setDetail(null)} />}
 
       {addOpen && <UnifiedScheduleModal initialMode="room" onClose={() => setAddOpen(false)} />}
+
+      {prefill && (
+        <UnifiedScheduleModal
+          initialMode="room"
+          prefill={prefill}
+          onClose={() => setPrefill(null)}
+        />
+      )}
     </div>
+  )
+}
+
+const DAY_SHORT = ['Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab', 'Min']
+const ROOM_IDS: RoomId[] = ['aula', 'rapat']
+
+function dotted(time: string): string {
+  return time.replace(':', '.')
+}
+
+function AvailabilityBoard({
+  weekStart,
+  room,
+  canBook,
+  onPick,
+}: {
+  weekStart: string
+  room: string
+  canBook: boolean
+  onPick: (slot: { room: RoomId; date: string; start: string; end: string }) => void
+}) {
+  const today = appToday()
+  const days = Array.from({ length: 7 }, (_, i) => addDays(weekStart, i)).filter((d) => d >= today)
+  const rooms = ROOM_IDS.filter((id) => room === 'all' || room === id)
+
+  return (
+    <section className="room-board" aria-label="Papan ruangan">
+      <h2>Papan ruangan</h2>
+      <p className="room-board-note">
+        Jam kosong 08.00–17.00 menurut catatan di sini, bukan jaminan.{' '}
+        {canBook
+          ? 'Ketuk jam kosong untuk mengisi form jadwal.'
+          : 'Masuk sebagai pengurus untuk memesan dari papan ini.'}
+      </p>
+      {days.length === 0 && <p className="week-empty">Minggu ini sudah lewat.</p>}
+      {days.map((date) => (
+        <div className="room-board-day" key={date}>
+          <h3>
+            {DAY_SHORT[isoWeekday(date) - 1]}, {formatShortDate(date)}
+          </h3>
+          {rooms.map((id) => {
+            const { closed, slots } = freeSlotsFor(id, date)
+            return (
+              <div className="room-board-row" key={id}>
+                <span className="room-board-room">{roomNames[id]}</span>
+                <span className="room-board-slots">
+                  {closed ? (
+                    <span className="room-board-closed">Ditutup</span>
+                  ) : slots.length === 0 ? (
+                    <span className="room-board-closed">Penuh</span>
+                  ) : (
+                    slots.map((slot: FreeSlot) =>
+                      canBook ? (
+                        <button
+                          type="button"
+                          className="room-board-slot"
+                          key={slot.start}
+                          aria-label={`Jam kosong ${roomNames[id]} ${formatShortDate(date)} ${dotted(slot.start)}–${dotted(slot.end)}. Isi form jadwal.`}
+                          onClick={() =>
+                            onPick({ room: id, date, start: slot.start, end: slot.end })
+                          }
+                        >
+                          {dotted(slot.start)}–{dotted(slot.end)}
+                        </button>
+                      ) : (
+                        <span className="room-board-slot room-board-slot--static" key={slot.start}>
+                          {dotted(slot.start)}–{dotted(slot.end)}
+                        </span>
+                      ),
+                    )
+                  )}
+                </span>
+              </div>
+            )
+          })}
+        </div>
+      ))}
+    </section>
   )
 }

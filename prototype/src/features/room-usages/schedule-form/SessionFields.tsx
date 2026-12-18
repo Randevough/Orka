@@ -1,7 +1,7 @@
 import { useRef, useState } from 'react'
 import { Select } from '../../../components/Select'
 import { roomNames } from '../../../room-fixtures'
-import { useToast } from '../../../lib/toast-context'
+import { CoordinationLink } from '../../../components/CoordinationLink'
 import { InlineConflictBanner } from '../InlineConflictBanner'
 import { overlapInfo, roomConflict, timeSummary } from './formState'
 import type { RoomId, SessionForm } from './formState'
@@ -20,7 +20,6 @@ export function SessionFields({
   label: string
   onPatch: (patch: Partial<SessionForm>) => void
 }) {
-  const { showToast } = useToast()
   const [, setRetry] = useState(0)
   const slotRef = useRef<HTMLDivElement>(null)
   const idp = `session-${session.id}`
@@ -96,10 +95,17 @@ export function SessionFields({
       )}
       {summary && <p className="field-help time-summary">{summary}</p>}
       {overlaps.map((o) => (
-        <p className="field-help overlap-info" role="status" key={o.programName}>
-          Beririsan dengan {o.programName} ({o.orgName}) {o.start?.replace(':', '.')}–
-          {o.end?.replace(':', '.')} WIB. Tetap bisa disimpan.
-        </p>
+        <div key={o.programName}>
+          <p className="field-help overlap-info" role="status">
+            Beririsan dengan {o.programName} ({o.orgName}) {o.start?.replace(':', '.')}–
+            {o.end?.replace(':', '.')} WIB. Tetap bisa disimpan.
+          </p>
+          <CoordinationLink
+            orgId={o.orgId}
+            orgName={o.orgName}
+            message={`Halo pengurus ${o.orgName}, kami dari Hima A. Sesi kami pada ${session.date} pukul ${session.startTime.replace(':', '.')}–${session.endTime.replace(':', '.')} WIB beririsan dengan ${o.programName}. Boleh kita koordinasikan?`}
+          />
+        </div>
       ))}
 
       {session.showRoom && session.precision === 'date' && (
@@ -141,10 +147,6 @@ export function SessionFields({
           {conflict && (
             <InlineConflictBanner
               result={conflict}
-              showVerifiedContact
-              onContactPreview={(org) =>
-                showToast(`Kontak WhatsApp pengurus ${org} dibuka.`, 'info')
-              }
               onChangeSlot={() =>
                 slotRef.current?.querySelector<HTMLInputElement>('input[type="time"]')?.focus()
               }
