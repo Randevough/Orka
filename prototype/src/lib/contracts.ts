@@ -126,3 +126,130 @@ export type Result<T> =
       fieldErrors?: Record<string, string>
       slotCheck?: SlotCheck
     }
+
+// Cek rutin kampus dan Konfirmasi semua.
+export type RoutineCampusCheck = {
+  weekday: 1 | 2 | 3 | 4 | 5 | 6 | 7 // Senin = 1 … Minggu = 7
+  localTime: string // HH:mm WIB
+}
+
+export type PilotSettings = {
+  routineCampusCheck: RoutineCampusCheck | null
+}
+
+export const CAMPUS_TIME_ZONE = 'Asia/Jakarta'
+export const ROUTINE_CHECK_PLACEHOLDER: RoutineCampusCheck = { weekday: 1, localTime: '09:00' }
+
+export type ConfirmAllOffer = {
+  nextCheckAt: Instant | null
+  items: (UsageTarget & { expiresAt: Instant })[]
+}
+
+export type ConfirmAllInput = Mutation & { items: UsageTarget[] }
+export type ConfirmAllResult = Result<{ items: ConfirmationItem[] }>
+
+// Laporan izin bentrok.
+export type PermitReport = {
+  reportId: Id
+  usageId: Id
+  orgId: Id
+  slot: Slot
+  claimedStatus: 'approved'
+  reportedByAccountId: Id
+  reportedAt: Instant
+}
+
+type PermitConflictBase = {
+  conflictId: Id
+  reports: readonly [PermitReport, PermitReport]
+}
+
+export type PermitClarification = {
+  clarificationId: Id
+  reportId: Id
+  byAccountId: Id
+  recordedAt: Instant
+  text: string
+}
+
+export type PermitDisputeResolution = {
+  acceptedReportId: Id
+  reason: string
+  resolvedByAccountId: Id
+  resolvedAt: Instant
+  auditId: Id
+}
+
+type PermitDisputeBase = PermitConflictBase & {
+  kind: 'dispute'
+  openedAt: Instant
+  version: Version
+  clarifications: readonly PermitClarification[]
+}
+
+export type PermitDispute = PermitDisputeBase &
+  ({ state: 'open' } | { state: 'resolved'; resolution: PermitDisputeResolution })
+
+export type HistoricalPermitConflict = PermitConflictBase & {
+  kind: 'historical_conflict'
+  recordedAt: Instant
+}
+
+export type PermitConflict = PermitDispute | HistoricalPermitConflict
+
+export type ResolvePermitDisputeInput = Mutation & {
+  conflictId: Id
+  expectedVersion: Version
+  acceptedReportId: Id
+  reason: string
+}
+
+export type ResolvePermitDisputeResult = Result<{
+  dispute: Extract<PermitDispute, { state: 'resolved' }>
+  usages: UsageState[]
+}>
+
+export type PermitStatusUpdate =
+  | { outcome: 'updated'; usage: UsageState }
+  | { outcome: 'held_for_review'; usage: UsageState; conflict: PermitDispute }
+  | { outcome: 'recorded_in_history'; conflict: HistoricalPermitConflict }
+
+// Peran dan akses.
+export type Role = 'pengurus' | 'admin'
+
+export type AccessState =
+  | { status: 'public' }
+  | { status: 'unverified' | 'revoked'; accountId: Id }
+  | { status: 'active'; role: 'pengurus'; accountId: Id; orgId: Id }
+  | { status: 'active'; role: 'admin'; accountId: Id }
+
+export type AccountPreview = 'public' | 'active' | 'unverified' | 'revoked' | 'admin'
+
+// Kontak WhatsApp (hanya untuk Pengurus terverifikasi).
+export type WhatsAppContact = { whatsappUrl?: string }
+
+export type PublicSlotCheck = {
+  warnings: Omit<SlotCheck['warnings'][number], 'whatsappUrl'>[]
+  blockers: (
+    | Omit<Extract<SlotCheck['blockers'][number], { reason: 'approved' }>, 'whatsappUrl'>
+    | Extract<SlotCheck['blockers'][number], { reason: 'closed' }>
+  )[]
+}
+
+export type ProgramOverlapItem = Pick<Slot, 'startsAt' | 'endsAt'> & {
+  programId: Id
+  programName: string
+  orgName: string
+} & WhatsAppContact
+
+export type WhatsAppContactFixture = {
+  orgId: Id
+  phoneDigits: string
+  consent: boolean
+}
+
+export const WHATSAPP_CONTACT_FIXTURES: readonly WhatsAppContactFixture[] = [
+  { orgId: 'bem', phoneDigits: '12025550101', consent: true },
+  { orgId: 'hima', phoneDigits: '12025550102', consent: true },
+  { orgId: 'art', phoneDigits: '12025550103', consent: false },
+]

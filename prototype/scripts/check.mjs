@@ -153,27 +153,23 @@ for (const match of revisionCss.matchAll(/\.org-(blue|violet|rose|ochre|teal)\s*
   console.log(`Ormawa ${match[1]}: ${ratio.toFixed(2)}:1`)
 }
 
-// Dataset ruangan dipilih statis; pastikan filter tidak menampilkan catatan yang salah.
-const { usageExamples, roomViews } = await import('../src/room-fixtures.ts')
+// Satu sumber jadwal: setiap catatan terbaca dari tanggal dan jam yang sama.
+const { usageExamples } = await import('../src/room-fixtures.ts')
+const { allScheduled, usagesForWeek } = await import('../src/lib/schedule-source.ts')
 assert.equal(new Set(usageExamples.map((item) => item.id)).size, usageExamples.length)
 assert.deepEqual(
   new Set(usageExamples.map((item) => item.status)),
   new Set(['planned', 'pending', 'approved', 'rejected', 'cancelled']),
 )
-for (const [key, indices] of Object.entries(roomViews)) {
-  const [week, room, org] = key.split(':')
-  assert.equal(new Set(indices).size, indices.length)
-  for (const index of indices) {
-    const item = usageExamples[index]
-    assert.ok(item, `Catatan tersedia: ${key}/${index}`)
+assert.equal(allScheduled().length, usageExamples.length, 'Tanggal dan jam setiap catatan terbaca')
+for (const room of ['all', 'aula', 'rapat']) {
+  for (const item of usagesForWeek('2026-12-14', room, 'all')) {
     if (room !== 'all') assert.equal(item.room, room)
-    if (org !== 'all') assert.equal(item.org, org)
-    assert.equal(index < 5, week === 'week1', 'Rentang contoh tidak bercampur')
   }
 }
 assert.ok(usageExamples.some((item) => item.adjustment && item.status === 'approved'))
 assert.ok(usageExamples.some((item) => item.dispute && item.status === 'pending'))
-console.log('Lulus: cakupan status dan konsistensi dataset/filter ruangan statis.')
+console.log('Lulus: cakupan status dan konsistensi jadwal ruangan dari satu sumber.')
 
 // Vérifikasi hubungan fixture tampilan PIC; bukan bukti penegakan hak akses.
 const { managedPrograms, managedUsages } = await import('../src/manage-fixtures.ts')

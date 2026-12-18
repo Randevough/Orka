@@ -6,7 +6,8 @@ import type { SelectOption } from '../../components/Select'
 import { OrgLogo } from '../../components/Organizations'
 import { organizations } from '../../components/organizations-data'
 import { roomStatus } from '../../fixtures'
-import { roomNames, roomViews, usageExamples } from '../../room-fixtures'
+import { roomNames } from '../../room-fixtures'
+import { hasClosureInWeek, usagesForWeek } from '../../lib/schedule-source'
 import type { RoomUsage } from '../../room-fixtures'
 import { archiveRoomUsages } from '../../archive-fixtures'
 import { addDays, appToday, formatWeekLabel, weekStartOf } from '../../lib/clock'
@@ -52,6 +53,7 @@ export default function RoomsPage() {
 
   const isArchive = period === '2025/2026'
   const signedIn = account !== 'public'
+  const selectedWeekStart = week === 'week2' ? addDays(thisWeekStart, 7) : thisWeekStart
   const weekIndex = Math.max(
     0,
     weekOptions.findIndex((opt) => opt.value === week),
@@ -62,7 +64,8 @@ export default function RoomsPage() {
     {
       value: 'aula',
       label: roomNames.aula,
-      statusBadge: !isArchive && week === 'week1' ? 'Ditutup 18–20 Des' : undefined,
+      statusBadge:
+        !isArchive && hasClosureInWeek(selectedWeekStart, 'aula') ? 'Ditutup 18–20 Des' : undefined,
     },
     { value: 'rapat', label: roomNames.rapat },
   ]
@@ -71,11 +74,11 @@ export default function RoomsPage() {
     ? archiveRoomUsages.filter(
         (u) => (room === 'all' || u.room === room) && (org === 'all' || u.org === org),
       )
-    : (roomViews[`${week}:${room}:${org}`] ?? []).map((index) => usageExamples[index])
+    : usagesForWeek(selectedWeekStart, room, org)
 
   const grouped = groupByDay(items)
   const hasFilter = room !== 'all' || org !== 'all'
-  const showClosureBanner = !isArchive && (room === 'all' || room === 'aula') && week === 'week1'
+  const showClosureBanner = !isArchive && hasClosureInWeek(selectedWeekStart, room)
 
   return (
     <div className="rooms-workspace">

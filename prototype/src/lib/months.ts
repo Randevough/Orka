@@ -1,4 +1,4 @@
-import { months } from '../fixtures'
+import { months } from '../fixtures.ts'
 
 export type MonthRouteInfo = {
   param: string

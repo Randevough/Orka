@@ -76,3 +76,24 @@ export function formatWeekLabel(weekStart: string): string {
   if (sy === ey) return `${sd} ${MONTHS_SHORT[sm - 1]}–${ed} ${MONTHS_SHORT[em - 1]} ${ey}`
   return `${sd} ${MONTHS_SHORT[sm - 1]} ${sy}–${ed} ${MONTHS_SHORT[em - 1]} ${ey}`
 }
+
+export function instantFromMs(ms: number): string {
+  return new Date(ms).toISOString()
+}
+
+// Tanggal-jam WIB dari sebuah instan: hari (0 = Minggu), tanggal, bulan (0-11), jam, menit.
+export function wibParts(instant: string) {
+  const shifted = new Date(Date.parse(instant) + WIB_OFFSET_MS)
+  return {
+    weekday: shifted.getUTCDay(),
+    day: shifted.getUTCDate(),
+    month: shifted.getUTCMonth(),
+    hh: String(shifted.getUTCHours()).padStart(2, '0'),
+    mm: String(shifted.getUTCMinutes()).padStart(2, '0'),
+  }
+}
+
+// Hari dalam seminggu dengan Senin = 1 … Minggu = 7.
+export function isoWeekday(isoDate: string): number {
+  return ((new Date(`${isoDate}T00:00:00Z`).getUTCDay() + 6) % 7) + 1
+}

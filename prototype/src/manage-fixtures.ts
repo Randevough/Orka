@@ -2,7 +2,7 @@ import { reviewPrograms } from './timeline-scenarios.ts'
 import { usageExamples } from './room-fixtures.ts'
 import type { RoomUsage } from './room-fixtures.ts'
 
-export type AccountPreview = 'public' | 'active' | 'unverified' | 'revoked' | 'admin'
+export type { AccountPreview } from './lib/contracts.ts'
 export const managedPrograms = [
   { program: reviewPrograms.closure, editable: true },
   { program: reviewPrograms.revised, editable: true },
