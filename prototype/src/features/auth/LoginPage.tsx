@@ -19,7 +19,7 @@ export default function LoginPage() {
         onContinue={(access) => {
           setAccount(access)
           withViewTransition(() => {
-            if (access === 'bem') navigate('/admin')
+            if (access === 'admin') navigate('/admin')
             else navigate('/kelola')
           })
         }}

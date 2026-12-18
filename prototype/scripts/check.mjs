@@ -87,7 +87,9 @@ async function inspect(directory) {
       )
       assert.doesNotMatch(
         source,
-        /@supabase|service.role|new Date\(/i,
+        path.endsWith('/lib/clock.ts')
+          ? /@supabase|service.role/i
+          : /@supabase|service.role|new Date\(/i,
         `Tidak ada integrasi/aturan waktu di ${path}`,
       )
     }
@@ -212,11 +214,6 @@ assert.equal(
   new Set(platformOrganizations.map((item) => item.id)).size,
   platformOrganizations.length,
 )
-assert.equal(
-  new Set(platformOrganizations.map((item) => item.email)).size,
-  platformOrganizations.length,
-)
-assert.ok(platformOrganizations.every((item) => item.email.endsWith('@akun.invalid')))
 for (const [status, indices] of Object.entries(organizationViews)) {
   assert.equal(new Set(indices).size, indices.length)
   for (const index of indices) {

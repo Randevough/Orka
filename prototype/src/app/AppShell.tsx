@@ -71,7 +71,7 @@ export function AppShell() {
                 </>
               )}
             </NavLink>
-            {account !== 'public' && account !== 'bem' && (
+            {account !== 'public' && account !== 'admin' && (
               <NavLink
                 to="/kelola"
                 className={({ isActive }) => `nav-link ${isActive ? 'nav-link--active' : ''}`}
@@ -92,7 +92,7 @@ export function AppShell() {
                 )}
               </NavLink>
             )}
-            {account === 'bem' && (
+            {account === 'admin' && (
               <NavLink
                 to="/admin"
                 className={({ isActive }) => `nav-link ${isActive ? 'nav-link--active' : ''}`}
@@ -100,7 +100,7 @@ export function AppShell() {
                 {({ isActive }) => (
                   <>
                     <Icon name="settings" />
-                    Kelola platform
+                    Admin
                     {isActive && (
                       <motion.span
                         layoutId="main-nav-indicator"

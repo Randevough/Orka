@@ -32,7 +32,7 @@ const periodOptions = [
 
 export default function ManagePage() {
   const navigate = useNavigate()
-  const { account, setAccount, period, setPeriod, fallbackLogos } = useAccess()
+  const { account, setAccount, period, setPeriod } = useAccess()
   const { showToast } = useToast()
 
   const [viewMode, setViewMode] = useState<ViewMode>('agenda')
@@ -49,7 +49,7 @@ export default function ManagePage() {
   const [securityOpen, setSecurityOpen] = useState(false)
   const [confirmRevoke, setConfirmRevoke] = useState(false)
 
-  // Presentation state lokal (D-39)
+  // Presentation state lokal
   const [statusMap, setStatusMap] = useState<Record<string, RoomUsage['status']>>(() =>
     Object.fromEntries(managedUsages.map((m) => [m.usage.id, m.usage.status])),
   )
@@ -60,6 +60,10 @@ export default function ManagePage() {
     return <Navigate to="/masuk" replace />
   }
 
+  if (account === 'admin') {
+    return <Navigate to="/admin" replace />
+  }
+
   if (account === 'unverified' || account === 'revoked') {
     return (
       <section className="not-found-page" aria-labelledby="access-state-title">
@@ -67,12 +71,14 @@ export default function ManagePage() {
           <Icon name="shield" />
         </span>
         <h1 id="access-state-title">
-          {account === 'unverified' ? 'Verifikasi BEM diperlukan' : 'Akses pengelolaan dicabut'}
+          {account === 'unverified'
+            ? 'Menunggu verifikasi Admin utama'
+            : 'Akses pengelolaan dicabut'}
         </h1>
         <p>
           {account === 'unverified'
-            ? 'Akun Google resmi ormawa belum diverifikasi oleh pengelola BEM. Kalender dan pemakaian ruangan publik tetap dapat diakses.'
-            : 'Akses akun resmi ini telah dicabut oleh BEM. Hubungi BEM untuk klarifikasi atau serah terima akses.'}
+            ? 'Akun Google resmi ormawa belum diverifikasi oleh Admin utama. Kalender dan pemakaian ruangan publik tetap dapat diakses.'
+            : 'Akses akun resmi ini telah dicabut oleh Admin utama. Hubungi Admin utama untuk klarifikasi atau serah terima akses.'}
         </p>
         <Button variant="primary" onClick={() => withViewTransition(() => navigate('/kalender'))}>
           Lihat kalender publik
@@ -126,7 +132,6 @@ export default function ManagePage() {
   }
 
   const handleInlineStatusChange = (usage: RoomUsage, nextStatus: RoomUsage['status']) => {
-    // Skenario bentrok approved: r2 sedang dalam konflik dengan BEM
     if (nextStatus === 'approved' && usage.dispute) {
       setDisputeUsage(usage)
       return
@@ -144,10 +149,10 @@ export default function ManagePage() {
         <div>
           <h1 id="manage-page-title">Jadwal Ormawaku</h1>
           <div className="manage-identity" style={{ marginTop: 14 }}>
-            <OrgLogo id="hima" forceFallback={fallbackLogos} />
+            <OrgLogo id="hima" />
             <div>
-              <strong>Hima A Contoh</strong>
-              <span>Akun resmi ormawa terverifikasi · hima-a@akun.invalid</span>
+              <strong>Hima A</strong>
+              <span>Akun Google resmi · terverifikasi</span>
             </div>
             {isArchive && <Badge>Arsip · hanya baca</Badge>}
           </div>
@@ -155,7 +160,7 @@ export default function ManagePage() {
         <div className="manage-header-actions">
           <Button onClick={() => setSecurityOpen(true)}>
             <Icon name="shield" />
-            Keamanan akses
+            Serah terima pengurus
           </Button>
           {!isArchive && (
             <Button variant="primary" onClick={() => setAddModalMode('program')}>
@@ -283,15 +288,15 @@ export default function ManagePage() {
                   ? 'Kalender Bulanan · Arsip 2025 / 2026'
                   : 'Arsip Jadwal Ormawa 2025 / 2026'
                 : viewMode === 'calendar' && filter !== 'history'
-                  ? 'Kalender Bulanan · Hima A Contoh'
+                  ? 'Kalender Bulanan · Hima A'
                   : filter === 'history'
-                    ? 'Riwayat akun resmi Hima A Contoh'
-                    : 'Daftar Agenda kronologis'}
+                    ? 'Riwayat akun resmi Hima A'
+                    : 'Daftar agenda'}
             </h2>
             <p>
               {isArchive
-                ? 'Periode lampau otomatis hanya baca. Hubungi BEM bila diperlukan koreksi arsip ber-audit.'
-                : 'Klik proker untuk membuka detail & editor 1 pintu, atau perbarui status ruangan langsung di baris.'}
+                ? 'Periode lampau otomatis hanya baca. Hubungi Admin utama bila diperlukan koreksi arsip ber-audit.'
+                : 'Pilih proker untuk membuka detail dan mengubahnya, atau perbarui status ruangan langsung di baris.'}
             </p>
           </div>
           {isArchive && <Badge>Arsip · hanya baca</Badge>}
@@ -401,7 +406,7 @@ export default function ManagePage() {
                     </div>
                     <strong className="agenda-card-title">{program.name}</strong>
                     <div className="agenda-unified-meta">
-                      <OrgStack ids={program.orgIds} fallback={fallbackLogos} />
+                      <OrgStack ids={program.orgIds} />
                       <span>{program.orgIds.map((id) => organizations[id].name).join(' + ')}</span>
                       <span>·</span>
                       <span>{program.occurrences.length} sesi</span>
@@ -614,12 +619,12 @@ export default function ManagePage() {
                 <strong>Persetujuan kedua ditahan otomatis</strong>
                 <p>
                   Slot {roomNames[disputeUsage.room]} · {disputeUsage.date} ({disputeUsage.time}{' '}
-                  WIB) sudah memiliki catatan izin disetujui milik BEM Contoh.
+                  WIB) sudah memiliki catatan izin disetujui milik ormawa lain.
                 </p>
               </div>
             </div>
             <p className="field-help">
-              Status sebelumnya dipertahankan dan catatan masuk antrean peninjauan BEM untuk
+              Status sebelumnya dipertahankan dan catatan masuk antrean peninjauan Admin utama untuk
               klarifikasi jalur resmi kampus.
             </p>
           </div>
@@ -628,9 +633,7 @@ export default function ManagePage() {
 
       {securityOpen && (
         <Dialog
-          title={
-            confirmRevoke ? 'Konfirmasi akhiri semua sesi aktif' : 'Keamanan akses & serah terima'
-          }
+          title={confirmRevoke ? 'Konfirmasi keluarkan semua perangkat' : 'Serah terima pengurus'}
           focusKey={confirmRevoke ? 'confirm' : 'info'}
           onClose={() => {
             setSecurityOpen(false)
@@ -641,7 +644,7 @@ export default function ManagePage() {
               <>
                 <Button onClick={() => setSecurityOpen(false)}>Tutup</Button>
                 <Button variant="danger" onClick={() => setConfirmRevoke(true)}>
-                  Akhiri semua sesi aktif
+                  Keluarkan semua perangkat
                 </Button>
               </>
             ) : (
@@ -660,7 +663,7 @@ export default function ManagePage() {
                     withViewTransition(() => navigate('/masuk'))
                   }}
                 >
-                  Ya, akhiri semua sesi sekarang
+                  Ya, keluarkan semua perangkat
                 </Button>
               </>
             )

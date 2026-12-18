@@ -4,7 +4,7 @@ import { Select } from '../components/Select'
 import type { AccountPreview } from '../manage-fixtures'
 
 const choices = [
-  { value: 'bem', label: 'Pengelola platform BEM' },
+  { value: 'admin', label: 'Admin utama' },
   { value: 'active', label: 'Akun ormawa aktif' },
   { value: 'unverified', label: 'Belum diverifikasi' },
   { value: 'revoked', label: 'Akses dicabut' },
@@ -12,21 +12,21 @@ const choices = [
   { value: 'cancelled', label: 'Login dibatalkan' },
 ]
 const messages: Record<string, { title: string; text: string }> = {
-  bem: {
-    title: 'Pengelola BEM Contoh',
-    text: 'Contoh akun dengan hak pengelola platform yang terpisah dari akun PIC ormawa.',
+  admin: {
+    title: 'Admin utama',
+    text: 'Akun dengan hak Admin utama, terpisah dari akun pengurus ormawa.',
   },
   active: {
-    title: 'Hima A Contoh',
-    text: 'Akun resmi ormawa telah diverifikasi BEM. Buka ruang pengelolaan untuk melihat rencana milik ormawa.',
+    title: 'Hima A',
+    text: 'Akun resmi ormawa telah diverifikasi Admin utama. Buka ruang pengelolaan untuk melihat rencana milik ormawa.',
   },
   unverified: {
-    title: 'Verifikasi BEM diperlukan',
-    text: 'Akun belum memiliki akses pengelolaan. Hubungi BEM untuk memverifikasi akun Google resmi ormawa.',
+    title: 'Menunggu verifikasi Admin utama',
+    text: 'Akun belum memiliki akses pengelolaan. Hubungi Admin utama untuk memverifikasi akun Google resmi ormawa.',
   },
   revoked: {
     title: 'Akses pengelolaan dicabut',
-    text: 'Hubungi BEM untuk memeriksa status akun resmi. Kalender dan pemakaian publik tetap dapat dilihat.',
+    text: 'Hubungi Admin utama untuk memeriksa status akun resmi. Kalender dan pemakaian publik tetap dapat dilihat.',
   },
   failed: {
     title: 'Belum berhasil masuk',
@@ -58,14 +58,17 @@ export function LoginPreview({
       <p>
         Gunakan akun Google resmi ormawa.
         <br />
-        Akses pengelolaan diverifikasi oleh BEM.
+        Akses pengelolaan diverifikasi oleh Admin utama.
       </p>
-      <Button variant="primary" onClick={() => setAttempted(true)}>
+      <Button
+        variant="primary"
+        onClick={() => (devEnabled ? setAttempted(true) : onContinue('active'))}
+      >
         {attempted && (choice === 'failed' || choice === 'cancelled')
           ? 'Coba masuk lagi'
           : 'Masuk dengan Google'}
       </Button>
-      {attempted && (
+      {devEnabled && attempted && (
         <div className="feedback-panel" role="status">
           <Icon name="info" />
           <span>
@@ -74,10 +77,10 @@ export function LoginPreview({
           </span>
         </div>
       )}
-      {attempted && choice !== 'failed' && choice !== 'cancelled' && (
+      {devEnabled && attempted && choice !== 'failed' && choice !== 'cancelled' && (
         <Button onClick={() => onContinue(choice as AccountPreview)}>
-          {choice === 'bem'
-            ? 'Buka kelola platform'
+          {choice === 'admin'
+            ? 'Buka halaman Admin'
             : choice === 'active'
               ? 'Buka kelola ormawa'
               : 'Lihat status akses'}

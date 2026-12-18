@@ -12,7 +12,7 @@ export function RoomCoordination({
   onClearedAdjustment,
   showDevTools,
 }: {
-  role: 'bem' | 'pic'
+  role: 'admin' | 'pic'
   onClose: () => void
   onProgram: (p: ProgramDetail) => void
   onClearedAdjustment?: () => void
@@ -29,7 +29,7 @@ export function RoomCoordination({
   return (
     <Dialog
       title={
-        role === 'bem'
+        role === 'admin'
           ? screen === 'impact'
             ? 'Pemakaian terdampak'
             : screen === 'done'
@@ -41,8 +41,8 @@ export function RoomCoordination({
       onClose={onClose}
     >
       <div className="room-coordination">
-        <span className="section-kicker">{role === 'bem' ? 'Pengelola BEM' : 'Hima A Contoh'}</span>
-        {role === 'bem' && screen === 'form' && (
+        <span className="section-kicker">{role === 'admin' ? 'Admin utama' : 'Hima A'}</span>
+        {role === 'admin' && screen === 'form' && (
           <>
             <p className="muted-copy">
               Catat informasi dari kampus agar pemakaian terdampak bisa ditindaklanjuti.
@@ -54,42 +54,42 @@ export function RoomCoordination({
                 label="Ruangan tidak tersedia"
                 value={room}
                 onChange={setRoom}
-                options={[{ value: 'aula', label: 'Aula Contoh' }]}
+                options={[{ value: 'aula', label: 'Aula' }]}
               />
             </div>
             <div className="field-pair">
               <div className="field">
                 <label htmlFor="closure-start">Mulai</label>
-                <input id="closure-start" defaultValue="20 November 2026 · 00.00" readOnly />
+                <input id="closure-start" defaultValue="18 Desember 2026 · 00.00" readOnly />
               </div>
               <div className="field">
                 <label htmlFor="closure-end">Selesai</label>
-                <input id="closure-end" defaultValue="23 November 2026 · 00.00" readOnly />
+                <input id="closure-end" defaultValue="21 Desember 2026 · 00.00" readOnly />
               </div>
             </div>
             <div className="field">
               <label htmlFor="closure-reason">Informasi dari kampus</label>
               <textarea
                 id="closure-reason"
-                defaultValue="Aula tidak dapat digunakan pada 20–22 November karena perawatan."
+                defaultValue="Aula tidak dapat digunakan pada 18–20 Desember karena perawatan."
               />
             </div>
             <p className="context-note">
               <Icon name="info" />
-              BEM mencatat informasi. Keputusan izin tetap melalui kampus.
+              Admin utama mencatat informasi. Keputusan izin tetap melalui kampus.
             </p>
             <Button variant="primary" onClick={() => setScreen('impact')}>
               Tinjau pemakaian terdampak
             </Button>
           </>
         )}
-        {role === 'bem' && screen === 'impact' && (
+        {role === 'admin' && screen === 'impact' && (
           <>
             <h3>Dua pemakaian perlu penyesuaian</h3>
             <p>Ruang dan waktu yang ditutup tidak menerima pengajuan atau persetujuan baru.</p>
             {[
-              ['Lokakarya tiga sesi · sesi 2', 'Hima A Contoh', '21 November · 08.00–12.00'],
-              ['Koordinasi kegiatan bersama', 'BEM Contoh', '22 November · 09.00–11.00'],
+              ['Lokakarya tiga sesi · sesi 2', 'Hima A', '19 Desember · 08.00–12.00'],
+              ['Koordinasi kegiatan bersama', 'BEM', '20 Desember · 09.00–11.00'],
             ].map(([name, org, when]) => (
               <div className="program-room" key={name}>
                 <Icon name="room" />
@@ -108,8 +108,8 @@ export function RoomCoordination({
             <div className="feedback-panel">
               <Icon name="info" />
               <span>
-                Status izin tidak otomatis dibatalkan. PIC menentukan ganti ruang, geser, tunda,
-                atau batal. Semua pemakaian yang beririsan wajib ditandai.
+                Status izin tidak otomatis dibatalkan. Pengurus menentukan ganti ruang, geser,
+                tunda, atau batal. Semua pemakaian yang beririsan wajib ditandai.
               </span>
             </div>
             <div className="wizard-actions">
@@ -120,11 +120,11 @@ export function RoomCoordination({
             </div>
           </>
         )}
-        {role === 'bem' && screen === 'done' && (
+        {role === 'admin' && screen === 'done' && (
           <div className="review-complete">
             <Icon name="check" />
             <h3>Tinjauan penutupan selesai</h3>
-            <p>Tinjauan penutupan ruangan telah dicatat untuk tindak lanjut PIC.</p>
+            <p>Tinjauan penutupan ruangan telah dicatat untuk tindak lanjut Pengurus.</p>
             <Button onClick={() => setScreen('form')}>Kembali ke formulir</Button>
           </div>
         )}
@@ -133,8 +133,8 @@ export function RoomCoordination({
             <div className="program-room">
               <Icon name="room" />
               <div>
-                <strong>Aula Contoh · Lokakarya sesi 2</strong>
-                <p>21 November 2026 · 08.00–12.00</p>
+                <strong>Aula · Lokakarya sesi 2</strong>
+                <p>19 Desember 2026 · 08.00–12.00</p>
                 <div className="status-pair">
                   <Badge tone="success">Disetujui</Badge>
                   {!adjustmentCleared && (
@@ -149,10 +149,10 @@ export function RoomCoordination({
               <Icon name="warning" />
               <span>
                 {adjustmentCleared
-                  ? 'Penanda Perlu penyesuaian dilepas setelah PIC memastikan izin masih berlaku (tercatat di riwayat audit).'
+                  ? 'Penanda Perlu penyesuaian dilepas setelah Pengurus memastikan izin masih berlaku (tercatat di riwayat audit).'
                   : reopened
-                    ? 'Aula dibuka kembali lebih awal. Penanda Perlu penyesuaian tetap aktif sampai PIC/BEM memastikan ulang izin melalui kampus; catatan yang dibatalkan atau diganti tetap menjadi riwayat.'
-                    : 'BEM mencatat aula tidak tersedia 20–22 November. Jadwal proker belum diubah. Pilih tindak lanjut sesuai kebutuhan kegiatan.'}
+                    ? 'Aula dibuka kembali lebih awal. Penanda Perlu penyesuaian tetap aktif sampai Pengurus atau Admin utama memastikan ulang izin melalui kampus; catatan yang dibatalkan atau diganti tetap menjadi riwayat.'
+                    : 'Admin utama mencatat aula tidak tersedia 18–20 Desember. Jadwal proker belum diubah. Pilih tindak lanjut sesuai kebutuhan kegiatan.'}
               </span>
             </div>
             <div className="wizard-actions">
@@ -183,7 +183,7 @@ export function RoomCoordination({
               <h3>Menemukan kendala lain?</h3>
               <p>
                 Laporan ini terkait pemakaian milik ormawamu. Penutupan untuk seluruh pengguna
-                dicatat oleh BEM.
+                dicatat oleh Admin utama.
               </p>
               <label className="field" htmlFor="pic-report">
                 <span>Kendala pemakaian</span>
@@ -192,7 +192,7 @@ export function RoomCoordination({
               <Button onClick={() => setReport(true)}>Tinjau laporan</Button>
               {report && (
                 <p role="status" className="context-note">
-                  Laporan kendala dicatat untuk ditinjau pengelola BEM.
+                  Laporan kendala dicatat untuk ditinjau Admin utama.
                 </p>
               )}
             </section>
