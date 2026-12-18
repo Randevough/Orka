@@ -3,13 +3,10 @@ import { Navigate, useNavigate } from 'react-router'
 import { Badge, Button, Dialog, Icon } from '../../components/ui'
 import { SlidingTabs } from '../../components/ui/SlidingTabs'
 import { OrgLogo } from '../../components/Organizations'
-import { organizations } from '../../components/organizations-data'
-import { roomStatus } from '../../fixtures'
 import {
   accountStatus,
   archivedPrograms,
   archivedUsages,
-  disputeUsages,
   platformHistory,
   platformOrganizations,
   platformPeriods,
@@ -21,12 +18,19 @@ import { useAccess } from '../../app/access-context'
 import { useToast } from '../../lib/toast-context'
 import { withViewTransition } from '../../lib/motion'
 import { appToday, formatShortDate } from '../../lib/clock'
+import { formatRoutineCheck } from '../../lib/routine-check'
+import { canResolveDispute } from '../../lib/permit-conflict'
+import type { RoutineCampusCheck } from '../../lib/contracts'
+import { activeDisputeReports, lateReportEntries } from './permitConflictFixtures'
 
-type AdminTab = 'overview' | 'organizations' | 'rooms' | 'periods' | 'disputes' | 'history'
+type AdminTab =
+  'overview' | 'organizations' | 'rooms' | 'periods' | 'pilot' | 'disputes' | 'history'
+
+const WEEKDAYS = ['Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu', 'Minggu']
 
 export default function AdminPage() {
   const navigate = useNavigate()
-  const { account } = useAccess()
+  const { account, pilotSettings, setPilotSettings } = useAccess()
   const { showToast } = useToast()
   const [tab, setTab] = useState<AdminTab>('overview')
   const [closureOpen, setClosureOpen] = useState(false)
@@ -41,6 +45,12 @@ export default function AdminPage() {
   const [rooms, setRooms] = useState<PlatformRoom[]>(platformRooms)
   const [periods, setPeriods] = useState<PlatformPeriod[]>(platformPeriods)
   const [disputeResolved, setDisputeResolved] = useState(false)
+  const [acceptedReportId, setAcceptedReportId] = useState<string>(activeDisputeReports[0].reportId)
+  const [resolveReason, setResolveReason] = useState('')
+  const [weekdayDraft, setWeekdayDraft] = useState(
+    String(pilotSettings.routineCampusCheck?.weekday ?? 1),
+  )
+  const [timeDraft, setTimeDraft] = useState(pilotSettings.routineCampusCheck?.localTime ?? '')
   const [correctedArchive, setCorrectedArchive] = useState<string[]>([])
   const [auditTrail, setAuditTrail] = useState<typeof platformHistory>([])
 
@@ -105,7 +115,8 @@ export default function AdminPage() {
               },
               { value: 'rooms', label: 'Ruangan' },
               { value: 'periods', label: 'Periode & arsip' },
-              { value: 'disputes', label: 'Peninjauan', count: openDisputes },
+              { value: 'pilot', label: 'Pengaturan pilot' },
+              { value: 'disputes', label: 'Izin bentrok', count: openDisputes },
               { value: 'history', label: 'Riwayat' },
             ]}
           />
@@ -272,26 +283,103 @@ export default function AdminPage() {
               </article>
             ))}
 
+          {tab === 'pilot' && (
+            <article className="agenda-unified-card">
+              <div className="agenda-unified-main">
+                <strong>Cek rutin kampus</strong>
+                <p style={{ color: 'var(--muted)', fontSize: 'var(--font-small)' }}>
+                  Hari dan jam saat Admin utama mengecek izin ke kampus. Rencana yang batasnya jatuh
+                  sebelum waktu ini bisa dikonfirmasi sekaligus oleh Pengurus. Zona waktu WIB.
+                </p>
+                <p className="field-help" aria-live="polite">
+                  {formatRoutineCheck(pilotSettings.routineCampusCheck) ??
+                    'Belum diatur. Contoh: Senin 09.00 WIB'}
+                </p>
+                <div className="room-form" style={{ maxWidth: 360 }}>
+                  <div className="field">
+                    <label htmlFor="pilot-weekday">Hari</label>
+                    <select
+                      id="pilot-weekday"
+                      value={weekdayDraft}
+                      onChange={(e) => setWeekdayDraft(e.target.value)}
+                    >
+                      {WEEKDAYS.map((name, i) => (
+                        <option key={name} value={i + 1}>
+                          {name}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+                  <div className="field">
+                    <label htmlFor="pilot-time">Jam (WIB)</label>
+                    <input
+                      id="pilot-time"
+                      type="time"
+                      value={timeDraft}
+                      placeholder="09:00"
+                      onChange={(e) => setTimeDraft(e.target.value)}
+                    />
+                  </div>
+                </div>
+              </div>
+              <div className="agenda-unified-actions">
+                <Button
+                  variant="primary"
+                  disabled={!timeDraft}
+                  onClick={() => {
+                    const next: RoutineCampusCheck = {
+                      weekday: Number(weekdayDraft) as RoutineCampusCheck['weekday'],
+                      localTime: timeDraft,
+                    }
+                    setPilotSettings({ ...pilotSettings, routineCampusCheck: next })
+                    recordAudit(
+                      'Cek rutin kampus diatur',
+                      `Cek rutin: ${formatRoutineCheck(next)}.`,
+                    )
+                    showToast(`Cek rutin kampus: ${formatRoutineCheck(next)}.`, 'success')
+                  }}
+                >
+                  Simpan pengaturan
+                </Button>
+                {pilotSettings.routineCampusCheck && (
+                  <Button
+                    onClick={() => {
+                      setPilotSettings({ ...pilotSettings, routineCampusCheck: null })
+                      setTimeDraft('')
+                      recordAudit(
+                        'Cek rutin kampus dikosongkan',
+                        'Konfirmasi massal disembunyikan.',
+                      )
+                    }}
+                  >
+                    Kosongkan
+                  </Button>
+                )}
+              </div>
+            </article>
+          )}
+
           {tab === 'disputes' && disputeResolved && (
-            <p className="field-help">Tidak ada peninjauan izin yang aktif.</p>
+            <p className="field-help">Tidak ada izin bentrok yang aktif.</p>
           )}
           {tab === 'disputes' && !disputeResolved && (
             <article className="agenda-unified-card">
               <div className="agenda-unified-main">
-                <Badge tone="warning">Menunggu klarifikasi kampus</Badge>
+                <Badge tone="review">Laporan kedua ditahan</Badge>
                 <strong>Ruang Rapat · 16 Desember 2026 · 13.00–15.00 WIB</strong>
                 <p style={{ color: 'var(--muted)', fontSize: 'var(--font-small)' }}>
-                  Hima A melaporkan izin bertentangan dengan catatan disetujui milik BEM.
+                  Hima A melaporkan izin yang bentrok dengan izin disetujui milik BEM. Status
+                  sebelumnya tetap berlaku sampai hasil cek kampus dicatat.
                 </p>
               </div>
               <Button variant="primary" onClick={() => setDisputeOpen(true)}>
-                Tinjau &amp; catat hasil
+                Catat hasil cek kampus
               </Button>
             </article>
           )}
 
           {tab === 'history' &&
-            [...auditTrail, ...platformHistory].map((h) => (
+            [...auditTrail, ...lateReportEntries, ...platformHistory].map((h) => (
               <article className="agenda-unified-card" key={`${h.date}-${h.title}`}>
                 <div className="agenda-unified-main">
                   <strong>{h.title}</strong>
@@ -501,7 +589,8 @@ export default function AdminPage() {
 
       {disputeOpen && (
         <Dialog
-          title="Peninjauan laporan izin bertentangan"
+          title="Izin bentrok"
+          description="Dua laporan untuk slot yang sama. Pilih laporan yang berlaku sesuai hasil cek kampus."
           wide
           onClose={() => setDisputeOpen(false)}
           footer={
@@ -509,37 +598,56 @@ export default function AdminPage() {
               <Button onClick={() => setDisputeOpen(false)}>Tutup</Button>
               <Button
                 variant="primary"
+                disabled={!canResolveDispute('admin', resolveReason)}
                 onClick={() => {
+                  const chosen = activeDisputeReports.find((r) => r.reportId === acceptedReportId)
                   setDisputeResolved(true)
                   recordAudit(
-                    'Hasil klarifikasi sengketa dicatat',
-                    'Peninjauan laporan izin bertentangan ditutup oleh Admin utama.',
+                    'Hasil cek kampus dicatat',
+                    `Laporan ${chosen?.orgName} berlaku. Alasan: ${resolveReason.trim()}`,
                   )
-                  showToast('Hasil klarifikasi sengketa dicatat di riwayat audit.', 'success')
+                  showToast('Hasil cek kampus dicatat di Riwayat.', 'success')
                   setDisputeOpen(false)
+                  setResolveReason('')
                 }}
               >
-                Catat hasil klarifikasi
+                Catat hasil cek kampus
               </Button>
             </>
           }
         >
           <div className="room-form">
-            <Badge tone="warning">Menunggu klarifikasi kampus</Badge>
-            {disputeUsages.map((u) => (
-              <div className="urgent-row" key={u.id}>
-                <div className="urgent-row-info">
-                  <strong>{u.title}</strong>
+            <div className="dispute-compare">
+              {activeDisputeReports.map((r, index) => (
+                <label className="dispute-report" key={r.reportId}>
+                  <input
+                    type="radio"
+                    name="effective-report"
+                    checked={acceptedReportId === r.reportId}
+                    onChange={() => setAcceptedReportId(r.reportId)}
+                  />
                   <span>
-                    {organizations[u.org].name} · {u.date} ({u.time} WIB)
+                    <strong>
+                      Laporan {index === 0 ? 'pertama' : 'kedua'} · {r.orgName}
+                    </strong>
+                    <span>Dilaporkan {r.reportedLabel}</span>
+                    <span>{r.slotLabel}</span>
+                    {index === 1 && <Badge tone="review">Laporan kedua ditahan</Badge>}
                   </span>
-                </div>
-                <Badge tone={roomStatus[u.status].tone}>{roomStatus[u.status].label}</Badge>
-              </div>
-            ))}
+                </label>
+              ))}
+            </div>
+            <div className="field">
+              <label htmlFor="resolve-reason">Alasan (wajib)</label>
+              <textarea
+                id="resolve-reason"
+                value={resolveReason}
+                onChange={(e) => setResolveReason(e.target.value)}
+                placeholder="Contoh: kampus mengonfirmasi izin BEM yang berlaku"
+              />
+            </div>
             <p className="field-help">
-              Hanya Admin utama yang dapat mencatat hasil koreksi sengketa dengan jejak audit, tetap
-              mematuhi batas satu izin disetujui per slot beririsan.
+              Hanya Admin utama yang mencatat hasil. Alasan dan pilihan tercatat di Riwayat.
             </p>
           </div>
         </Dialog>

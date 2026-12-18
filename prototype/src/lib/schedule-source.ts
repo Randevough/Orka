@@ -108,7 +108,11 @@ export function overlappingUsages(
 ): ScheduledUsage[] {
   return allScheduled().filter((s) => {
     if (s.usage.id === excludeId || s.usage.room !== room || s.isoDate !== date) return false
-    if (s.usage.status !== 'planned' && s.usage.status !== 'pending' && s.usage.status !== 'approved')
+    if (
+      s.usage.status !== 'planned' &&
+      s.usage.status !== 'pending' &&
+      s.usage.status !== 'approved'
+    )
       return false
     const a = parseTimeToMinutes(s.start)
     const b = parseTimeToMinutes(s.end)

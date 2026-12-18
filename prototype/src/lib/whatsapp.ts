@@ -28,7 +28,11 @@ export function isSafeWhatsAppUrl(value: string): boolean {
 }
 
 // Hanya Pengurus aktif, organisasi tujuan berbeda, dan sudah memberi persetujuan.
-export function projectWhatsAppUrl(access: AccessState, targetOrgId: Id, text: string): string | undefined {
+export function projectWhatsAppUrl(
+  access: AccessState,
+  targetOrgId: Id,
+  text: string,
+): string | undefined {
   if (access.status !== 'active' || access.role !== 'pengurus') return undefined
   if (access.orgId === targetOrgId) return undefined
   const contact = WHATSAPP_CONTACT_FIXTURES.find((c) => c.orgId === targetOrgId)

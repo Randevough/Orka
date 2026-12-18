@@ -97,3 +97,8 @@ export function wibParts(instant: string) {
 export function isoWeekday(isoDate: string): number {
   return ((new Date(`${isoDate}T00:00:00Z`).getUTCDay() + 6) % 7) + 1
 }
+
+// "2026-12-22T15:00" (waktu dinding WIB) menjadi instan UTC.
+export function wibLocalToInstant(local: string): string {
+  return instantFromMs(Date.parse(`${local.length === 16 ? `${local}:00` : local}+07:00`))
+}

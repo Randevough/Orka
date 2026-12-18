@@ -15,13 +15,17 @@ export const managedUsages: {
   reportable: boolean
   cancellable: boolean
   deadline: string
+  expiresAt: string | null
+  version: number
 }[] = [
   {
     usage: { ...usageExamples[1], draft: { start: '2026-12-16T13:00', end: '2026-12-16T15:00' } },
-    confirmable: true,
+    confirmable: false,
     reportable: true,
     cancellable: true,
-    deadline: 'Konfirmasi sebelum 21 Desember 2026 · 09.30',
+    deadline: 'Menunggu hasil cek Admin utama',
+    expiresAt: null,
+    version: 1,
   },
   {
     usage: { ...usageExamples[3], draft: { start: '2026-12-19T08:00', end: '2026-12-19T12:00' } },
@@ -29,13 +33,38 @@ export const managedUsages: {
     reportable: false,
     cancellable: true,
     deadline: 'Izin disetujui tidak mengikuti kedaluwarsa 7 hari',
+    expiresAt: null,
+    version: 1,
   },
   {
     usage: { ...usageExamples[5], draft: { start: '2026-12-22T13:00', end: '2026-12-22T15:00' } },
     confirmable: true,
     reportable: true,
     cancellable: true,
-    deadline: 'Konfirmasi sebelum 25 Desember 2026 · 10.00',
+    deadline: '',
+    expiresAt: '2026-12-21T01:30:00.000Z',
+    version: 1,
+  },
+  {
+    usage: {
+      id: 'hima-evaluasi',
+      title: 'Rapat evaluasi panitia',
+      room: 'rapat',
+      org: 'hima',
+      day: 'Rabu, 23 Desember',
+      date: '23 Desember 2026',
+      time: '10.00–12.00',
+      status: 'planned',
+      updated: '17 Desember 2026 · 17.00',
+      draft: { start: '2026-12-23T10:00', end: '2026-12-23T12:00' },
+      note: 'Belum diajukan ke kampus.',
+    },
+    confirmable: true,
+    reportable: true,
+    cancellable: true,
+    deadline: '',
+    expiresAt: '2026-12-20T10:00:00.000Z',
+    version: 1,
   },
   {
     usage: {
@@ -54,6 +83,8 @@ export const managedUsages: {
     reportable: false,
     cancellable: false,
     deadline: 'Batas konfirmasi terlewati · catatan tidak dipulihkan',
+    expiresAt: null,
+    version: 1,
   },
 ]
 export const managedHistory = [

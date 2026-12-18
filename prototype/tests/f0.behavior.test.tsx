@@ -60,7 +60,9 @@ describe('Jadwal Ormawaku & Unified Form', () => {
 
     expect(await screen.findByRole('heading', { name: /Daftar agenda/i })).toBeInTheDocument()
     expect(screen.getByRole('region', { name: /Perlu dicek/i })).toBeInTheDocument()
-    expect(screen.getByRole('button', { name: /Konfirmasi semua/i })).toBeInTheDocument()
+    expect(
+      screen.getByRole('button', { name: /Konfirmasi 2 yang jatuh tempo/i }),
+    ).toBeInTheDocument()
 
     // 1-click Masih jalan -> toast without Tinjau step
     const masihJalanButtons = screen.getAllByRole('button', { name: /Masih jalan/i })

@@ -21,6 +21,17 @@ import { ManageMonthlyCalendar } from './ManageMonthlyCalendar'
 import { useAccess } from '../../app/access-context'
 import { useToast } from '../../lib/toast-context'
 import { withViewTransition } from '../../lib/motion'
+import { getAppNow, wibLocalToInstant } from '../../lib/clock'
+import {
+  confirmAll,
+  confirmAllOffer,
+  confirmOne,
+  formatDeadline,
+  formatRoutineCheck,
+} from '../../lib/routine-check'
+import type { ConfirmableUsage } from '../../lib/routine-check'
+import type { ConfirmationItem } from '../../lib/contracts'
+import { BatchConfirmSheet } from './BatchConfirmSheet'
 
 type ViewMode = 'agenda' | 'calendar'
 type FilterMode = 'all' | 'programs' | 'rooms' | 'history'
@@ -32,7 +43,7 @@ const periodOptions = [
 
 export default function ManagePage() {
   const navigate = useNavigate()
-  const { account, setAccount, period, setPeriod } = useAccess()
+  const { account, setAccount, period, setPeriod, pilotSettings } = useAccess()
   const { showToast } = useToast()
 
   const [viewMode, setViewMode] = useState<ViewMode>('agenda')
@@ -53,7 +64,11 @@ export default function ManagePage() {
   const [statusMap, setStatusMap] = useState<Record<string, RoomUsage['status']>>(() =>
     Object.fromEntries(managedUsages.map((m) => [m.usage.id, m.usage.status])),
   )
-  const [confirmedIds, setConfirmedIds] = useState<string[]>([])
+  const [renewals, setRenewals] = useState<Record<string, { expiresAt: string; version: number }>>(
+    {},
+  )
+  const [batchOpen, setBatchOpen] = useState(false)
+  const [clarification, setClarification] = useState('')
   const [clearedAdjustmentIds, setClearedAdjustmentIds] = useState<string[]>([])
 
   if (account === 'public') {
@@ -89,25 +104,37 @@ export default function ManagePage() {
 
   const isArchive = period === '2025/2026'
 
+  const now = getAppNow()
   const currentUsages = managedUsages.map((item) => {
     const status = statusMap[item.usage.id] ?? item.usage.status
     const adjustment = item.usage.adjustment && !clearedAdjustmentIds.includes(item.usage.id)
-    const confirmed = confirmedIds.includes(item.usage.id)
+    const renewal = renewals[item.usage.id]
     return {
       ...item,
-      confirmed,
+      confirmed: Boolean(renewal),
+      expiresAt: renewal?.expiresAt ?? item.expiresAt,
+      version: renewal?.version ?? item.version,
       usage: { ...item.usage, status, adjustment },
     }
   })
 
-  const confirmableUrgent = isArchive
-    ? []
-    : currentUsages.filter(
-        (u) =>
-          u.confirmable &&
-          !u.confirmed &&
-          (u.usage.status === 'planned' || u.usage.status === 'pending'),
-      )
+  const toConfirmable = (item: (typeof currentUsages)[number]): ConfirmableUsage => ({
+    usageId: item.usage.id,
+    version: item.version,
+    status: item.usage.status,
+    expiresAt: item.confirmable ? item.expiresAt : null,
+    endsAt: item.usage.draft ? wibLocalToInstant(item.usage.draft.end) : now.toISOString(),
+    own: true,
+    inActivePeriod: !isArchive,
+    kind: 'usage',
+  })
+  const confirmables = currentUsages.map(toConfirmable)
+  const offer = confirmAllOffer(pilotSettings, confirmables, now)
+  const offerIds = new Set(offer.items.map((i) => i.usageId))
+  const routineLabel = formatRoutineCheck(pilotSettings.routineCampusCheck)
+  const nextCheckLabel = offer.nextCheckAt
+    ? formatDeadline(offer.nextCheckAt).replace('Batas ', '')
+    : ''
 
   const urgentItems = isArchive
     ? []
@@ -115,20 +142,52 @@ export default function ManagePage() {
         (u) =>
           u.usage.adjustment ||
           u.usage.dispute ||
+          offerIds.has(u.usage.id) ||
           (u.confirmable &&
             !u.confirmed &&
-            (u.usage.status === 'planned' || u.usage.status === 'pending')),
+            (u.usage.status === 'planned' || u.usage.status === 'pending') &&
+            u.expiresAt !== null &&
+            Date.parse(u.expiresAt) > now.getTime() &&
+            Date.parse(u.expiresAt) - now.getTime() <= 72 * 3600 * 1000),
       )
 
-  const handleConfirmOne = (id: string, title: string) => {
-    setConfirmedIds((prev) => (prev.includes(id) ? prev : [...prev, id]))
-    showToast(`"${title}" diperpanjang 7 hari (168 jam).`, 'success')
+  const applyResults = (results: ConfirmationItem[]) => {
+    setRenewals((prev) => {
+      const next = { ...prev }
+      for (const r of results) {
+        if (r.outcome === 'confirmed') {
+          next[r.usageId] = { expiresAt: r.usage.expiresAt as string, version: r.usage.version }
+        }
+      }
+      return next
+    })
   }
 
-  const handleConfirmAll = () => {
-    const ids = confirmableUrgent.map((u) => u.usage.id)
-    setConfirmedIds((prev) => Array.from(new Set([...prev, ...ids])))
-    showToast(`${ids.length} rencana dikonfirmasi masih jalan (+168 jam).`, 'success')
+  const handleConfirmOne = (id: string, title: string) => {
+    const item = currentUsages.find((u) => u.usage.id === id)
+    if (!item) return
+    const result = confirmOne(
+      { usageId: id, expectedVersion: item.version },
+      toConfirmable(item),
+      now,
+    )
+    applyResults([result])
+    showToast(
+      result.outcome === 'confirmed'
+        ? `"${title}" diperpanjang 7 hari (168 jam).`
+        : 'Batas konfirmasi sudah lewat, rencana tidak bisa diperpanjang.',
+      result.outcome === 'confirmed' ? 'success' : 'danger',
+    )
+  }
+
+  const runBatch = (targets: { usageId: string; expectedVersion: number }[]) => {
+    const results = confirmAll(
+      targets,
+      (id) => confirmables.find((c) => c.usageId === id),
+      getAppNow(),
+    )
+    applyResults(results)
+    return results
   }
 
   const handleInlineStatusChange = (usage: RoomUsage, nextStatus: RoomUsage['status']) => {
@@ -175,11 +234,10 @@ export default function ManagePage() {
         {urgentItems.length > 0 && (
           <motion.section
             key="urgent-strip"
-            layout
-            initial={{ opacity: 0, height: 0 }}
-            animate={{ opacity: 1, height: 'auto' }}
-            exit={{ opacity: 0, height: 0 }}
-            transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.18, ease: [0.22, 1, 0.36, 1] }}
             className="urgent-strip"
             aria-label="Perlu dicek"
           >
@@ -188,12 +246,14 @@ export default function ManagePage() {
                 <Icon name="warning" />
                 Perlu dicek ({urgentItems.length})
               </h2>
-              {confirmableUrgent.length > 1 && (
-                <Button variant="primary" onClick={handleConfirmAll}>
+              {offer.items.length > 1 ? (
+                <Button variant="primary" onClick={() => setBatchOpen(true)}>
                   <Icon name="check" />
-                  Konfirmasi semua ({confirmableUrgent.length})
+                  Konfirmasi {offer.items.length} yang jatuh tempo
                 </Button>
-              )}
+              ) : !pilotSettings.routineCampusCheck ? (
+                <span className="urgent-strip-hint">Batas cek rutin belum diatur</span>
+              ) : null}
             </div>
             <div className="urgent-strip-list">
               <AnimatePresence initial={false}>
@@ -215,7 +275,9 @@ export default function ManagePage() {
                           ? 'Ruangan perlu penyesuaian'
                           : item.usage.dispute
                             ? 'Laporan izin bertentangan sedang ditinjau'
-                            : item.deadline}
+                            : item.expiresAt
+                              ? formatDeadline(item.expiresAt)
+                              : item.deadline}
                       </span>
                     </div>
                     <div>
@@ -458,7 +520,13 @@ export default function ManagePage() {
                           {usage.date} · {usage.time} WIB
                         </span>
                         <span>·</span>
-                        <span>{confirmed ? 'Diperpanjang 7 hari' : item.deadline}</span>
+                        <span>
+                          {confirmed
+                            ? 'Diperpanjang 7 hari'
+                            : item.expiresAt
+                              ? formatDeadline(item.expiresAt)
+                              : item.deadline}
+                        </span>
                       </div>
                     </button>
 
@@ -544,6 +612,23 @@ export default function ManagePage() {
         )}
       </section>
 
+      {batchOpen && (
+        <BatchConfirmSheet
+          items={offer.items.map((i) => {
+            const u = currentUsages.find((c) => c.usage.id === i.usageId)!
+            return {
+              ...i,
+              title: u.usage.title,
+              detail: `${roomNames[u.usage.room]} · ${u.usage.date} (${u.usage.time}) WIB`,
+            }
+          })}
+          scopeLabel={`Rencana Hima A yang batasnya jatuh sebelum cek rutin kampus (${routineLabel ?? ''}).`}
+          nextCheckLabel={nextCheckLabel}
+          onRun={runBatch}
+          onClose={() => setBatchOpen(false)}
+        />
+      )}
+
       {addModalMode && (
         <UnifiedScheduleModal initialMode={addModalMode} onClose={() => setAddModalMode(null)} />
       )}
@@ -611,12 +696,42 @@ export default function ManagePage() {
       )}
 
       {disputeUsage && (
-        <Dialog title="Laporan izin bertentangan" wide onClose={() => setDisputeUsage(null)}>
+        <Dialog
+          title="Laporan izin bertentangan"
+          wide
+          onClose={() => {
+            setDisputeUsage(null)
+            setClarification('')
+          }}
+          footer={
+            <>
+              <Button
+                onClick={() => {
+                  setDisputeUsage(null)
+                  setClarification('')
+                }}
+              >
+                Tutup
+              </Button>
+              <Button
+                variant="primary"
+                disabled={clarification.trim().length === 0}
+                onClick={() => {
+                  showToast('Klarifikasi ditambahkan untuk Admin utama.', 'success')
+                  setClarification('')
+                  setDisputeUsage(null)
+                }}
+              >
+                Tambah klarifikasi
+              </Button>
+            </>
+          }
+        >
           <div className="room-form">
             <div className="inline-conflict-banner inline-conflict-banner--danger" role="alert">
               <Icon name="warning" />
               <div>
-                <strong>Persetujuan kedua ditahan otomatis</strong>
+                <strong>Laporan kamu ditahan</strong>
                 <p>
                   Slot {roomNames[disputeUsage.room]} · {disputeUsage.date} ({disputeUsage.time}{' '}
                   WIB) sudah memiliki catatan izin disetujui milik ormawa lain.
@@ -625,8 +740,17 @@ export default function ManagePage() {
             </div>
             <p className="field-help">
               Status sebelumnya dipertahankan dan catatan masuk antrean peninjauan Admin utama untuk
-              klarifikasi jalur resmi kampus.
+              klarifikasi jalur resmi kampus. Hanya Admin utama yang mencatat hasilnya.
             </p>
+            <div className="field">
+              <label htmlFor="dispute-clarification">Klarifikasi untuk Admin utama</label>
+              <textarea
+                id="dispute-clarification"
+                value={clarification}
+                onChange={(e) => setClarification(e.target.value)}
+                placeholder="Contoh: izin kami terbit lebih dulu dari kampus"
+              />
+            </div>
           </div>
         </Dialog>
       )}
