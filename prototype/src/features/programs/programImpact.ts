@@ -11,7 +11,7 @@ export function isTerminalRoomUsage(room: ProgramRoomUsage): boolean {
 }
 
 /**
- * Hitung pemakaian ruangan nonterminal yang benar-benar terdampak (D-27, D-33, D-49):
+ * Hitung pemakaian ruangan nonterminal yang benar-benar terdampak:
  * - Edit/tunda/batal sesi tertentu hanya memengaruhi pemakaian nonterminal milik sesi itu.
  * - Pembatalan sisa/proker hanya memengaruhi pemakaian nonterminal milik sesi yang belum terlaksana dan belum dibatalkan.
  * - Sesi yang sudah terlaksana dan pemakaian terminal tidak pernah masuk daftar pembatalan.

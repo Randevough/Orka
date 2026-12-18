@@ -4,13 +4,13 @@ import { months } from '../src/fixtures.ts'
 import { calendarFixtures } from '../src/calendar-fixtures.ts'
 
 const orgs = {
-  'BEM Contoh': ['bem'],
-  'Hima A Contoh': ['hima'],
-  'Hima B Contoh': ['himab'],
-  'UKM Seni Contoh': ['art'],
-  'UKM Olahraga Contoh': ['sport'],
-  'Hima A Contoh + UKM Seni Contoh': ['hima', 'art'],
-  'BEM Contoh + Hima A Contoh': ['bem', 'hima'],
+  BEM: ['bem'],
+  'Hima A': ['hima'],
+  'Hima B': ['himab'],
+  'UKM Seni': ['art'],
+  'UKM Olahraga': ['sport'],
+  'Hima A + UKM Seni': ['hima', 'art'],
+  'BEM + Hima A': ['bem', 'hima'],
 }
 // Awal/akhir bulan pengerjaan adalah pilihan skenario visual, bukan perkiraan dari jadwal.
 const spans = {

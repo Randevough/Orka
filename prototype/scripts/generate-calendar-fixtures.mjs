@@ -3,13 +3,13 @@ import { writeFile } from 'node:fs/promises'
 import { months, himaScenario } from '../src/fixtures.ts'
 
 const organizations = {
-  'BEM Contoh': ['bem'],
-  'Hima A Contoh': ['hima'],
-  'Hima B Contoh': ['himab'],
-  'UKM Seni Contoh': ['art'],
-  'UKM Olahraga Contoh': ['sport'],
-  'Hima A Contoh + UKM Seni Contoh': ['hima', 'art'],
-  'BEM Contoh + Hima A Contoh': ['bem', 'hima'],
+  BEM: ['bem'],
+  'Hima A': ['hima'],
+  'Hima B': ['himab'],
+  'UKM Seni': ['art'],
+  'UKM Olahraga': ['sport'],
+  'Hima A + UKM Seni': ['hima', 'art'],
+  'BEM + Hima A': ['bem', 'hima'],
 }
 const ranges = {
   'Forum lintas ormawa': [[10, 13]],

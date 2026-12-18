@@ -1,3 +1,4 @@
+import { appAcademicMonthIndex } from '../../lib/clock'
 import { useState } from 'react'
 import { Badge, Button, Icon } from '../../components/ui'
 import { roomStatus } from '../../fixtures'
@@ -131,9 +132,9 @@ export function ManageMonthlyCalendar({
   onOpenUsage: (usage: RoomUsage) => void
 }) {
   const monthsList = PERIOD_MONTHS[period]
-  const defaultIndex = period === '2025/2026' ? 5 : 2 // Februari 2026 (arsip) / November 2026 (aktif)
+  const defaultIndex = period === '2025/2026' ? 5 : appAcademicMonthIndex() // Februari 2026 (arsip) / bulan berjalan (aktif)
   const [monthIndexByPeriod, setMonthIndexByPeriod] = useState<Record<string, number>>({
-    '2026/2027': 2,
+    '2026/2027': appAcademicMonthIndex(),
     '2025/2026': 5,
   })
   const monthIndex = monthIndexByPeriod[period] ?? defaultIndex

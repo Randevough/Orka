@@ -318,7 +318,7 @@ export function ProgramDrawer({
                     checked={collabBem}
                     onChange={(e) => setCollabBem(e.target.checked)}
                   />
-                  BEM Contoh
+                  BEM
                 </label>
                 <label className="choice">
                   <input
@@ -326,7 +326,7 @@ export function ProgramDrawer({
                     checked={collabArt}
                     onChange={(e) => setCollabArt(e.target.checked)}
                   />
-                  UKM Seni Contoh
+                  UKM Seni
                 </label>
               </fieldset>
             </section>

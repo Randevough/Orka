@@ -31,40 +31,40 @@ type FixtureSlot = {
   waContactLabel?: string
 }
 
-// Satu sumber kebenaran rentang penutupan ruangan (D-48, Q-07) untuk banner inline & guard tombol Simpan.
+// Satu sumber kebenaran rentang penutupan ruangan untuk banner inline & guard tombol Simpan.
 export const STATIC_CLOSURE_RANGES: ClosureRangeFixture[] = [
   {
     room: 'aula',
-    startDate: '2026-11-20',
-    endDate: '2026-11-22',
+    startDate: '2026-12-18',
+    endDate: '2026-12-20',
     start: '00:00',
     end: '24:00',
-    orgName: 'BEM Contoh',
-    label: 'Aula ditutup 20–22 November 2026 (perawatan berdasarkan informasi kampus).',
+    orgName: 'BEM',
+    label: 'Aula ditutup 18–20 Desember 2026 (perawatan berdasarkan informasi kampus).',
   },
 ]
 
-// Skenario statis cek bentrok inline (D-14, D-15, D-35, Q-01 WIB, Q-04, Q-07 [mulai, selesai)).
+// Data statis cek bentrok inline.
 export const STATIC_SLOTS: FixtureSlot[] = [
   {
     room: 'rapat',
-    date: '2026-11-18',
+    date: '2026-12-16',
     start: '13:00',
     end: '15:00',
     kind: 'approved',
-    orgName: 'BEM Contoh',
+    orgName: 'BEM',
     label: 'Koordinasi forum bersama · 13.00–15.00 WIB (Disetujui)',
-    waContactLabel: 'Hubungi PIC BEM Contoh via WhatsApp (simulasi terverifikasi)',
+    waContactLabel: 'Hubungi pengurus BEM via WhatsApp',
   },
   {
     room: 'aula',
-    date: '2026-11-16',
+    date: '2026-12-14',
     start: '08:00',
     end: '12:00',
     kind: 'pending',
-    orgName: 'UKM Seni Contoh',
+    orgName: 'UKM Seni',
     label: 'Persiapan pameran karya · 08.00–12.00 WIB (Rencana / menunggu)',
-    waContactLabel: 'Hubungi PIC UKM Seni Contoh via WhatsApp (simulasi terverifikasi)',
+    waContactLabel: 'Hubungi pengurus UKM Seni via WhatsApp',
   },
   {
     room: 'rapat',
@@ -72,9 +72,9 @@ export const STATIC_SLOTS: FixtureSlot[] = [
     start: '09:00',
     end: '11:00',
     kind: 'pending',
-    orgName: 'UKM Seni Contoh',
+    orgName: 'UKM Seni',
     label: 'Rapat persiapan akhir tahun · 09.00–11.00 WIB (Menunggu keputusan)',
-    waContactLabel: 'Hubungi PIC UKM Seni Contoh via WhatsApp (simulasi terverifikasi)',
+    waContactLabel: 'Hubungi pengurus UKM Seni via WhatsApp',
   },
 ]
 
@@ -101,7 +101,8 @@ export function evaluateInlineConflict({
       blocked: true,
       kind: 'closed',
       title: `${roomNames[room]} sedang ditutup`,
-      detail: 'BEM mencatat ruangan tidak tersedia pada rentang ini. Ubah ruangan atau waktu.',
+      detail:
+        'Admin utama mencatat ruangan tidak tersedia pada rentang ini. Ubah ruangan atau waktu.',
     }
   }
   if (simulatedOutcome === 'approved') {
@@ -109,9 +110,9 @@ export function evaluateInlineConflict({
       blocked: true,
       kind: 'approved',
       title: 'Beririsan dengan izin yang sudah disetujui',
-      detail: 'BEM Contoh · 13.00–15.00 WIB. Pengajuan baru ditolak sampai ruang atau jam diubah.',
-      orgName: 'BEM Contoh',
-      waContactLabel: 'Hubungi PIC BEM Contoh via WhatsApp (simulasi terverifikasi)',
+      detail: 'Admin utama · 13.00–15.00 WIB. Pengajuan baru ditolak sampai ruang atau jam diubah.',
+      orgName: 'BEM',
+      waContactLabel: 'Hubungi pengurus BEM via WhatsApp',
     }
   }
   if (simulatedOutcome === 'pending') {
@@ -119,9 +120,9 @@ export function evaluateInlineConflict({
       blocked: false,
       kind: 'pending',
       title: 'Beririsan dengan rencana / menunggu keputusan lain',
-      detail: 'UKM Seni Contoh · 08.00–12.00 WIB. Kamu tetap dapat menyimpan sambil berkoordinasi.',
-      orgName: 'UKM Seni Contoh',
-      waContactLabel: 'Hubungi PIC UKM Seni Contoh via WhatsApp (simulasi terverifikasi)',
+      detail: 'UKM Seni · 08.00–12.00 WIB. Kamu tetap dapat menyimpan sambil berkoordinasi.',
+      orgName: 'UKM Seni',
+      waContactLabel: 'Hubungi pengurus UKM Seni via WhatsApp',
     }
   }
 
@@ -180,7 +181,7 @@ export function evaluateInlineConflict({
       blocked: false,
       kind: 'pending',
       title: 'Beririsan dengan rencana lain yang belum disetujui',
-      detail: `${pending.orgName} · ${pending.label}. Kamu tetap boleh menyimpan sambil koordinasi PIC.`,
+      detail: `${pending.orgName} · ${pending.label}. Kamu tetap boleh menyimpan sambil koordinasi pengurus.`,
       orgName: pending.orgName,
       waContactLabel: pending.waContactLabel,
     }

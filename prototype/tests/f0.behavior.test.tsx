@@ -58,9 +58,7 @@ describe('Jadwal Ormawaku & Unified Form', () => {
       </MemoryRouter>,
     )
 
-    expect(
-      await screen.findByRole('heading', { name: /Daftar Agenda kronologis/i }),
-    ).toBeInTheDocument()
+    expect(await screen.findByRole('heading', { name: /Daftar agenda/i })).toBeInTheDocument()
     expect(screen.getByRole('region', { name: /Perlu dicek/i })).toBeInTheDocument()
     expect(screen.getByRole('button', { name: /Konfirmasi semua/i })).toBeInTheDocument()
 
@@ -71,9 +69,7 @@ describe('Jadwal Ormawaku & Unified Form', () => {
 
     // Toggle to Kalender Bulanan
     await user.click(screen.getByRole('button', { name: /Kalender Bulanan/i }))
-    expect(
-      screen.getByRole('heading', { name: /Kalender Bulanan · Hima A Contoh/i }),
-    ).toBeInTheDocument()
+    expect(screen.getByRole('heading', { name: /Kalender Bulanan · Hima A/i })).toBeInTheDocument()
   })
 
   it('opens unified + Tambah jadwal form, expands optional room toggle, and saves directly with toast', async () => {
@@ -104,7 +100,7 @@ describe('Inline Conflict Rules (Q-04, Q-07, D-48)', () => {
     // 15:00-17:00 adjacent to BEM approved 13:00-15:00 -> free
     const adjacent = evaluateInlineConflict({
       room: 'rapat',
-      date: '2026-11-18',
+      date: '2026-12-16',
       start: '15:00',
       end: '17:00',
     })
@@ -114,7 +110,7 @@ describe('Inline Conflict Rules (Q-04, Q-07, D-48)', () => {
     // Overlapping BEM approved 13:00-15:00 -> blocked
     const approvedConflict = evaluateInlineConflict({
       room: 'rapat',
-      date: '2026-11-18',
+      date: '2026-12-16',
       start: '14:00',
       end: '16:00',
     })
@@ -125,15 +121,15 @@ describe('Inline Conflict Rules (Q-04, Q-07, D-48)', () => {
     // Overlapping UKM Seni pending 08:00-12:00 -> warning only (not blocked)
     const pendingConflict = evaluateInlineConflict({
       room: 'aula',
-      date: '2026-11-16',
+      date: '2026-12-14',
       start: '10:00',
       end: '11:00',
     })
     expect(pendingConflict.blocked).toBe(false)
     expect(pendingConflict.kind).toBe('pending')
 
-    // Closed room Aula across full 2026-11-20..2026-11-22 range -> blocked (P0-4)
-    for (const closedDate of ['2026-11-20', '2026-11-21', '2026-11-22']) {
+    // Closed room Aula across full 2026-12-18..2026-12-20 range -> blocked (P0-4)
+    for (const closedDate of ['2026-12-18', '2026-12-19', '2026-12-20']) {
       const closed = evaluateInlineConflict({
         room: 'aula',
         date: closedDate,
@@ -144,8 +140,8 @@ describe('Inline Conflict Rules (Q-04, Q-07, D-48)', () => {
       expect(closed.kind).toBe('closed')
     }
 
-    // Outside closure range (Nov 19 & Nov 23) -> allowed
-    for (const openDate of ['2026-11-19', '2026-11-23']) {
+    // Outside closure range (Dec 17 & Dec 21) -> allowed
+    for (const openDate of ['2026-12-17', '2026-12-21']) {
       const open = evaluateInlineConflict({
         room: 'aula',
         date: openDate,
@@ -221,7 +217,7 @@ describe('ProgramDrawer Focus, Per-Session Impact & Stale Reload (P0-1, P0-3)', 
       screen.getByRole('heading', { name: /Tinjau dampak pemakaian ruangan/i }),
     ).toBeInTheDocument()
     expect(screen.getByText(/Pemakaian ruangan terdampak \(1\)/i)).toBeInTheDocument()
-    expect(screen.getByText(/Aula Contoh · sesi 2/i)).toBeInTheDocument()
+    expect(screen.getByText(/Aula · sesi 2/i)).toBeInTheDocument()
   })
 
   it('excludes executed sessions and terminal usages on partial cancel and refreshes impact state on stale conflict reload (P0-3)', async () => {
@@ -300,7 +296,7 @@ describe('ManagePage Kalender Bulanan Grid & Filters (P0-5)', () => {
 
     await user.click(await screen.findByRole('button', { name: /Kalender Bulanan/i }))
 
-    const grid = screen.getByRole('grid', { name: /Kalender bulanan November 2026/i })
+    const grid = screen.getByRole('grid', { name: /Kalender bulanan Desember 2026/i })
     expect(within(grid).getByRole('columnheader', { name: 'Sen' })).toBeInTheDocument()
     expect(within(grid).getByRole('columnheader', { name: 'Min' })).toBeInTheDocument()
 
@@ -615,10 +611,10 @@ describe('/ruangan Scalable Filters (Searchable Combobox & Week Stepper)', () =>
     await user.type(searchInput, 'Rapat')
 
     const listbox = screen.getByRole('listbox', { name: /Filter ruangan/i })
-    expect(within(listbox).getByRole('option', { name: /Ruang Rapat Contoh/i })).toBeInTheDocument()
-    expect(within(listbox).queryByRole('option', { name: /Aula Contoh/i })).not.toBeInTheDocument()
+    expect(within(listbox).getByRole('option', { name: /Ruang Rapat/i })).toBeInTheDocument()
+    expect(within(listbox).queryByRole('option', { name: /Aula/i })).not.toBeInTheDocument()
 
-    await user.click(within(listbox).getByRole('option', { name: /Ruang Rapat Contoh/i }))
+    await user.click(within(listbox).getByRole('option', { name: /Ruang Rapat/i }))
     expect(screen.getByText(/1 catatan \(WIB\)/i)).toBeInTheDocument()
 
     // Reset restores all rooms
@@ -642,17 +638,17 @@ describe('/ruangan Scalable Filters (Searchable Combobox & Week Stepper)', () =>
 
     expect(prevBtn).toBeDisabled()
     expect(nextBtn).not.toBeDisabled()
-    expect(weekSelect).toHaveTextContent(/16–22 Nov 2026/i)
+    expect(weekSelect).toHaveTextContent(/14–20 Des 2026/i)
     expect(screen.queryByRole('button', { name: /Minggu ini/i })).not.toBeInTheDocument()
 
     await user.click(nextBtn)
-    expect(weekSelect).toHaveTextContent(/23–29 Nov 2026/i)
+    expect(weekSelect).toHaveTextContent(/21–27 Des 2026/i)
     expect(nextBtn).toBeDisabled()
     expect(prevBtn).not.toBeDisabled()
 
     const jumpToday = screen.getByRole('button', { name: /Minggu ini/i })
     await user.click(jumpToday)
-    expect(weekSelect).toHaveTextContent(/16–22 Nov 2026/i)
+    expect(weekSelect).toHaveTextContent(/14–20 Des 2026/i)
     expect(screen.queryByRole('button', { name: /Minggu ini/i })).not.toBeInTheDocument()
   })
 })

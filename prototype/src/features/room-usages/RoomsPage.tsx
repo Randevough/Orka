@@ -9,6 +9,7 @@ import { roomStatus } from '../../fixtures'
 import { roomNames, roomViews, usageExamples } from '../../room-fixtures'
 import type { RoomUsage } from '../../room-fixtures'
 import { archiveRoomUsages } from '../../archive-fixtures'
+import { addDays, appToday, formatWeekLabel, weekStartOf } from '../../lib/clock'
 import { UsageDetail } from './UsageDetail'
 import { useAccess } from '../../app/access-context'
 import { UnifiedScheduleModal } from './UnifiedScheduleModal'
@@ -18,14 +19,15 @@ const periodOptions: SelectOption[] = [
   { value: '2025/2026', label: '2025 / 2026', description: 'Arsip (hanya baca)' },
 ]
 
+const thisWeekStart = weekStartOf(appToday())
 const weekOptions: SelectOption[] = [
-  { value: 'week1', label: '16–22 Nov 2026', description: 'Minggu ini' },
-  { value: 'week2', label: '23–29 Nov 2026' },
+  { value: 'week1', label: formatWeekLabel(thisWeekStart), description: 'Minggu ini' },
+  { value: 'week2', label: formatWeekLabel(addDays(thisWeekStart, 7)) },
 ]
 
 const orgOptions: SelectOption[] = [
   { value: 'all', label: 'Semua ormawa', icon: <Icon name="filter" /> },
-  { value: 'hima', label: 'Hima A Contoh', icon: <OrgLogo id="hima" /> },
+  { value: 'hima', label: 'Hima A', icon: <OrgLogo id="hima" /> },
 ]
 
 function groupByDay(list: RoomUsage[]): { day: string; usages: RoomUsage[] }[] {
@@ -60,7 +62,7 @@ export default function RoomsPage() {
     {
       value: 'aula',
       label: roomNames.aula,
-      statusBadge: !isArchive && week === 'week1' ? 'Ditutup 20–22 Nov' : undefined,
+      statusBadge: !isArchive && week === 'week1' ? 'Ditutup 18–20 Des' : undefined,
     },
     { value: 'rapat', label: roomNames.rapat },
   ]
@@ -101,7 +103,7 @@ export default function RoomsPage() {
               </Button>
             ) : !signedIn ? (
               <Button variant="secondary" onClick={() => navigate('/masuk')}>
-                Masuk sebagai PIC
+                Masuk sebagai pengurus
               </Button>
             ) : null}
           </div>
@@ -199,7 +201,7 @@ export default function RoomsPage() {
           <div className="rooms-closure-banner" role="status">
             <Icon name="warning" />
             <p>
-              <strong>Aula Contoh ditutup 20–22 November 2026.</strong> Dicatat BEM berdasarkan
+              <strong>Aula ditutup 18–20 Desember 2026.</strong> Dicatat Admin utama berdasarkan
               informasi perawatan kampus; pengajuan baru pada rentang ini diblokir.
             </p>
           </div>

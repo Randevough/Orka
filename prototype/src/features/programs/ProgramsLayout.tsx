@@ -1,3 +1,4 @@
+import { appAcademicMonthIndex } from '../../lib/clock'
 import { Suspense, useState } from 'react'
 import { Outlet, useLocation, useNavigate, useParams, useSearchParams } from 'react-router'
 import { Button, Dialog, Icon } from '../../components/ui'
@@ -15,11 +16,10 @@ const periodOptions = [
 
 const orgOptions = [
   { value: 'all', label: 'Semua ormawa', icon: <Icon name="filter" /> },
-  { value: 'hima', label: 'Hima A Contoh', icon: <OrgLogo id="hima" /> },
+  { value: 'hima', label: 'Hima A', icon: <OrgLogo id="hima" /> },
 ]
 
-// Desember 2026 = index 3 dalam tahun akademik Sep 2026–Agu 2027 (D-39 static fixture).
-const DEFAULT_CURRENT_MONTH_INDEX = 3
+const DEFAULT_CURRENT_MONTH_INDEX = appAcademicMonthIndex()
 
 export default function ProgramsLayout() {
   const navigate = useNavigate()

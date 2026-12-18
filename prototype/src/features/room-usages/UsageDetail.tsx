@@ -85,14 +85,11 @@ export function UsageDetail({
           </div>
         )}
         <div className="room-contact">
-          <h3>Koordinasi dengan PIC</h3>
-          <p>
-            Kontak tersedia bagi akun ormawa atau BEM terverifikasi, sesuai persetujuan pemilik
-            kontak.
-          </p>
+          <h3>Koordinasi dengan pengurus</h3>
+          <p>Kontak tersedia bagi akun ormawa terverifikasi, sesuai persetujuan pemilik kontak.</p>
         </div>
         <p className="field-help">
-          Status izin adalah laporan PIC. Keputusan izin tetap melalui jalur resmi kampus.
+          Status izin adalah laporan pengurus. Keputusan izin tetap melalui jalur resmi kampus.
         </p>
       </div>
     </Dialog>

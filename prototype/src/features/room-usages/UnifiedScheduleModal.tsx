@@ -4,6 +4,7 @@ import { SlidingTabs } from '../../components/ui/SlidingTabs'
 import { Select } from '../../components/Select'
 import { OrgLogo } from '../../components/Organizations'
 import { useToast } from '../../lib/toast-context'
+import { addDays, appMonthParam, appToday } from '../../lib/clock'
 import { roomNames } from '../../room-fixtures'
 import { evaluateInlineConflict } from './inlineConflict'
 import { InlineConflictBanner } from './InlineConflictBanner'
@@ -45,17 +46,17 @@ export function UnifiedScheduleModal({
   const [collabBem, setCollabBem] = useState(false)
   const [collabArt, setCollabArt] = useState(false)
   const [hasWorkRange, setHasWorkRange] = useState(false)
-  const [workStart, setWorkStart] = useState('2026-11-01')
-  const [workEnd, setWorkEnd] = useState('2026-12-20')
+  const [workStart, setWorkStart] = useState(appToday())
+  const [workEnd, setWorkEnd] = useState(addDays(appToday(), 14))
   const [openEnd, setOpenEnd] = useState(false)
   const [sessions, setSessions] = useState<SessionFormItem[]>([
     {
       id: 1,
       precision: 'date',
-      date: '2026-12-05',
+      date: addDays(appToday(), 7),
       startTime: '09:00',
       endTime: '12:00',
-      month: '2026-12',
+      month: appMonthParam(),
       includeRoom: false,
       room: 'aula',
       roomStart: '08:00',
@@ -66,7 +67,7 @@ export function UnifiedScheduleModal({
   // Mode Pakai ruangan saja
   const [purpose, setPurpose] = useState('')
   const [standaloneRoom, setStandaloneRoom] = useState<'aula' | 'rapat'>('rapat')
-  const [standaloneDate, setStandaloneDate] = useState('2026-12-05')
+  const [standaloneDate, setStandaloneDate] = useState(addDays(appToday(), 7))
   const [standaloneStart, setStandaloneStart] = useState('13:00')
   const [standaloneEnd, setStandaloneEnd] = useState('15:00')
   const [linkedProgram, setLinkedProgram] = useState('none')
@@ -181,7 +182,7 @@ export function UnifiedScheduleModal({
         <div className="room-owner">
           <OrgLogo id="hima" />
           <div>
-            <strong>Hima A Contoh</strong>
+            <strong>Hima A</strong>
             <p>Ormawa pengelola utama · Periode aktif 2026 / 2027</p>
           </div>
         </div>
@@ -200,7 +201,7 @@ export function UnifiedScheduleModal({
               <input
                 id="unified-program-name"
                 value={name}
-                placeholder="Contoh: Forum berbagi mahasiswa"
+                placeholder="Misalnya: Forum berbagi mahasiswa"
                 onChange={(e) => {
                   setName(e.target.value)
                   setFormError(null)
@@ -219,7 +220,7 @@ export function UnifiedScheduleModal({
                   checked={collabBem}
                   onChange={(e) => setCollabBem(e.target.checked)}
                 />
-                BEM Contoh
+                BEM
               </label>
               <label className="choice">
                 <input
@@ -227,7 +228,7 @@ export function UnifiedScheduleModal({
                   checked={collabArt}
                   onChange={(e) => setCollabArt(e.target.checked)}
                 />
-                UKM Seni Contoh
+                UKM Seni
               </label>
             </fieldset>
 
@@ -285,10 +286,10 @@ export function UnifiedScheduleModal({
                       {
                         id: prev.length + 1,
                         precision: 'date',
-                        date: '2026-12-12',
+                        date: addDays(appToday(), 14),
                         startTime: '09:00',
                         endTime: '11:00',
-                        month: '2026-12',
+                        month: appMonthParam(),
                         includeRoom: false,
                         room: 'rapat',
                         roomStart: '08:30',
@@ -460,7 +461,7 @@ export function UnifiedScheduleModal({
                                   result={conflict}
                                   showVerifiedContact
                                   onContactPreview={(org) =>
-                                    showToast(`Kontak WhatsApp PIC ${org} dibuka.`, 'info')
+                                    showToast(`Kontak WhatsApp pengurus ${org} dibuka.`, 'info')
                                   }
                                 />
                               )}
@@ -476,7 +477,7 @@ export function UnifiedScheduleModal({
 
             <p className="field-help">
               Rencana ruangan yang belum disetujui batal otomatis setelah 168 jam (7 hari) tanpa
-              pembaruan atau konfirmasi PIC.
+              pembaruan atau konfirmasi pengurus.
             </p>
           </>
         ) : (
@@ -486,7 +487,7 @@ export function UnifiedScheduleModal({
               <input
                 id="standalone-purpose"
                 value={purpose}
-                placeholder="Contoh: Rapat evaluasi bulanan"
+                placeholder="Misalnya: Rapat evaluasi bulanan"
                 onChange={(e) => {
                   setPurpose(e.target.value)
                   setFormError(null)
@@ -547,7 +548,7 @@ export function UnifiedScheduleModal({
                   { value: 'none', label: 'Pemakaian mandiri (rapat / kegiatan rutin)' },
                   {
                     value: 'closure-s3',
-                    label: 'Lokakarya tiga sesi · Sesi 3 (28 November 2026)',
+                    label: 'Lokakarya tiga sesi · Sesi 3 (26 Desember 2026)',
                   },
                 ]}
               />
@@ -556,7 +557,9 @@ export function UnifiedScheduleModal({
             <InlineConflictBanner
               result={standaloneConflict}
               showVerifiedContact
-              onContactPreview={(org) => showToast(`Kontak WhatsApp PIC ${org} dibuka.`, 'info')}
+              onContactPreview={(org) =>
+                showToast(`Kontak WhatsApp pengurus ${org} dibuka.`, 'info')
+              }
             />
 
             <p className="field-help">
