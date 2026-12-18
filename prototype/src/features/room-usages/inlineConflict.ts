@@ -1,6 +1,6 @@
 import { parseTimeToMinutes } from '../../lib/months'
 import { roomNames } from '../../room-fixtures'
-import { closureFor, overlappingUsages } from '../../lib/schedule-source'
+import { checkRoomSlot } from '../../lib/schedule-source'
 
 export type InlineConflictResult = {
   blocked: boolean
@@ -73,17 +73,23 @@ export function evaluateInlineConflict({
 
   const startMin = parseTimeToMinutes(start)
   const endMin = parseTimeToMinutes(end)
-  if (!date || startMin === null || endMin === null || endMin <= startMin) {
+  if (!date || startMin === null || endMin === null || endMin === startMin) {
     return {
       blocked: true,
       kind: 'invalid',
-      title: 'Jam selesai harus setelah jam mulai (WIB)',
+      title: 'Jam selesai tidak boleh sama dengan jam mulai (WIB)',
       detail:
-        'Gunakan interval setengah terbuka [mulai, selesai), termasuk persiapan dan beres-beres.',
+        'Isi jam mulai dan selesai. Jam selesai lebih awal dari mulai dihitung lewat tengah malam.',
     }
   }
 
-  const closed = closureFor(room, date, startMin, endMin)
+  const { closure: closed, overlaps: matching } = checkRoomSlot(
+    room,
+    date,
+    startMin,
+    endMin,
+    excludeId,
+  )
   if (closed) {
     return {
       blocked: true,
@@ -93,7 +99,6 @@ export function evaluateInlineConflict({
     }
   }
 
-  const matching = overlappingUsages(room, date, startMin, endMin, excludeId)
   const describe = (m: (typeof matching)[number]) =>
     `${m.usage.title} · ${m.start.replace(':', '.')}–${m.end.replace(':', '.')} WIB`
 

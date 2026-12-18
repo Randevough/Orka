@@ -8,6 +8,7 @@ import { addDays, appToday } from '../../lib/clock'
 import { roomNames } from '../../room-fixtures'
 import type { RoomUsage } from '../../room-fixtures'
 import { evaluateInlineConflict } from './inlineConflict'
+import { FinderDialog } from './FinderDialog'
 import { InlineConflictBanner } from './InlineConflictBanner'
 import { OptionChips } from './schedule-form/Chips'
 import { SessionFields } from './schedule-form/SessionFields'
@@ -97,6 +98,7 @@ export function UnifiedScheduleModal({
   const [date, setDate] = useState(origin?.date ?? prefill?.date ?? addDays(appToday(), 7))
   const [start, setStart] = useState(origin?.start ?? prefill?.start ?? '13:00')
   const [end, setEnd] = useState(origin?.end ?? prefill?.end ?? '15:00')
+  const [finderOpen, setFinderOpen] = useState(false)
   const [linkedProgram, setLinkedProgram] = useState('none')
   const standaloneConflict = evaluateInlineConflict({
     room,
@@ -421,6 +423,9 @@ export function UnifiedScheduleModal({
                 }}
               />
             </div>
+            <Button variant="secondary" onClick={() => setFinderOpen(true)}>
+              Cari ruangan kosong
+            </Button>
             <div className="field">
               <label htmlFor="standalone-room">Ruangan</label>
               <Select
@@ -495,6 +500,19 @@ export function UnifiedScheduleModal({
               result={standaloneConflict}
               onChangeSlot={() => document.getElementById('standalone-start')?.focus()}
             />
+            {finderOpen && (
+              <FinderDialog
+                initial={{ date, start, end }}
+                onClose={() => setFinderOpen(false)}
+                onPick={(pick) => {
+                  setFinderOpen(false)
+                  setRoom(pick.room)
+                  setDate(pick.date)
+                  setStart(pick.start)
+                  setEnd(pick.end)
+                }}
+              />
+            )}
             <p className="field-help">
               Termasuk waktu persiapan dan beres-beres. Rencana tanpa pembaruan/konfirmasi selama
               168 jam (7 hari) batal otomatis.

@@ -231,3 +231,92 @@ export function freeSlotsFor(
   }
   return { closed: false, slots }
 }
+
+const DAY_END_MINUTES = 24 * 60
+
+// Jam selesai lebih kecil dari jam mulai berarti lewat tengah malam: satu catatan dua tanggal.
+export function isOvernight(startMin: number, endMin: number): boolean {
+  return endMin < startMin
+}
+
+export function slotSegments(
+  date: string,
+  startMin: number,
+  endMin: number,
+): { date: string; startMin: number; endMin: number }[] {
+  if (!isOvernight(startMin, endMin)) return [{ date, startMin, endMin }]
+  return [
+    { date, startMin, endMin: DAY_END_MINUTES },
+    { date: addDays(date, 1), startMin: 0, endMin },
+  ]
+}
+
+// Satu pemeriksa slot untuk form, papan, dan pencari ruangan kosong.
+export function checkRoomSlot(
+  room: RoomId,
+  date: string,
+  startMin: number,
+  endMin: number,
+  excludeId?: string,
+): { closure: Closure | undefined; overlaps: ScheduledUsage[] } {
+  const segments = slotSegments(date, startMin, endMin)
+  const closure = segments
+    .map((s) => closureFor(room, s.date, s.startMin, s.endMin))
+    .find((c) => c !== undefined)
+  const overlaps = segments.flatMap((s) =>
+    overlappingUsages(room, s.date, s.startMin, s.endMin, excludeId),
+  )
+  return { closure, overlaps }
+}
+
+export type RoomFinderStatus = 'free' | 'shared' | 'blocked'
+
+export type RoomFinderResult = {
+  room: RoomId
+  status: RoomFinderStatus
+  reason: string
+  overlaps: ScheduledUsage[]
+}
+
+export type RoomFinderOutcome =
+  { valid: false; error: string } | { valid: true; overnight: boolean; results: RoomFinderResult[] }
+
+export const FINDER_ROOMS: RoomId[] = ['aula', 'rapat']
+
+export function findRooms(date: string, start: string, end: string): RoomFinderOutcome {
+  const startMin = parseTimeToMinutes(start)
+  const endMin = parseTimeToMinutes(end)
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) return { valid: false, error: 'Pilih tanggal dulu.' }
+  if (startMin === null || endMin === null)
+    return { valid: false, error: 'Isi jam mulai dan selesai.' }
+  if (startMin === endMin) {
+    return { valid: false, error: 'Jam selesai tidak boleh sama dengan jam mulai.' }
+  }
+
+  const results = FINDER_ROOMS.map((room): RoomFinderResult => {
+    const { closure, overlaps } = checkRoomSlot(room, date, startMin, endMin)
+    if (closure) {
+      return { room, status: 'blocked', reason: closure.label, overlaps: [] }
+    }
+    const approved = overlaps.find((o) => o.usage.status === 'approved')
+    if (approved) {
+      return {
+        room,
+        status: 'blocked',
+        reason: `Izin disetujui untuk ${approved.orgName}: ${approved.usage.title}.`,
+        overlaps,
+      }
+    }
+    if (overlaps.length > 0) {
+      const first = overlaps[0]
+      return {
+        room,
+        status: 'shared',
+        reason: `Bareng rencana ${first.orgName}: ${first.usage.title} (${first.start.replace(':', '.')}–${first.end.replace(':', '.')} WIB).`,
+        overlaps,
+      }
+    }
+    return { room, status: 'free', reason: 'Belum ada catatan pada jam ini.', overlaps: [] }
+  })
+  return { valid: true, overnight: isOvernight(startMin, endMin), results }
+}

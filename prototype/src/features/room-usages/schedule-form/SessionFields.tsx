@@ -2,6 +2,8 @@ import { useRef, useState } from 'react'
 import { Select } from '../../../components/Select'
 import { roomNames } from '../../../room-fixtures'
 import { CoordinationLink } from '../../../components/CoordinationLink'
+import { Button } from '../../../components/ui'
+import { FinderDialog } from '../FinderDialog'
 import { InlineConflictBanner } from '../InlineConflictBanner'
 import { overlapInfo, roomConflict, timeSummary } from './formState'
 import type { RoomId, SessionForm } from './formState'
@@ -21,6 +23,7 @@ export function SessionFields({
   onPatch: (patch: Partial<SessionForm>) => void
 }) {
   const [, setRetry] = useState(0)
+  const [finderOpen, setFinderOpen] = useState(false)
   const slotRef = useRef<HTMLDivElement>(null)
   const idp = `session-${session.id}`
   const conflict = roomConflict(session)
@@ -114,6 +117,9 @@ export function SessionFields({
             Tersimpan sebagai pemakaian ruangan terpisah yang terhubung ke sesi ini (izin tetap
             diurus terpisah ke kampus). Jam selesai wajib untuk ruangan.
           </p>
+          <Button variant="secondary" onClick={() => setFinderOpen(true)}>
+            Cari ruangan kosong
+          </Button>
           <div className="field">
             <label htmlFor={`${idp}-room`}>Ruangan</label>
             <Select
@@ -144,6 +150,25 @@ export function SessionFields({
               />
             </div>
           </div>
+          {finderOpen && (
+            <FinderDialog
+              initial={{
+                date: session.date,
+                start: session.roomStart || '13:00',
+                end: session.roomEnd || '15:00',
+              }}
+              onClose={() => setFinderOpen(false)}
+              onPick={(pick) => {
+                setFinderOpen(false)
+                onPatch({
+                  room: pick.room,
+                  date: pick.date,
+                  roomStart: pick.start,
+                  roomEnd: pick.end,
+                })
+              }}
+            />
+          )}
           {conflict && (
             <InlineConflictBanner
               result={conflict}

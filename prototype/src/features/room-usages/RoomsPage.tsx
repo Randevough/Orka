@@ -24,6 +24,7 @@ import {
 import { UsageDetail } from './UsageDetail'
 import { useAccess } from '../../app/access-context'
 import { UnifiedScheduleModal } from './UnifiedScheduleModal'
+import { FinderDialog } from './FinderDialog'
 
 const periodOptions: SelectOption[] = [
   { value: '2026/2027', label: '2026 / 2027', description: 'Periode aktif' },
@@ -93,6 +94,7 @@ export default function RoomsPage() {
   } | null>(null)
   const [detail, setDetail] = useState<RoomUsage | null>(null)
   const [addOpen, setAddOpen] = useState(false)
+  const [finderOpen, setFinderOpen] = useState(false)
 
   const isArchive = period === '2025/2026'
   const signedIn = account !== 'public'
@@ -142,6 +144,12 @@ export default function RoomsPage() {
             {isArchive && <Badge>Arsip (hanya baca)</Badge>}
           </div>
           <div className="manage-header-actions">
+            {!isArchive && (
+              <Button variant="secondary" onClick={() => setFinderOpen(true)}>
+                <Icon name="filter" />
+                Cari ruangan kosong
+              </Button>
+            )}
             <ShareMenu summary={`Pemakaian ruangan ${formatWeekLabel(selectedWeekStart)}`} />
             {signedIn && !isArchive ? (
               <Button variant="primary" onClick={() => setAddOpen(true)}>
@@ -327,6 +335,17 @@ export default function RoomsPage() {
       {detail && <UsageDetail usage={detail} archive={isArchive} onClose={() => setDetail(null)} />}
 
       {addOpen && <UnifiedScheduleModal initialMode="room" onClose={() => setAddOpen(false)} />}
+
+      {finderOpen && (
+        <FinderDialog
+          initial={{ date: appToday(), start: '13:00', end: '15:00' }}
+          onClose={() => setFinderOpen(false)}
+          onPick={(pick) => {
+            setFinderOpen(false)
+            setPrefill(pick)
+          }}
+        />
+      )}
 
       {prefill && (
         <UnifiedScheduleModal
