@@ -181,6 +181,17 @@ describe('room board', () => {
 })
 
 describe('shareablePath validation', () => {
+  it('drops impossible calendar values', () => {
+    expect(shareablePath('/ruangan', '?minggu=2026-99-99&ruangan=aula')).toBe(
+      '/ruangan?ruangan=aula',
+    )
+    expect(shareablePath('/ruangan', '?minggu=2026-02-31')).toBe('/ruangan')
+    expect(shareablePath('/kalender', '?bulan=2026-99&tampilan=bulan')).toBe(
+      '/kalender?tampilan=bulan',
+    )
+    expect(shareablePath('/ruangan', '?minggu=2026-12-14')).toBe('/ruangan?minggu=2026-12-14')
+  })
+
   it('drops invalid values on allowed keys', () => {
     expect(
       shareablePath(

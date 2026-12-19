@@ -29,10 +29,23 @@ export function withParams(
 }
 
 // Hanya kunci tampilan publik yang ikut ke tautan bagikan; kunci lain (mis. dev) dibuang.
+// Tanggal kalender nyata (YYYY-MM-DD) tanpa Date, agar 2026-99-99 atau 2026-02-31 ditolak.
+function isRealDate(value: string): boolean {
+  const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(value)
+  if (!match) return false
+  const year = Number(match[1])
+  const month = Number(match[2])
+  const day = Number(match[3])
+  if (month < 1 || month > 12 || day < 1) return false
+  const leap = (year % 4 === 0 && year % 100 !== 0) || year % 400 === 0
+  const days = [31, leap ? 29 : 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31]
+  return day <= days[month - 1]
+}
+
 const SHAREABLE_VALIDATORS = {
   ormawa: (value: string) => (ORG_FILTER_VALUES as readonly string[]).includes(value),
   ruangan: (value: string) => (ROOM_FILTER_VALUES as readonly string[]).includes(value),
-  minggu: (value: string) => /^\d{4}-\d{2}-\d{2}$/.test(value),
+  minggu: isRealDate,
   bulan: (value: string) => /^\d{4}-(0[1-9]|1[0-2])$/.test(value),
   tampilan: (value: string) => (VIEW_VALUES as readonly string[]).includes(value),
 } as const
