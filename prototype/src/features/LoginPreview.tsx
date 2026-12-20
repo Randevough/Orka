@@ -86,7 +86,6 @@ export function LoginPreview({
               : 'Lihat status akses'}
         </Button>
       )}
-      <p className="field-help">Melihat kalender tetap bisa tanpa masuk.</p>
       {devEnabled && (
         <div className="manage-login-review">
           <button

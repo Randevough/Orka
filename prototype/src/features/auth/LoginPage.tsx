@@ -12,8 +12,11 @@ export default function LoginPage() {
   return (
     <section className="login-page-card" aria-labelledby="login-page-title">
       <h1 id="login-page-title" className="login-page-title">
-        Masuk ke Orka
+        Masuk sebagai pengurus
       </h1>
+      <p className="login-page-helper">
+        Khusus pengurus ormawa yang sudah diverifikasi. Jadwal bisa dilihat tanpa masuk.
+      </p>
       <LoginPreview
         devMode={devMode}
         onContinue={(access) => {

@@ -149,6 +149,7 @@ export function AppShell() {
           <Button
             variant="primary"
             className="login-button"
+            aria-label={account === 'public' ? 'Masuk sebagai pengurus' : undefined}
             onClick={() => {
               if (account === 'public') {
                 go('/masuk')
@@ -158,7 +159,16 @@ export function AppShell() {
               }
             }}
           >
-            {account === 'public' ? 'Masuk' : 'Keluar'}
+            {account === 'public' ? (
+              <>
+                <span className="login-label-full">Masuk sebagai pengurus</span>
+                <span className="login-label-short" aria-hidden="true">
+                  Masuk pengurus
+                </span>
+              </>
+            ) : (
+              'Keluar'
+            )}
           </Button>
         </div>
       </header>

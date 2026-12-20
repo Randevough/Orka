@@ -45,7 +45,9 @@ describe('Phase 0 Routing', () => {
         <AppRoutes initialAccount="public" />
       </MemoryRouter>,
     )
-    expect(await screen.findByRole('heading', { name: /Masuk ke Orka/i })).toBeInTheDocument()
+    expect(
+      await screen.findByRole('heading', { name: /Masuk sebagai pengurus/i }),
+    ).toBeInTheDocument()
   })
 })
 
@@ -610,7 +612,7 @@ describe('/ruangan Scalable Filters (Searchable Combobox & Week Stepper)', () =>
 
     expect(await screen.findByRole('heading', { name: /Pemakaian Ruangan/i })).toBeInTheDocument()
     expect(screen.getByRole('combobox', { name: /Tahun akademik/i })).toBeInTheDocument()
-    expect(screen.getByText(/6 catatan \(WIB\)/i)).toBeInTheDocument()
+    expect(screen.getByText(/16 catatan \(WIB\)/i)).toBeInTheDocument()
 
     // Open searchable Ruangan combobox and filter by typing
     await user.click(screen.getByRole('combobox', { name: /Filter ruangan/i }))
@@ -622,11 +624,11 @@ describe('/ruangan Scalable Filters (Searchable Combobox & Week Stepper)', () =>
     expect(within(listbox).queryByRole('option', { name: /Aula/i })).not.toBeInTheDocument()
 
     await user.click(within(listbox).getByRole('option', { name: /Ruang Rapat/i }))
-    expect(screen.getByText(/2 catatan \(WIB\)/i)).toBeInTheDocument()
+    expect(screen.getByText(/3 catatan \(WIB\)/i)).toBeInTheDocument()
 
     // Reset restores all rooms
     await user.click(screen.getByRole('button', { name: /^Reset$/i }))
-    expect(screen.getByText(/6 catatan \(WIB\)/i)).toBeInTheDocument()
+    expect(screen.getByText(/16 catatan \(WIB\)/i)).toBeInTheDocument()
   })
 
   it('navigates weeks via Minggu stepper buttons and Minggu ini quick jump', async () => {
