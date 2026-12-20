@@ -1,38 +1,24 @@
+import { useState } from 'react'
 import { Link } from 'react-router'
 import { Icon } from '../../components/ui'
 import { ShareMenu } from '../../components/ShareMenu'
 import { useAccess } from '../../app/access-context'
-import {
-  addDays,
-  appToday,
-  formatShortDate,
-  formatWeekLabel,
-  getAppNow,
-  isoWeekday,
-} from '../../lib/clock'
+import { appToday, formatWeekLabel, getAppNow, wibLocalToInstant } from '../../lib/clock'
+import { DESKTOP_QUERY, useMediaQuery } from '../../lib/use-media-query'
 import { confirmAllOffer } from '../../lib/routine-check'
 import type { ConfirmableUsage } from '../../lib/routine-check'
-import { allScheduled } from '../../lib/schedule-source'
-import { roomNames } from '../../room-fixtures'
+import { buildWeek, summaryLine } from '../../lib/week-view'
 import { managedUsages } from '../../manage-fixtures'
-import { wibLocalToInstant } from '../../lib/clock'
-
-const DAY_NAMES = ['Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu', 'Minggu']
-const VISIBLE_STATUSES = new Set(['planned', 'pending', 'approved'])
-
-const STATUS_LABEL: Record<string, string> = {
-  planned: 'Rencana',
-  pending: 'Menunggu persetujuan',
-  approved: 'Disetujui',
-}
+import type { RoomUsage } from '../../room-fixtures'
+import { UsageDetail } from '../room-usages/UsageDetail'
+import { WeekBoard, WeekPanes } from './WeekViews'
 
 export default function ThisWeekPage() {
   const { account, pilotSettings } = useAccess()
+  const isDesktop = useMediaQuery(DESKTOP_QUERY)
+  const [detail, setDetail] = useState<RoomUsage | null>(null)
   const today = appToday()
-  const days = Array.from({ length: 7 }, (_, i) => addDays(today, i))
-  const items = allScheduled()
-    .filter((s) => VISIBLE_STATUSES.has(s.usage.status) && days.includes(s.isoDate))
-    .sort((a, b) => (a.isoDate + a.start).localeCompare(b.isoDate + b.start))
+  const days = buildWeek(today, today)
 
   const isPengurus = account === 'active'
   const now = getAppNow()
@@ -50,29 +36,23 @@ export default function ThisWeekPage() {
   const needsAttention = managedUsages.filter((m) => m.usage.adjustment || m.usage.dispute).length
   const attentionCount = needsAttention + dueCount
 
-  const weekLabel = formatWeekLabel(today)
-  const summary = `Jadwal 7 hari ke depan (${weekLabel}): ${items.length} kegiatan terjadwal.`
+  const summary = summaryLine(formatWeekLabel(today), days)
 
   return (
     <section aria-labelledby="week-title" className="week-page">
       <div className="page-heading">
         <div>
           <h1 id="week-title">Minggu ini</h1>
-          <p>
-            7 hari ke depan, mulai {formatShortDate(today)}. Ruangan dan kegiatan ormawa dalam satu
-            daftar.
-          </p>
+          <p>{summary}</p>
         </div>
-        <ShareMenu summary={summary} />
+        <ShareMenu summary={`Jadwal 7 hari ke depan: ${summary}`} />
       </div>
 
       {isPengurus && (
         <aside className="week-attention" aria-label="Perlu dicek">
-          <h2>
-            <Icon name="warning" />
-            Perlu dicek ({attentionCount})
-          </h2>
+          <Icon name="warning" />
           <p>
+            <strong>Perlu dicek ({attentionCount})</strong>{' '}
             {attentionCount > 0
               ? `${needsAttention} jadwal perlu penyesuaian atau ditinjau, ${dueCount} jadwal perlu dikonfirmasi.`
               : 'Tidak ada jadwal yang perlu dicek sekarang.'}
@@ -83,38 +63,13 @@ export default function ThisWeekPage() {
         </aside>
       )}
 
-      <ol className="week-days">
-        {days.map((day) => {
-          const dayItems = items.filter((s) => s.isoDate === day)
-          return (
-            <li key={day} className="week-day">
-              <h2>
-                {DAY_NAMES[isoWeekday(day) - 1]}, {formatShortDate(day)}
-                {day === today && <span className="week-today"> · Hari ini</span>}
-              </h2>
-              {dayItems.length === 0 ? (
-                <p className="week-empty">Belum ada jadwal.</p>
-              ) : (
-                <ul className="week-items">
-                  {dayItems.map((s) => (
-                    <li key={s.usage.id} className="week-item">
-                      <span className="week-time">
-                        {s.start}–{s.end}
-                      </span>
-                      <span className="week-info">
-                        <strong>{s.usage.title}</strong>
-                        <span>
-                          {roomNames[s.usage.room]} · {s.orgName} · {STATUS_LABEL[s.usage.status]}
-                        </span>
-                      </span>
-                    </li>
-                  ))}
-                </ul>
-              )}
-            </li>
-          )
-        })}
-      </ol>
+      {isDesktop ? (
+        <WeekBoard days={days} onOpen={setDetail} />
+      ) : (
+        <WeekPanes days={days} onOpen={setDetail} />
+      )}
+
+      {detail && <UsageDetail usage={detail} archive={false} onClose={() => setDetail(null)} />}
     </section>
   )
 }

@@ -1,30 +1,24 @@
 import { useState } from 'react'
-import { useNavigate, useSearchParams } from 'react-router'
+import { useSearchParams } from 'react-router'
 import { Badge, Button, Icon } from '../../components/ui'
 import { Select } from '../../components/Select'
 import type { SelectOption } from '../../components/Select'
 import { OrgLogo } from '../../components/Organizations'
 import { organizations } from '../../components/organizations-data'
 import { roomStatus } from '../../fixtures'
-import { roomNames } from '../../room-fixtures'
-import { freeSlotsFor, hasClosureInWeek, usagesForWeek } from '../../lib/schedule-source'
-import type { FreeSlot, RoomId } from '../../lib/schedule-source'
+import { ROOM_IDS, ROOMS, roomNames } from '../../room-catalog'
+import type { RoomId } from '../../room-catalog'
+import { closuresInWeek, usagesForWeek } from '../../lib/schedule-source'
 import { ShareMenu } from '../../components/ShareMenu'
 import { pickParam, withParams } from '../../lib/url-state.ts'
 import type { RoomUsage } from '../../room-fixtures'
 import { archiveRoomUsages } from '../../archive-fixtures'
-import {
-  addDays,
-  appToday,
-  formatShortDate,
-  formatWeekLabel,
-  isoWeekday,
-  weekStartOf,
-} from '../../lib/clock'
+import { addDays, appToday, formatDateRange, formatWeekLabel, weekStartOf } from '../../lib/clock'
 import { UsageDetail } from './UsageDetail'
 import { useAccess } from '../../app/access-context'
 import { UnifiedScheduleModal } from './UnifiedScheduleModal'
 import { FinderDialog } from './FinderDialog'
+import { AvailabilityBoard } from './RoomBoard'
 
 const periodOptions: SelectOption[] = [
   { value: '2026/2027', label: '2026 / 2027', description: 'Periode aktif' },
@@ -63,7 +57,6 @@ function groupByDay(list: RoomUsage[]): { day: string; usages: RoomUsage[] }[] {
 }
 
 export default function RoomsPage() {
-  const navigate = useNavigate()
   const { account, period, setPeriod } = useAccess()
   const [searchParams, setSearchParams] = useSearchParams()
   // Minggu, ruangan, dan ormawa hidup di URL; nilai tak dikenal kembali ke bawaan.
@@ -72,18 +65,24 @@ export default function RoomsPage() {
     weekOptions.map((opt) => opt.param),
     weekOptions[0].param,
   )
-  const room = pickParam(searchParams.get('ruangan'), ['all', 'aula', 'rapat'] as const, 'all')
+  const room = pickParam(searchParams.get('ruangan'), ['all', ...ROOM_IDS] as const, 'all')
   const org = pickParam(searchParams.get('ormawa'), ['all', 'hima'] as const, 'all')
+  const today = appToday()
+  const weekDays = Array.from({ length: 7 }, (_, i) => addDays(week, i)).filter((d) => d >= today)
+  const defaultDay = weekDays.includes(today) ? today : (weekDays[0] ?? week)
+  const day = pickParam(searchParams.get('hari'), weekDays, defaultDay)
   const updateParams = (updates: Record<string, string | null>) =>
     setSearchParams(
       withParams(searchParams, updates, {
         minggu: weekOptions[0].param,
         ruangan: 'all',
         ormawa: 'all',
+        hari: defaultDay,
       }),
       { replace: true },
     )
-  const setWeek = (value: string) => updateParams({ minggu: value })
+  const setWeek = (value: string) => updateParams({ minggu: value, hari: null })
+  const setDay = (value: string) => updateParams({ hari: value })
   const setRoom = (value: string) => updateParams({ ruangan: value })
   const setOrg = (value: string) => updateParams({ ormawa: value })
   const [prefill, setPrefill] = useState<{
@@ -104,15 +103,20 @@ export default function RoomsPage() {
     weekOptions.findIndex((opt) => opt.value === week),
   )
 
+  const weekClosures = isArchive ? [] : closuresInWeek(selectedWeekStart, room)
   const roomOptions: SelectOption[] = [
     { value: 'all', label: 'Semua ruangan' },
-    {
-      value: 'aula',
-      label: roomNames.aula,
-      statusBadge:
-        !isArchive && hasClosureInWeek(selectedWeekStart, 'aula') ? 'Ditutup 18–20 Des' : undefined,
-    },
-    { value: 'rapat', label: roomNames.rapat },
+    ...ROOMS.map((item) => {
+      const closure = isArchive ? undefined : closuresInWeek(selectedWeekStart, item.id)[0]
+      return {
+        value: item.id,
+        label: item.name,
+        description: `${item.type} · ${item.capacity} orang`,
+        statusBadge: closure
+          ? `Ditutup ${formatDateRange(closure.startDate, closure.endDate)}`
+          : undefined,
+      }
+    }),
   ]
 
   const items: RoomUsage[] = isArchive
@@ -123,7 +127,6 @@ export default function RoomsPage() {
 
   const grouped = groupByDay(items)
   const hasFilter = room !== 'all' || org !== 'all'
-  const showClosureBanner = !isArchive && hasClosureInWeek(selectedWeekStart, room)
 
   return (
     <div className="rooms-workspace">
@@ -155,10 +158,6 @@ export default function RoomsPage() {
               <Button variant="primary" onClick={() => setAddOpen(true)}>
                 <Icon name="plus" />
                 Catat pemakaian ruangan
-              </Button>
-            ) : account === 'public' ? (
-              <Button variant="secondary" onClick={() => navigate('/masuk')}>
-                Masuk sebagai pengurus
               </Button>
             ) : null}
           </div>
@@ -251,22 +250,36 @@ export default function RoomsPage() {
       </header>
 
       <section className="rooms-canvas" aria-label="Agenda pemakaian ruangan">
-        {showClosureBanner && (
-          <div className="rooms-closure-banner" role="status">
+        {weekClosures.map((closure) => (
+          <div
+            className="rooms-closure-banner"
+            role="status"
+            key={`${closure.room}-${closure.startDate}`}
+          >
             <Icon name="warning" />
             <p>
-              <strong>Aula ditutup 18–20 Desember 2026.</strong> Dicatat Admin utama berdasarkan
-              informasi perawatan kampus; pengajuan baru pada rentang ini diblokir.
+              <strong>
+                {roomNames[closure.room]} ditutup{' '}
+                {formatDateRange(closure.startDate, closure.endDate)} 2026.
+              </strong>{' '}
+              {closure.reason}. Dicatat Admin utama; pengajuan baru pada rentang ini diblokir.
             </p>
           </div>
-        )}
+        ))}
 
         {!isArchive && (
           <AvailabilityBoard
             weekStart={selectedWeekStart}
             room={room}
-            canBook={account === 'active'}
+            account={account}
+            day={day}
+            onSelectDay={setDay}
+            onNextWeek={() =>
+              setWeek(weekOptions[Math.min(weekIndex + 1, weekOptions.length - 1)].value)
+            }
+            hasNextWeek={weekIndex < weekOptions.length - 1}
             onPick={setPrefill}
+            onOpenUsage={setDetail}
           />
         )}
 
@@ -355,83 +368,5 @@ export default function RoomsPage() {
         />
       )}
     </div>
-  )
-}
-
-const DAY_SHORT = ['Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab', 'Min']
-const ROOM_IDS: RoomId[] = ['aula', 'rapat']
-
-function dotted(time: string): string {
-  return time.replace(':', '.')
-}
-
-function AvailabilityBoard({
-  weekStart,
-  room,
-  canBook,
-  onPick,
-}: {
-  weekStart: string
-  room: string
-  canBook: boolean
-  onPick: (slot: { room: RoomId; date: string; start: string; end: string }) => void
-}) {
-  const today = appToday()
-  const days = Array.from({ length: 7 }, (_, i) => addDays(weekStart, i)).filter((d) => d >= today)
-  const rooms = ROOM_IDS.filter((id) => room === 'all' || room === id)
-
-  return (
-    <section className="room-board" aria-label="Papan ruangan">
-      <h2>Papan ruangan</h2>
-      <p className="room-board-note">
-        Jam kosong 08.00–17.00 menurut catatan di sini, bukan jaminan.{' '}
-        {canBook
-          ? 'Ketuk jam kosong untuk mengisi form jadwal.'
-          : 'Masuk sebagai pengurus untuk memesan dari papan ini.'}
-      </p>
-      {days.length === 0 && <p className="week-empty">Minggu ini sudah lewat.</p>}
-      {days.map((date) => (
-        <div className="room-board-day" key={date}>
-          <h3>
-            {DAY_SHORT[isoWeekday(date) - 1]}, {formatShortDate(date)}
-          </h3>
-          {rooms.map((id) => {
-            const { closed, slots } = freeSlotsFor(id, date)
-            return (
-              <div className="room-board-row" key={id}>
-                <span className="room-board-room">{roomNames[id]}</span>
-                <span className="room-board-slots">
-                  {closed ? (
-                    <span className="room-board-closed">Ditutup</span>
-                  ) : slots.length === 0 ? (
-                    <span className="room-board-closed">Penuh</span>
-                  ) : (
-                    slots.map((slot: FreeSlot) =>
-                      canBook ? (
-                        <button
-                          type="button"
-                          className="room-board-slot"
-                          key={slot.start}
-                          aria-label={`Jam kosong ${roomNames[id]} ${formatShortDate(date)} ${dotted(slot.start)}–${dotted(slot.end)}. Isi form jadwal.`}
-                          onClick={() =>
-                            onPick({ room: id, date, start: slot.start, end: slot.end })
-                          }
-                        >
-                          {dotted(slot.start)}–{dotted(slot.end)}
-                        </button>
-                      ) : (
-                        <span className="room-board-slot room-board-slot--static" key={slot.start}>
-                          {dotted(slot.start)}–{dotted(slot.end)}
-                        </span>
-                      ),
-                    )
-                  )}
-                </span>
-              </div>
-            )
-          })}
-        </div>
-      ))}
-    </section>
   )
 }

@@ -102,3 +102,49 @@ export function isoWeekday(isoDate: string): number {
 export function wibLocalToInstant(local: string): string {
   return instantFromMs(Date.parse(`${local.length === 16 ? `${local}:00` : local}+07:00`))
 }
+
+const MONTHS_LONG = [
+  'Januari',
+  'Februari',
+  'Maret',
+  'April',
+  'Mei',
+  'Juni',
+  'Juli',
+  'Agustus',
+  'September',
+  'Oktober',
+  'November',
+  'Desember',
+]
+const WEEKDAYS_LONG = ['Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu', 'Minggu']
+const WEEKDAYS_SHORT = ['Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab', 'Min']
+
+// Nama hari dari tanggal ISO: "Jumat" / "Jum".
+export function weekdayLong(isoDate: string): string {
+  return WEEKDAYS_LONG[isoWeekday(isoDate) - 1]
+}
+
+export function weekdayShort(isoDate: string): string {
+  return WEEKDAYS_SHORT[isoWeekday(isoDate) - 1]
+}
+
+// "18 Desember" tanpa tahun, untuk label panjang.
+export function formatLongDate(isoDate: string): string {
+  const [, month, day] = isoDate.split('-').map(Number)
+  return `${day} ${MONTHS_LONG[month - 1]}`
+}
+
+// "09:00" menjadi "09.00", format jam yang dipakai di seluruh antarmuka.
+export function dotTime(time: string): string {
+  return time.replace(':', '.')
+}
+
+// "18–20 Des" atau "23 Des" untuk rentang tanggal ISO, tanpa tahun.
+export function formatDateRange(startIso: string, endIso: string): string {
+  const [, sm, sd] = startIso.split('-').map(Number)
+  const [, em, ed] = endIso.split('-').map(Number)
+  if (startIso === endIso) return `${sd} ${MONTHS_SHORT[sm - 1]}`
+  if (sm === em) return `${sd}–${ed} ${MONTHS_SHORT[em - 1]}`
+  return `${sd} ${MONTHS_SHORT[sm - 1]}–${ed} ${MONTHS_SHORT[em - 1]}`
+}
