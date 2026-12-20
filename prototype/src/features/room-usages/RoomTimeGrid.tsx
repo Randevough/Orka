@@ -2,12 +2,13 @@ import { Icon } from '../../components/ui'
 import { OrgLogo } from '../../components/Organizations'
 import { FlagDots } from '../../components/BoardMarks'
 import { usageLabel } from '../../components/board-labels'
-import { appToday, dotTime, formatShortDate, getAppNow, wibParts } from '../../lib/clock'
+import { appToday, dotTime, formatShortDate } from '../../lib/clock'
 import {
   BOARD_FROM_MIN,
   BOARD_SPAN_MIN,
   BOARD_TO_MIN,
   formatFree,
+  nowMinute,
   percentOf,
   roomDay,
 } from '../../lib/room-board'
@@ -20,11 +21,6 @@ import type { CSSProperties } from 'react'
 export type SlotPick = { room: RoomId; date: string; start: string; end: string }
 
 const HOUR_LABELS = Array.from({ length: 10 }, (_, index) => 8 + index)
-
-function nowMinute(): number {
-  const parts = wibParts(getAppNow().toISOString())
-  return Number(parts.hh) * 60 + Number(parts.mm)
-}
 
 function freeText(day: RoomDay): string {
   return day.free.map((slot) => `${dotTime(slot.start)}–${dotTime(slot.end)}`).join(', ')

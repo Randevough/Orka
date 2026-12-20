@@ -2,6 +2,8 @@ import { addDays, formatLongDate, weekdayLong, weekdayShort } from './clock.ts'
 import { allScheduled, closuresOnDate } from './schedule-source.ts'
 import type { Closure, ScheduledUsage } from './schedule-source.ts'
 import { parseTimeToMinutes } from './months.ts'
+import { BOARD_FROM_MIN, BOARD_TO_MIN, assignLanes } from './room-board.ts'
+import type { BoardBar } from './room-board.ts'
 
 export const VISIBLE_STATUSES = new Set(['planned', 'pending', 'approved'])
 
@@ -13,7 +15,28 @@ export type WeekDay = {
   label: string
   today: boolean
   items: ScheduledUsage[]
+  bars: BoardBar[]
+  lanes: number
   closures: Closure[]
+}
+
+// Kegiatan satu hari diletakkan di lajur agar tidak saling menutupi pada sumbu 08.00-17.00.
+export function dayBars(items: ScheduledUsage[]): { bars: BoardBar[]; lanes: number } {
+  return assignLanes(
+    items
+      .map((scheduled) => {
+        const startMin = Math.min(
+          Math.max(parseTimeToMinutes(scheduled.start) ?? BOARD_FROM_MIN, BOARD_FROM_MIN),
+          BOARD_TO_MIN,
+        )
+        const endMin = Math.min(
+          Math.max(parseTimeToMinutes(scheduled.end) ?? BOARD_TO_MIN, startMin),
+          BOARD_TO_MIN,
+        )
+        return { scheduled, startMin, endMin }
+      })
+      .sort((a, b) => a.startMin - b.startMin || a.endMin - b.endMin),
+  )
 }
 
 // Tujuh hari berturut-turut mulai dari `start`, lengkap dengan kegiatan dan penutupan per hari.
@@ -24,6 +47,7 @@ export function buildWeek(start: string, today: string): WeekDay[] {
     const items = scheduled
       .filter((s) => s.isoDate === iso)
       .sort((a, b) => a.start.localeCompare(b.start) || a.usage.id.localeCompare(b.usage.id))
+    const { bars, lanes } = dayBars(items)
     return {
       iso,
       weekday: weekdayShort(iso),
@@ -32,6 +56,8 @@ export function buildWeek(start: string, today: string): WeekDay[] {
       label: `${weekdayLong(iso)} ${formatLongDate(iso)}`,
       today: iso === today,
       items,
+      bars,
+      lanes,
       closures: closuresOnDate(iso),
     }
   })
@@ -66,20 +92,4 @@ export function dayAriaLabel(day: WeekDay): string {
   parts.push(day.items.length === 0 ? 'tidak ada kegiatan' : `${day.items.length} kegiatan`)
   if (day.closures.length > 0) parts.push(`${day.closures.length} penutupan`)
   return parts.join(', ')
-}
-
-// Posisi dan lebar bar jam dalam persen terhadap rentang 08.00-17.00.
-const BAR_FROM = 8 * 60
-const BAR_SPAN = 9 * 60
-
-export function spanPercent(start: string, end: string): { left: number; width: number } {
-  const from = Math.min(
-    Math.max(parseTimeToMinutes(start) ?? BAR_FROM, BAR_FROM),
-    BAR_FROM + BAR_SPAN,
-  )
-  const to = Math.min(Math.max(parseTimeToMinutes(end) ?? from, from), BAR_FROM + BAR_SPAN)
-  return {
-    left: ((from - BAR_FROM) / BAR_SPAN) * 100,
-    width: Math.max(((to - from) / BAR_SPAN) * 100, 2),
-  }
 }

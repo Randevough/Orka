@@ -1,5 +1,6 @@
 import { closureFor, freeSlotsFor, overlappingUsages } from './schedule-source.ts'
 import type { Closure, FreeSlot, ScheduledUsage } from './schedule-source.ts'
+import { getAppNow, wibParts } from './clock.ts'
 import { parseTimeToMinutes } from './months.ts'
 import type { RoomId } from '../room-catalog.ts'
 
@@ -31,13 +32,19 @@ export type RoomDay = {
   state: 'closed' | 'full' | 'open'
 }
 
+// Menit sekarang (WIB) menurut jam aplikasi.
+export function nowMinute(): number {
+  const parts = wibParts(getAppNow().toISOString())
+  return Number(parts.hh) * 60 + Number(parts.mm)
+}
+
 export function percentOf(minute: number): number {
   const clamped = Math.min(Math.max(minute, BOARD_FROM_MIN), BOARD_TO_MIN)
   return ((clamped - BOARD_FROM_MIN) / BOARD_SPAN_MIN) * 100
 }
 
 // Bar yang bertumpuk pada ruangan yang sama dipindah ke lajur lain agar tidak saling menutupi.
-function assignLanes(items: Omit<BoardBar, 'lane'>[]): { bars: BoardBar[]; lanes: number } {
+export function assignLanes(items: Omit<BoardBar, 'lane'>[]): { bars: BoardBar[]; lanes: number } {
   const laneEnds: number[] = []
   const bars = items.map((item) => {
     let lane = laneEnds.findIndex((end) => end <= item.startMin)

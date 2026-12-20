@@ -11,7 +11,7 @@ import { buildWeek, summaryLine } from '../../lib/week-view'
 import { managedUsages } from '../../manage-fixtures'
 import type { RoomUsage } from '../../room-fixtures'
 import { UsageDetail } from '../room-usages/UsageDetail'
-import { WeekBoard, WeekPanes } from './WeekViews'
+import { WeekMapAgenda, WeekTimeBoard } from './WeekViews'
 
 export default function ThisWeekPage() {
   const { account, pilotSettings } = useAccess()
@@ -64,9 +64,9 @@ export default function ThisWeekPage() {
       )}
 
       {isDesktop ? (
-        <WeekBoard days={days} onOpen={setDetail} />
+        <WeekTimeBoard days={days} onOpen={setDetail} />
       ) : (
-        <WeekPanes days={days} onOpen={setDetail} />
+        <WeekMapAgenda days={days} onOpen={setDetail} />
       )}
 
       {detail && <UsageDetail usage={detail} archive={false} onClose={() => setDetail(null)} />}

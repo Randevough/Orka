@@ -36,12 +36,3 @@ export function FlagDots({ usage }: { usage: RoomUsage }) {
     </>
   )
 }
-
-// Posisi jam dalam sehari kerja 08.00-17.00; hiasan saja.
-export function SpanBar({ left, width }: { left: number; width: number }) {
-  return (
-    <span className="span-bar" aria-hidden="true">
-      <span className="span-bar-fill" style={{ left: `${left}%`, width: `${width}%` }} />
-    </span>
-  )
-}
