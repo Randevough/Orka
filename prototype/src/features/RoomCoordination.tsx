@@ -54,7 +54,7 @@ export function RoomCoordination({
                 label="Ruangan tidak tersedia"
                 value={room}
                 onChange={setRoom}
-                options={[{ value: 'aula', label: 'Aula' }]}
+                options={[{ value: 'aula', label: 'Aula Utama' }]}
               />
             </div>
             <div className="field-pair">
@@ -71,7 +71,7 @@ export function RoomCoordination({
               <label htmlFor="closure-reason">Informasi dari kampus</label>
               <textarea
                 id="closure-reason"
-                defaultValue="Aula tidak dapat digunakan pada 18–20 Desember karena perawatan."
+                defaultValue="Aula Utama tidak dapat digunakan pada 18–20 Desember karena perawatan."
               />
             </div>
             <p className="context-note">

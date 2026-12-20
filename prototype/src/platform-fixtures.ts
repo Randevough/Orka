@@ -1,6 +1,8 @@
 import type { OrgId } from './components/organizations-data'
 import type { RoomUsage } from './room-fixtures'
 import { usageExamples } from './room-fixtures.ts'
+import { ROOMS } from './room-catalog.ts'
+import type { RoomId } from './room-catalog.ts'
 
 export type PlatformOrg = {
   id: OrgId
@@ -65,17 +67,18 @@ export type PlatformRoom = {
   active: boolean
   closure?: string
 }
-export const platformRooms: PlatformRoom[] = [
-  {
-    id: 'aula',
-    name: 'Aula',
-    location: 'Gedung utama',
-    active: true,
-    closure: '18–20 Desember 2026 · perawatan',
-  },
-  { id: 'rapat', name: 'Ruang Rapat', location: 'Gedung organisasi', active: true },
-  { id: 'studio', name: 'Studio', location: 'Gedung kegiatan', active: false },
-]
+const platformClosures: Partial<Record<RoomId, string>> = {
+  aula: '18–20 Desember 2026 · perawatan',
+  'lab-komputer': '21–22 Desember 2026 · pembaruan perangkat',
+  'studio-musik': '23 Desember 2026 · perbaikan peredam suara',
+}
+export const platformRooms: PlatformRoom[] = ROOMS.map((room) => ({
+  id: room.id,
+  name: room.name,
+  location: room.location,
+  active: true,
+  closure: platformClosures[room.id],
+}))
 export type PlatformPeriod = {
   id: string
   name: string

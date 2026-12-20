@@ -119,7 +119,7 @@ export function FreeRoomFinder({
       )}
 
       {!canPick && (
-        <p className="field-help">Masuk sebagai pengurus untuk memilih ruangan dari hasil ini.</p>
+        <p className="field-help">Pengurus yang sudah masuk bisa memilih ruangan dari hasil ini.</p>
       )}
       <p className="finder-note">{FINDER_NOTE}</p>
     </div>

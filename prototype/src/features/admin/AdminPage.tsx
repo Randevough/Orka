@@ -144,7 +144,7 @@ export default function AdminPage() {
                 <article className="agenda-unified-card">
                   <div className="agenda-unified-main">
                     <Badge tone="review">1 peninjauan izin aktif</Badge>
-                    <strong>Laporan izin bertentangan · Ruang Rapat</strong>
+                    <strong>Laporan izin bertentangan · Ruang Rapat Ormawa</strong>
                     <p style={{ color: 'var(--muted)', fontSize: 'var(--text-sm)' }}>
                       Hanya Admin utama yang menyelesaikan sengketa dan tercatat pada riwayat audit.
                     </p>
@@ -154,7 +154,7 @@ export default function AdminPage() {
               )}
               <article className="agenda-unified-card">
                 <div className="agenda-unified-main">
-                  <Badge tone="warning">Penutupan aktif · Aula</Badge>
+                  <Badge tone="warning">Penutupan aktif · Aula Utama</Badge>
                   <strong>Informasi ruangan tidak tersedia</strong>
                   <p style={{ color: 'var(--muted)', fontSize: 'var(--text-sm)' }}>
                     18–20 Desember 2026 karena perawatan kampus.
@@ -366,7 +366,7 @@ export default function AdminPage() {
             <article className="agenda-unified-card">
               <div className="agenda-unified-main">
                 <Badge tone="review">Laporan kedua ditahan</Badge>
-                <strong>Ruang Rapat · 16 Desember 2026 · 13.00–15.00 WIB</strong>
+                <strong>Ruang Rapat Ormawa · 16 Desember 2026 · 13.00–15.00 WIB</strong>
                 <p style={{ color: 'var(--muted)', fontSize: 'var(--text-sm)' }}>
                   Hima A melaporkan izin yang bentrok dengan izin disetujui milik BEM. Status
                   sebelumnya tetap berlaku sampai hasil cek kampus dicatat.

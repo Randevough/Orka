@@ -1,6 +1,6 @@
 import { useRef, useState } from 'react'
 import { Select } from '../../../components/Select'
-import { roomNames } from '../../../room-fixtures'
+import { ROOMS } from '../../../room-catalog'
 import { CoordinationLink } from '../../../components/CoordinationLink'
 import { Button } from '../../../components/ui'
 import { FinderDialog } from '../FinderDialog'
@@ -8,10 +8,7 @@ import { InlineConflictBanner } from '../InlineConflictBanner'
 import { overlapInfo, roomConflict, timeSummary } from './formState'
 import type { RoomId, SessionForm } from './formState'
 
-const roomOptions = [
-  { value: 'aula', label: roomNames.aula },
-  { value: 'rapat', label: roomNames.rapat },
-]
+const roomOptions = ROOMS.map((room) => ({ value: room.id, label: room.name }))
 
 export function SessionFields({
   session,

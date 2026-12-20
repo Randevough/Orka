@@ -89,7 +89,7 @@ describe('Cari ruangan kosong', () => {
     await user.click(within(dialog).getByRole('button', { name: /Tampilkan ruangan diblokir/ }))
     expect(within(dialog).getByText(/Izin disetujui untuk BEM/)).toBeInTheDocument()
     expect(
-      within(dialog).queryByRole('button', { name: 'Pakai Ruang Rapat' }),
+      within(dialog).queryByRole('button', { name: 'Pakai Ruang Rapat Ormawa' }),
     ).not.toBeInTheDocument()
   })
 
@@ -105,7 +105,7 @@ describe('Cari ruangan kosong', () => {
   it('prefills Tambah jadwal with the chosen room, date and time', async () => {
     const { user, dialog } = await openFinder('active')
     fill(dialog, '2026-12-14', '10:00', '11:00')
-    await user.click(within(dialog).getByRole('button', { name: 'Pakai Ruang Rapat' }))
+    await user.click(within(dialog).getByRole('button', { name: 'Pakai Ruang Rapat Ormawa' }))
     expect(await screen.findByDisplayValue('2026-12-14')).toBeInTheDocument()
     expect(screen.getByDisplayValue('10:00')).toBeInTheDocument()
     expect(screen.getByDisplayValue('11:00')).toBeInTheDocument()

@@ -155,6 +155,7 @@ for (const match of revisionCss.matchAll(/\.org-(blue|violet|rose|ochre|teal)\s*
 
 // Satu sumber jadwal: setiap catatan terbaca dari tanggal dan jam yang sama.
 const { usageExamples } = await import('../src/room-fixtures.ts')
+const { ROOMS, ROOM_IDS } = await import('../src/room-catalog.ts')
 const { allScheduled, usagesForWeek } = await import('../src/lib/schedule-source.ts')
 assert.equal(new Set(usageExamples.map((item) => item.id)).size, usageExamples.length)
 assert.deepEqual(
@@ -162,7 +163,7 @@ assert.deepEqual(
   new Set(['planned', 'pending', 'approved', 'rejected', 'cancelled']),
 )
 assert.equal(allScheduled().length, usageExamples.length, 'Tanggal dan jam setiap catatan terbaca')
-for (const room of ['all', 'aula', 'rapat']) {
+for (const room of ['all', ...ROOM_IDS]) {
   for (const item of usagesForWeek('2026-12-14', room, 'all')) {
     if (room !== 'all') assert.equal(item.room, room)
   }
@@ -170,6 +171,25 @@ for (const room of ['all', 'aula', 'rapat']) {
 assert.ok(usageExamples.some((item) => item.adjustment && item.status === 'approved'))
 assert.ok(usageExamples.some((item) => item.dispute && item.status === 'pending'))
 console.log('Lulus: cakupan status dan konsistensi jadwal ruangan dari satu sumber.')
+
+// Katalog 12 ruangan: satu sumber untuk id, nama, penutupan, dan jadwal.
+const { roomClosures } = await import('../src/lib/schedule-source.ts')
+assert.equal(ROOMS.length, 12)
+assert.equal(new Set(ROOM_IDS).size, 12)
+assert.ok(ROOM_IDS.includes('aula') && ROOM_IDS.includes('rapat'))
+assert.equal(new Set(ROOMS.map((room) => room.name)).size, 12)
+for (const room of ROOMS) assert.doesNotMatch(room.name, /Contoh/)
+for (const item of usageExamples) assert.ok(ROOM_IDS.includes(item.room), `Ruangan ${item.room}`)
+for (const closure of roomClosures) assert.ok(ROOM_IDS.includes(closure.room))
+const approved = allScheduled().filter((item) => item.usage.status === 'approved')
+for (const a of approved) {
+  for (const b of approved) {
+    if (a.usage.id >= b.usage.id) continue
+    if (a.usage.room !== b.usage.room || a.isoDate !== b.isoDate) continue
+    assert.ok(a.end <= b.start || b.end <= a.start, `Izin bentrok ${a.usage.id}/${b.usage.id}`)
+  }
+}
+console.log('Lulus: 12 ruangan, penutupan, dan izin disetujui tidak saling bertumpuk.')
 
 // Vérifikasi hubungan fixture tampilan PIC; bukan bukti penegakan hak akses.
 const { managedPrograms, managedUsages } = await import('../src/manage-fixtures.ts')

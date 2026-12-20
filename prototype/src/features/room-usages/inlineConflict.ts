@@ -1,5 +1,6 @@
 import { parseTimeToMinutes } from '../../lib/months'
-import { roomNames } from '../../room-fixtures'
+import { roomNames } from '../../room-catalog'
+import type { RoomId } from '../../room-catalog'
 import { checkRoomSlot } from '../../lib/schedule-source'
 
 export type InlineConflictResult = {
@@ -15,7 +16,7 @@ export type InlineConflictResult = {
 
 export function coordinationMessage(
   orgName: string,
-  room: 'aula' | 'rapat',
+  room: RoomId,
   date: string,
   start: string,
   end: string,
@@ -31,7 +32,7 @@ export function evaluateInlineConflict({
   simulatedOutcome,
   excludeId,
 }: {
-  room: 'aula' | 'rapat'
+  room: RoomId
   date: string
   start: string
   end: string

@@ -1,9 +1,10 @@
 import { addDays, appMonthParam, appToday } from '../../../lib/clock'
+import type { RoomId } from '../../../room-catalog'
 import { programOverlaps } from '../../../lib/schedule-source'
 import { evaluateInlineConflict } from '../inlineConflict'
 import type { InlineConflictResult } from '../inlineConflict'
 
-export type RoomId = 'aula' | 'rapat'
+export type { RoomId }
 
 export type SessionForm = {
   id: number

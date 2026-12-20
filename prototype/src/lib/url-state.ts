@@ -1,9 +1,12 @@
+import { ROOM_IDS } from '../room-catalog.ts'
+import { addDays } from './clock.ts'
+
 // Status tampilan yang aman dibagikan: hanya filter, periode, dan tampilan. Tanpa data akun.
 export const VIEW_VALUES = ['setahun', 'bulan', 'timeline'] as const
 export type CalendarView = (typeof VIEW_VALUES)[number]
 
 export const ORG_FILTER_VALUES = ['all', 'hima'] as const
-export const ROOM_FILTER_VALUES = ['all', 'aula', 'rapat'] as const
+export const ROOM_FILTER_VALUES = ['all', ...ROOM_IDS] as const
 
 // Nilai di luar daftar izin kembali ke bawaan, tidak pernah dilempar sebagai galat.
 export function pickParam<T extends string>(
@@ -47,6 +50,7 @@ const SHAREABLE_VALIDATORS = {
   ruangan: (value: string) => (ROOM_FILTER_VALUES as readonly string[]).includes(value),
   minggu: isRealDate,
   bulan: (value: string) => /^\d{4}-(0[1-9]|1[0-2])$/.test(value),
+  hari: isRealDate,
   tampilan: (value: string) => (VIEW_VALUES as readonly string[]).includes(value),
 } as const
 
@@ -57,6 +61,10 @@ export function shareablePath(pathname: string, search: string): string {
     const value = source.get(key)
     if (value && isValid(value)) clean.set(key, value)
   }
+  // Hari harus jatuh dalam pekan yang dipilih; tanpa minggu, cukup tanggal nyata.
+  const week = clean.get('minggu')
+  const day = clean.get('hari')
+  if (week && day && (day < week || day > addDays(week, 6))) clean.delete('hari')
   const query = clean.toString()
   return query ? `${pathname}?${query}` : pathname
 }

@@ -1,11 +1,13 @@
 import { organizations } from '../components/organizations-data.ts'
-import { roomNames, usageExamples } from '../room-fixtures.ts'
+import { usageExamples } from '../room-fixtures.ts'
+import { ROOM_IDS, roomNames } from '../room-catalog.ts'
+import type { RoomId } from '../room-catalog.ts'
 import type { RoomUsage } from '../room-fixtures.ts'
 import { addDays, wibLocalToInstant } from './clock.ts'
 import { intervalsOverlapHalfOpen, parseTimeToMinutes } from './months.ts'
 
 // Satu sumber jadwal: agenda, Kelola, dan form cek bentrok semuanya membaca daftar ini.
-export type RoomId = 'aula' | 'rapat'
+export type { RoomId }
 
 export type Closure = {
   room: RoomId
@@ -14,6 +16,7 @@ export type Closure = {
   start: string
   end: string
   label: string
+  reason: string
 }
 
 export const roomClosures: Closure[] = [
@@ -23,7 +26,26 @@ export const roomClosures: Closure[] = [
     endDate: '2026-12-20',
     start: '00:00',
     end: '24:00',
-    label: 'Aula ditutup 18–20 Desember 2026 (perawatan berdasarkan informasi kampus).',
+    label: 'Aula Utama ditutup 18–20 Desember 2026 (perawatan berdasarkan informasi kampus).',
+    reason: 'Perawatan berdasarkan informasi kampus',
+  },
+  {
+    room: 'lab-komputer',
+    startDate: '2026-12-21',
+    endDate: '2026-12-22',
+    start: '00:00',
+    end: '24:00',
+    label: 'Lab Komputer 1 ditutup 21–22 Desember 2026 (pembaruan perangkat laboratorium).',
+    reason: 'Pembaruan perangkat laboratorium',
+  },
+  {
+    room: 'studio-musik',
+    startDate: '2026-12-23',
+    endDate: '2026-12-23',
+    start: '00:00',
+    end: '24:00',
+    label: 'Studio Musik ditutup 23 Desember 2026 (perbaikan peredam suara).',
+    reason: 'Perbaikan peredam suara',
   },
 ]
 
@@ -118,6 +140,21 @@ export function overlappingUsages(
     const b = parseTimeToMinutes(s.end)
     return a !== null && b !== null && intervalsOverlapHalfOpen(startMin, endMin, a, b)
   })
+}
+
+// Penutupan yang mencakup tanggal tertentu, opsional untuk satu ruangan.
+export function closuresOnDate(date: string, room?: RoomId): Closure[] {
+  return roomClosures.filter(
+    (c) => (room === undefined || c.room === room) && c.startDate <= date && c.endDate >= date,
+  )
+}
+
+// Penutupan yang menyentuh pekan Senin–Minggu, opsional untuk satu ruangan.
+export function closuresInWeek(weekStart: string, room: string = 'all'): Closure[] {
+  const weekEnd = addDays(weekStart, 6)
+  return roomClosures.filter(
+    (c) => (room === 'all' || c.room === room) && c.startDate <= weekEnd && c.endDate >= weekStart,
+  )
 }
 
 export function hasClosureInWeek(weekStart: string, room: string): boolean {
@@ -281,7 +318,7 @@ export type RoomFinderResult = {
 export type RoomFinderOutcome =
   { valid: false; error: string } | { valid: true; overnight: boolean; results: RoomFinderResult[] }
 
-export const FINDER_ROOMS: RoomId[] = ['aula', 'rapat']
+export const FINDER_ROOMS: RoomId[] = ROOM_IDS
 
 export function findRooms(date: string, start: string, end: string): RoomFinderOutcome {
   const startMin = parseTimeToMinutes(start)
