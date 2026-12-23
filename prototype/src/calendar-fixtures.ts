@@ -218,7 +218,7 @@ export const calendarFixtures: Record<string, CalendarFixture> = {
     events: [
       {
         name: 'Temu awal kepengurusan',
-        org: 'BEM Contoh',
+        org: 'BEM',
         when: '12 Sep · 09.00–11.00',
         orgIds: ['bem'],
         id: 'Temu awal kepengurusan-0',
@@ -227,7 +227,7 @@ export const calendarFixtures: Record<string, CalendarFixture> = {
       },
       {
         name: 'Ruang berbagi mahasiswa',
-        org: 'Hima A Contoh',
+        org: 'Hima A',
         when: '19 Sep · 13.00–15.00',
         orgIds: ['hima'],
         id: 'Ruang berbagi mahasiswa-0',
@@ -238,7 +238,7 @@ export const calendarFixtures: Record<string, CalendarFixture> = {
     tentative: [
       {
         name: 'Pekan perkenalan komunitas',
-        org: 'UKM Seni Contoh',
+        org: 'UKM Seni',
         when: 'September · tanggal belum ditentukan',
         tentative: true,
         orgIds: ['art'],
@@ -483,7 +483,7 @@ export const calendarFixtures: Record<string, CalendarFixture> = {
     events: [
       {
         name: 'Ruang berbagi mahasiswa',
-        org: 'Hima A Contoh',
+        org: 'Hima A',
         when: '19 Sep · 13.00–15.00',
         orgIds: ['hima'],
         id: 'Ruang berbagi mahasiswa-0',
@@ -941,7 +941,7 @@ export const calendarFixtures: Record<string, CalendarFixture> = {
     events: [
       {
         name: 'Forum lintas ormawa',
-        org: 'BEM Contoh',
+        org: 'BEM',
         when: '10–13 Okt · 09.00–12.00',
         orgIds: ['bem'],
         id: 'Forum lintas ormawa-0',
@@ -950,7 +950,7 @@ export const calendarFixtures: Record<string, CalendarFixture> = {
       },
       {
         name: 'Lokakarya ide kreatif',
-        org: 'Hima A Contoh',
+        org: 'Hima A',
         when: '17–19 Okt · 13.00–16.00',
         orgIds: ['hima'],
         id: 'Lokakarya ide kreatif-0',
@@ -959,7 +959,7 @@ export const calendarFixtures: Record<string, CalendarFixture> = {
       },
       {
         name: 'Lokakarya ide kreatif',
-        org: 'Hima A Contoh',
+        org: 'Hima A',
         when: '24 Okt · 13.00–16.00 (jadwal kedua)',
         orgIds: ['hima'],
         id: 'Lokakarya ide kreatif-1',
@@ -968,7 +968,7 @@ export const calendarFixtures: Record<string, CalendarFixture> = {
       },
       {
         name: 'Panggung kecil kampus',
-        org: 'UKM Seni Contoh',
+        org: 'UKM Seni',
         when: '18 Okt · 15.00–17.00',
         orgIds: ['art'],
         id: 'Panggung kecil kampus-0',
@@ -977,7 +977,7 @@ export const calendarFixtures: Record<string, CalendarFixture> = {
       },
       {
         name: 'Gerak bersama',
-        org: 'UKM Olahraga Contoh',
+        org: 'UKM Olahraga',
         when: '18 Okt · 07.00–09.00',
         orgIds: ['sport'],
         id: 'Gerak bersama-0',
@@ -986,7 +986,7 @@ export const calendarFixtures: Record<string, CalendarFixture> = {
       },
       {
         name: 'Ruang karya bersama',
-        org: 'Hima B Contoh',
+        org: 'Hima B',
         when: '30 Okt–2 Nov · 10.00–16.00',
         orgIds: ['himab'],
         id: 'Ruang karya bersama-0',
@@ -995,7 +995,7 @@ export const calendarFixtures: Record<string, CalendarFixture> = {
       },
       {
         name: 'Temu komunitas',
-        org: 'BEM Contoh',
+        org: 'BEM',
         when: '18 Okt · 10.00–12.00',
         orgIds: ['bem'],
         id: 'Temu komunitas-0',
@@ -1004,7 +1004,7 @@ export const calendarFixtures: Record<string, CalendarFixture> = {
       },
       {
         name: 'Malam apresiasi',
-        org: 'UKM Seni Contoh',
+        org: 'UKM Seni',
         when: '18 Okt 18.00–19 Okt 00.00',
         orgIds: ['art'],
         id: 'Malam apresiasi-0',
@@ -1015,7 +1015,7 @@ export const calendarFixtures: Record<string, CalendarFixture> = {
     tentative: [
       {
         name: 'Bincang karya dan kolaborasi',
-        org: 'Hima A Contoh + UKM Seni Contoh',
+        org: 'Hima A + UKM Seni',
         when: 'Oktober · tanggal belum ditentukan',
         tentative: true,
         orgIds: ['hima', 'art'],
@@ -1339,7 +1339,7 @@ export const calendarFixtures: Record<string, CalendarFixture> = {
     events: [
       {
         name: 'Lokakarya ide kreatif',
-        org: 'Hima A Contoh',
+        org: 'Hima A',
         when: '17–19 Okt · 13.00–16.00',
         orgIds: ['hima'],
         id: 'Lokakarya ide kreatif-0',
@@ -1348,7 +1348,7 @@ export const calendarFixtures: Record<string, CalendarFixture> = {
       },
       {
         name: 'Lokakarya ide kreatif',
-        org: 'Hima A Contoh',
+        org: 'Hima A',
         when: '24 Okt · 13.00–16.00 (jadwal kedua)',
         orgIds: ['hima'],
         id: 'Lokakarya ide kreatif-1',
@@ -1359,7 +1359,7 @@ export const calendarFixtures: Record<string, CalendarFixture> = {
     tentative: [
       {
         name: 'Bincang karya dan kolaborasi',
-        org: 'Hima A Contoh + UKM Seni Contoh',
+        org: 'Hima A + UKM Seni',
         when: 'Oktober · tanggal belum ditentukan',
         tentative: true,
         orgIds: ['hima', 'art'],
@@ -1874,7 +1874,7 @@ export const calendarFixtures: Record<string, CalendarFixture> = {
     events: [
       {
         name: 'Kelas desain bersama',
-        org: 'UKM Seni Contoh',
+        org: 'UKM Seni',
         when: '14 Nov · 10.00–12.00',
         orgIds: ['art'],
         id: 'Kelas desain bersama-0',
@@ -1883,7 +1883,7 @@ export const calendarFixtures: Record<string, CalendarFixture> = {
       },
       {
         name: 'Ruang karya bersama',
-        org: 'Hima B Contoh',
+        org: 'Hima B',
         when: '30 Okt–2 Nov · 10.00–16.00',
         orgIds: ['himab'],
         id: 'Ruang karya bersama-0',
@@ -1894,7 +1894,7 @@ export const calendarFixtures: Record<string, CalendarFixture> = {
     tentative: [
       {
         name: 'Dialog mahasiswa',
-        org: 'BEM Contoh',
+        org: 'BEM',
         when: 'November · tanggal belum ditentukan',
         tentative: true,
         orgIds: ['bem'],
@@ -2670,7 +2670,7 @@ export const calendarFixtures: Record<string, CalendarFixture> = {
     events: [
       {
         name: 'Refleksi akhir semester',
-        org: 'BEM Contoh',
+        org: 'BEM',
         when: '12 Des · 09.00–11.00',
         orgIds: ['bem'],
         id: 'Refleksi akhir semester-0',
@@ -3962,7 +3962,7 @@ export const calendarFixtures: Record<string, CalendarFixture> = {
     events: [
       {
         name: 'Temu semester baru',
-        org: 'Hima A Contoh',
+        org: 'Hima A',
         when: '13 Feb · 09.00–11.00',
         orgIds: ['hima'],
         id: 'Temu semester baru-0',
@@ -3973,7 +3973,7 @@ export const calendarFixtures: Record<string, CalendarFixture> = {
     tentative: [
       {
         name: 'Jelajah komunitas',
-        org: 'UKM Seni Contoh',
+        org: 'UKM Seni',
         when: 'Februari · tanggal belum ditentukan',
         tentative: true,
         orgIds: ['art'],
@@ -4167,7 +4167,7 @@ export const calendarFixtures: Record<string, CalendarFixture> = {
     events: [
       {
         name: 'Temu semester baru',
-        org: 'Hima A Contoh',
+        org: 'Hima A',
         when: '13 Feb · 09.00–11.00',
         orgIds: ['hima'],
         id: 'Temu semester baru-0',
@@ -4583,7 +4583,7 @@ export const calendarFixtures: Record<string, CalendarFixture> = {
     events: [
       {
         name: 'Ruang aspirasi',
-        org: 'BEM Contoh',
+        org: 'BEM',
         when: '06 Mar · 09.00–11.00',
         orgIds: ['bem'],
         id: 'Ruang aspirasi-0',
@@ -4592,7 +4592,7 @@ export const calendarFixtures: Record<string, CalendarFixture> = {
       },
       {
         name: 'Studio terbuka',
-        org: 'UKM Seni Contoh',
+        org: 'UKM Seni',
         when: '20 Mar · 10.00–13.00',
         orgIds: ['art'],
         id: 'Studio terbuka-0',
@@ -4603,7 +4603,7 @@ export const calendarFixtures: Record<string, CalendarFixture> = {
     tentative: [
       {
         name: 'Kelas pengembangan diri',
-        org: 'Hima A Contoh',
+        org: 'Hima A',
         when: 'Maret · tanggal belum ditentukan',
         tentative: true,
         orgIds: ['hima'],
@@ -4849,7 +4849,7 @@ export const calendarFixtures: Record<string, CalendarFixture> = {
     tentative: [
       {
         name: 'Kelas pengembangan diri',
-        org: 'Hima A Contoh',
+        org: 'Hima A',
         when: 'Maret · tanggal belum ditentukan',
         tentative: true,
         orgIds: ['hima'],
@@ -5294,7 +5294,7 @@ export const calendarFixtures: Record<string, CalendarFixture> = {
     events: [
       {
         name: 'Kolaborasi untuk sekitar',
-        org: 'BEM Contoh + Hima A Contoh',
+        org: 'BEM + Hima A',
         when: '10 Apr · 08.00–12.00',
         orgIds: ['bem', 'hima'],
         id: 'Kolaborasi untuk sekitar-0',
@@ -5303,7 +5303,7 @@ export const calendarFixtures: Record<string, CalendarFixture> = {
       },
       {
         name: 'Pameran karya mahasiswa',
-        org: 'UKM Seni Contoh',
+        org: 'UKM Seni',
         when: '24 Apr · 10.00–16.00',
         orgIds: ['art'],
         id: 'Pameran karya mahasiswa-0',
@@ -5551,7 +5551,7 @@ export const calendarFixtures: Record<string, CalendarFixture> = {
     events: [
       {
         name: 'Kolaborasi untuk sekitar',
-        org: 'BEM Contoh + Hima A Contoh',
+        org: 'BEM + Hima A',
         when: '10 Apr · 08.00–12.00',
         orgIds: ['bem', 'hima'],
         id: 'Kolaborasi untuk sekitar-0',
@@ -6052,7 +6052,7 @@ export const calendarFixtures: Record<string, CalendarFixture> = {
     tentative: [
       {
         name: 'Pekan ekspresi',
-        org: 'UKM Seni Contoh',
+        org: 'UKM Seni',
         when: 'Mei · tanggal belum ditentukan',
         tentative: true,
         orgIds: ['art'],
@@ -6800,7 +6800,7 @@ export const calendarFixtures: Record<string, CalendarFixture> = {
     events: [
       {
         name: 'Diskusi akhir semester',
-        org: 'Hima A Contoh',
+        org: 'Hima A',
         when: '12 Jun · 09.00–11.00',
         orgIds: ['hima'],
         id: 'Diskusi akhir semester-0',
@@ -6809,7 +6809,7 @@ export const calendarFixtures: Record<string, CalendarFixture> = {
       },
       {
         name: 'Forum evaluasi bersama',
-        org: 'BEM Contoh',
+        org: 'BEM',
         when: '19 Jun · 09.00–12.00',
         orgIds: ['bem'],
         id: 'Forum evaluasi bersama-0',
@@ -7057,7 +7057,7 @@ export const calendarFixtures: Record<string, CalendarFixture> = {
     events: [
       {
         name: 'Diskusi akhir semester',
-        org: 'Hima A Contoh',
+        org: 'Hima A',
         when: '12 Jun · 09.00–11.00',
         orgIds: ['hima'],
         id: 'Diskusi akhir semester-0',
@@ -8215,7 +8215,7 @@ export const calendarFixtures: Record<string, CalendarFixture> = {
     tentative: [
       {
         name: 'Persiapan periode berikutnya',
-        org: 'BEM Contoh',
+        org: 'BEM',
         when: 'Agustus · tanggal belum ditentukan',
         tentative: true,
         orgIds: ['bem'],

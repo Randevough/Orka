@@ -7,8 +7,9 @@ import './revision.css'
 import './timeline.css'
 import './rooms.css'
 import './manage.css'
-import './platform.css'
 import './motion.css'
+import './week.css'
+import './board.css'
 import { App } from './App'
 
 createRoot(document.getElementById('root')!).render(

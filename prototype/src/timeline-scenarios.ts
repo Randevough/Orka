@@ -20,7 +20,7 @@ const base: ProgramDetail = {
     {
       id: 'rev-r1',
       sessionId: 'rev-s1',
-      name: 'Aula Contoh',
+      name: 'Aula',
       when: '12 Desember 2026 · 07.00–16.00',
       status: 'Disetujui',
       tone: 'success',
@@ -31,7 +31,7 @@ const base: ProgramDetail = {
   history: [
     'Pelaksanaan direvisi dari 12 Oktober ke 12 Desember 2026.',
     'Awal pengerjaan 12 Juni tetap dipertahankan.',
-    'Proposal belum disetujui; PIC memilih melanjutkan revisi.',
+    'Proposal belum disetujui; pengurus memilih melanjutkan revisi.',
   ],
 }
 export const reviewPrograms: Record<string, ProgramDetail> = {
@@ -57,7 +57,7 @@ export const reviewPrograms: Record<string, ProgramDetail> = {
       {
         id: 'post-r1',
         sessionId: 'post-s1',
-        name: 'Aula Contoh',
+        name: 'Aula',
         when: '12 Oktober 2026 · 07.00–16.00',
         status: 'Dibatalkan',
         tone: 'neutral',
@@ -110,7 +110,7 @@ export const reviewPrograms: Record<string, ProgramDetail> = {
       {
         id: 'part-r1',
         sessionId: 'part-s1',
-        name: 'Ruang A Contoh · sesi 1 dan 2',
+        name: 'Ruang A · sesi 1 dan 2',
         when: '12 dan 26 September 2026',
         status: 'Disetujui · riwayat',
         tone: 'success',
@@ -119,7 +119,7 @@ export const reviewPrograms: Record<string, ProgramDetail> = {
       {
         id: 'part-r2',
         sessionId: 'part-s3',
-        name: 'Ruang A Contoh · sesi 3 dan 4',
+        name: 'Ruang A · sesi 3 dan 4',
         when: '10 dan 24 Oktober 2026',
         status: 'Dibatalkan',
         tone: 'neutral',
@@ -127,7 +127,7 @@ export const reviewPrograms: Record<string, ProgramDetail> = {
       },
     ],
     history: [
-      'Dua sesi tercatat terlaksana oleh PIC.',
+      'Dua sesi tercatat terlaksana oleh pengurus.',
       'Sisa kegiatan dan pemakaian terkait dibatalkan.',
       'Hasil dan riwayat dua sesi awal tetap tersimpan.',
     ],
@@ -137,12 +137,12 @@ export const reviewPrograms: Record<string, ProgramDetail> = {
     id: 'closure',
     draft: {
       start: 'September 2026',
-      end: 'November 2026',
-      execution: '21 November 2026 · 09.00–11.00',
+      end: 'Desember 2026',
+      execution: '19 Desember 2026 · 09.00–11.00',
     },
     name: 'Lokakarya tiga sesi',
     orgIds: ['hima'],
-    work: 'September – November 2026',
+    work: 'September – Desember 2026',
     precision: 'Perkiraan bulan',
     column: 1,
     width: 3,
@@ -152,19 +152,19 @@ export const reviewPrograms: Record<string, ProgramDetail> = {
     occurrences: [
       {
         id: 'closure-s1',
-        when: '14 November 2026 · 09.00–11.00',
+        when: '12 Desember 2026 · 09.00–11.00',
         status: 'Terjadwal',
         tone: 'neutral',
       },
       {
         id: 'closure-s2',
-        when: '21 November 2026 · 09.00–11.00',
+        when: '19 Desember 2026 · 09.00–11.00',
         status: 'Ruang perlu penyesuaian',
         tone: 'warning',
       },
       {
         id: 'closure-s3',
-        when: '28 November 2026 · 09.00–11.00',
+        when: '26 Desember 2026 · 09.00–11.00',
         status: 'Terjadwal',
         tone: 'neutral',
       },
@@ -173,8 +173,8 @@ export const reviewPrograms: Record<string, ProgramDetail> = {
       {
         id: 'closure-r2',
         sessionId: 'closure-s2',
-        name: 'Aula Contoh · sesi 2',
-        when: '21 November 2026 · 08.00–12.00',
+        name: 'Aula · sesi 2',
+        when: '19 Desember 2026 · 08.00–12.00',
         status: 'Disetujui',
         tone: 'success',
         attention: true,
@@ -182,7 +182,7 @@ export const reviewPrograms: Record<string, ProgramDetail> = {
       },
     ],
     history: [
-      'BEM mencatat aula tidak tersedia 20–22 November 2026.',
+      'Admin utama mencatat aula tidak tersedia 18–20 Desember 2026.',
       'Sesi kedua wajib ditindaklanjuti; sesi lain belum diubah.',
     ],
   },

@@ -1,11 +1,21 @@
+import { appAcademicMonthIndex } from '../../lib/clock'
 import { Suspense, useState } from 'react'
-import { Outlet, useLocation, useNavigate, useParams, useSearchParams } from 'react-router'
+import {
+  Navigate,
+  Outlet,
+  useLocation,
+  useNavigate,
+  useParams,
+  useSearchParams,
+} from 'react-router'
 import { Button, Dialog, Icon } from '../../components/ui'
 import { SlidingTabs } from '../../components/ui/SlidingTabs'
 import { Select } from '../../components/Select'
 import { OrgLogo } from '../../components/Organizations'
 import { useAccess } from '../../app/access-context'
 import { getMonthParam, resolveMonthParam } from '../../lib/months'
+import { ShareMenu } from '../../components/ShareMenu'
+import { pickParam, withParams } from '../../lib/url-state.ts'
 import type { ProgramsOutletContext } from './programs-context'
 
 const periodOptions = [
@@ -15,19 +25,20 @@ const periodOptions = [
 
 const orgOptions = [
   { value: 'all', label: 'Semua ormawa', icon: <Icon name="filter" /> },
-  { value: 'hima', label: 'Hima A Contoh', icon: <OrgLogo id="hima" /> },
+  { value: 'hima', label: 'Hima A', icon: <OrgLogo id="hima" /> },
 ]
 
-// Desember 2026 = index 3 dalam tahun akademik Sep 2026–Agu 2027 (D-39 static fixture).
-const DEFAULT_CURRENT_MONTH_INDEX = 3
+const ORG_VALUES = ['all', 'hima'] as const
+const VIEW_PARAM_VALUES = ['setahun', 'bulan', 'timeline'] as const
+
+const DEFAULT_CURRENT_MONTH_INDEX = appAcademicMonthIndex()
 
 export default function ProgramsLayout() {
   const navigate = useNavigate()
   const location = useLocation()
   const { bulan } = useParams<{ bulan?: string }>()
-  const [searchParams] = useSearchParams()
+  const [searchParams, setSearchParams] = useSearchParams()
   const { period, setPeriod } = useAccess()
-  const [filter, setFilter] = useState('all')
   const [prevBulan, setPrevBulan] = useState(bulan)
   const [lastMonthIndex, setLastMonthIndex] = useState(() => {
     const initial = bulan ? resolveMonthParam(bulan) : null
@@ -44,7 +55,16 @@ export default function ProgramsLayout() {
   }
 
   const devMode = searchParams.get('dev') === '1'
-  const devQuery = devMode ? '?dev=1' : ''
+  // Filter ormawa hidup di URL (?ormawa=hima); nilai tak dikenal kembali ke semua ormawa.
+  const filter = pickParam(searchParams.get('ormawa'), ORG_VALUES, 'all')
+  const setFilter = (next: string) =>
+    setSearchParams(withParams(searchParams, { ormawa: next }, { ormawa: 'all' }), {
+      replace: true,
+    })
+  const keptQuery = new URLSearchParams()
+  if (filter !== 'all') keptQuery.set('ormawa', filter)
+  if (devMode) keptQuery.set('dev', '1')
+  const devQuery = keptQuery.toString() ? `?${keptQuery.toString()}` : ''
   const resolvedBulan = bulan ? resolveMonthParam(bulan) : null
   const displayPeriod = resolvedBulan ? resolvedBulan.period : period
 
@@ -72,6 +92,28 @@ export default function ProgramsLayout() {
     }
   }
 
+  // Tautan bagikan memakai ?tampilan=…; arahkan ke tampilan yang sesuai, nilai rusak jatuh ke Setahun.
+  const entryView = searchParams.get('tampilan')
+  if (location.pathname === '/kalender' && entryView !== null) {
+    const view = pickParam(entryView, VIEW_PARAM_VALUES, 'setahun')
+    const monthParam = searchParams.get('bulan')
+    const resolvedEntry = monthParam ? resolveMonthParam(monthParam) : null
+    const target =
+      view === 'timeline'
+        ? `/timeline${devQuery}`
+        : view === 'bulan'
+          ? `/kalender/${resolvedEntry ? resolvedEntry.param : getMonthParam(period, lastMonthIndex)}${devQuery}`
+          : `/kalender${devQuery}`
+    return <Navigate to={target} replace />
+  }
+
+  const shareView =
+    activeTab === 'timeline' ? 'timeline' : activeTab === 'calendar' ? 'bulan' : 'setahun'
+  const shareQuery = new URLSearchParams({ tampilan: shareView })
+  if (shareView === 'bulan' && bulan) shareQuery.set('bulan', bulan)
+  if (filter !== 'all') shareQuery.set('ormawa', filter)
+  const shareTarget = `/kalender?${shareQuery.toString()}`
+
   const outletContext: ProgramsOutletContext = {
     filter,
     setFilter,
@@ -97,10 +139,16 @@ export default function ProgramsLayout() {
               />
             </div>
           </div>
-          <Button variant="ghost" className="guide-button" onClick={() => setGuideOpen(true)}>
-            <Icon name="info" />
-            Panduan
-          </Button>
+          <div className="programs-title-actions">
+            <ShareMenu
+              summary={`Kalender proker ${displayPeriod}${filter === 'hima' ? ' (Hima A)' : ''}`}
+              target={shareTarget}
+            />
+            <Button variant="ghost" className="guide-button" onClick={() => setGuideOpen(true)}>
+              <Icon name="info" />
+              Panduan
+            </Button>
+          </div>
         </div>
 
         <div className="programs-control-strip">
@@ -110,9 +158,9 @@ export default function ProgramsLayout() {
             value={activeTab}
             onChange={handleTabChange}
             options={[
-              { value: 'summary', label: 'Ringkasan', icon: 'grid' },
+              { value: 'summary', label: 'Setahun', icon: 'grid' },
+              { value: 'calendar', label: 'Bulan', icon: 'calendar' },
               { value: 'timeline', label: 'Timeline', icon: 'clock' },
-              { value: 'calendar', label: 'Kalender', icon: 'calendar' },
             ]}
           />
 

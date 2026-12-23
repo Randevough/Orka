@@ -2,7 +2,7 @@ import type { MonthPreview } from './fixtures'
 import type { RoomUsage } from './room-fixtures'
 import type { ProgramDetail } from './timeline-types'
 
-// Fixture arsip historis 2025/2026 (Q-06): hanya baca untuk publik & PIC.
+// Fixture arsip historis 2025/2026: hanya baca untuk publik & pengurus.
 export const archiveMonths: MonthPreview[] = [
   {
     name: 'September',
@@ -12,7 +12,7 @@ export const archiveMonths: MonthPreview[] = [
     events: [
       {
         name: 'Rapat kerja awal periode 2025/2026',
-        org: 'BEM Contoh',
+        org: 'BEM',
         when: '14 Sep 2025 · 09.00–12.00',
       },
     ],
@@ -25,12 +25,12 @@ export const archiveMonths: MonthPreview[] = [
     events: [
       {
         name: 'Forum awal kepengurusan',
-        org: 'BEM Contoh',
+        org: 'BEM',
         when: '12 Okt 2025 · 09.00–12.00',
       },
       {
         name: 'Orientasi anggota baru',
-        org: 'Hima A Contoh',
+        org: 'Hima A',
         when: '25 Okt 2025 · 08.00–15.00',
       },
     ],
@@ -44,7 +44,7 @@ export const archiveMonths: MonthPreview[] = [
     events: [
       {
         name: 'Evaluasi tengah periode',
-        org: 'BEM Contoh + Hima A Contoh',
+        org: 'BEM + Hima A',
         when: '13 Des 2025 · 09.00–12.00',
       },
     ],
@@ -58,7 +58,7 @@ export const archiveMonths: MonthPreview[] = [
     events: [
       {
         name: 'Kelas berbagi mahasiswa',
-        org: 'Hima A Contoh',
+        org: 'Hima A',
         when: '14 Feb 2026 · 13.00–16.00',
       },
     ],
@@ -72,7 +72,7 @@ export const archiveMonths: MonthPreview[] = [
     events: [
       {
         name: 'Pameran karya periode lalu',
-        org: 'UKM Seni Contoh',
+        org: 'UKM Seni',
         when: '18 Apr 2026 · 10.00–16.00',
       },
     ],
@@ -86,7 +86,7 @@ export const archiveMonths: MonthPreview[] = [
     events: [
       {
         name: 'Laporan akhir kepengurusan',
-        org: 'BEM Contoh',
+        org: 'BEM',
         when: '20 Jun 2026 · 09.00–13.00',
       },
     ],
@@ -144,13 +144,13 @@ export const archiveProgramDetails: ProgramDetail[] = [
     occurrences: [{ when: '25 Oktober 2025 · 08.00–15.00', status: 'Terlaksana', tone: 'success' }],
     rooms: [
       {
-        name: 'Aula Contoh',
+        name: 'Aula',
         when: '25 Oktober 2025 · 07.00–16.00',
         status: 'Disetujui · riwayat',
         tone: 'success',
       },
     ],
-    history: ['Dicatat dan diselesaikan pada periode 2025/2026 oleh akun resmi Hima A Contoh.'],
+    history: ['Dicatat dan diselesaikan pada periode 2025/2026 oleh akun resmi Hima A.'],
   },
   {
     id: 'arch-p2',
@@ -171,12 +171,12 @@ export const archiveProgramDetails: ProgramDetail[] = [
     ],
     rooms: [
       {
-        name: 'Ruang Rapat Contoh',
+        name: 'Ruang Rapat',
         when: '14 Februari 2026 · 12.30–16.30',
         status: 'Disetujui · riwayat',
         tone: 'success',
       },
     ],
-    history: ['Sesi ditandai terlaksana oleh PIC Hima A Contoh pada periode 2025/2026.'],
+    history: ['Sesi ditandai terlaksana oleh pengurus Hima A pada periode 2025/2026.'],
   },
 ]

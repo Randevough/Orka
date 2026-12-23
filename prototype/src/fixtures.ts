@@ -15,11 +15,11 @@ export const months: MonthPreview[] = [
     count: 3,
     tentative: 1,
     events: [
-      { name: 'Temu awal kepengurusan', org: 'BEM Contoh', when: '12 Sep · 09.00–11.00' },
-      { name: 'Ruang berbagi mahasiswa', org: 'Hima A Contoh', when: '19 Sep · 13.00–15.00' },
+      { name: 'Temu awal kepengurusan', org: 'BEM', when: '12 Sep · 09.00–11.00' },
+      { name: 'Ruang berbagi mahasiswa', org: 'Hima A', when: '19 Sep · 13.00–15.00' },
       {
         name: 'Pekan perkenalan komunitas',
-        org: 'UKM Seni Contoh',
+        org: 'UKM Seni',
         when: 'September · tanggal belum ditentukan',
         tentative: true,
       },
@@ -31,19 +31,19 @@ export const months: MonthPreview[] = [
     count: 8,
     tentative: 1,
     events: [
-      { name: 'Forum lintas ormawa', org: 'BEM Contoh', when: '10–13 Okt · 09.00–12.00' },
-      { name: 'Lokakarya ide kreatif', org: 'Hima A Contoh', when: '17–19 Okt · 13.00–16.00' },
-      { name: 'Panggung kecil kampus', org: 'UKM Seni Contoh', when: '18 Okt · 15.00–17.00' },
+      { name: 'Forum lintas ormawa', org: 'BEM', when: '10–13 Okt · 09.00–12.00' },
+      { name: 'Lokakarya ide kreatif', org: 'Hima A', when: '17–19 Okt · 13.00–16.00' },
+      { name: 'Panggung kecil kampus', org: 'UKM Seni', when: '18 Okt · 15.00–17.00' },
       {
         name: 'Bincang karya dan kolaborasi',
-        org: 'Hima A Contoh + UKM Seni Contoh',
+        org: 'Hima A + UKM Seni',
         when: 'Oktober · tanggal belum ditentukan',
         tentative: true,
       },
-      { name: 'Gerak bersama', org: 'UKM Olahraga Contoh', when: '18 Okt · 07.00–09.00' },
-      { name: 'Ruang karya bersama', org: 'Hima B Contoh', when: '30 Okt–2 Nov · 10.00–16.00' },
-      { name: 'Temu komunitas', org: 'BEM Contoh', when: '18 Okt · 10.00–12.00' },
-      { name: 'Malam apresiasi', org: 'UKM Seni Contoh', when: '18 Okt 18.00–19 Okt 00.00' },
+      { name: 'Gerak bersama', org: 'UKM Olahraga', when: '18 Okt · 07.00–09.00' },
+      { name: 'Ruang karya bersama', org: 'Hima B', when: '30 Okt–2 Nov · 10.00–16.00' },
+      { name: 'Temu komunitas', org: 'BEM', when: '18 Okt · 10.00–12.00' },
+      { name: 'Malam apresiasi', org: 'UKM Seni', when: '18 Okt 18.00–19 Okt 00.00' },
     ],
   },
   {
@@ -52,14 +52,14 @@ export const months: MonthPreview[] = [
     count: 3,
     tentative: 1,
     events: [
-      { name: 'Kelas desain bersama', org: 'UKM Seni Contoh', when: '14 Nov · 10.00–12.00' },
+      { name: 'Kelas desain bersama', org: 'UKM Seni', when: '14 Nov · 10.00–12.00' },
       {
         name: 'Dialog mahasiswa',
-        org: 'BEM Contoh',
+        org: 'BEM',
         when: 'November · tanggal belum ditentukan',
         tentative: true,
       },
-      { name: 'Ruang karya bersama', org: 'Hima B Contoh', when: '30 Okt–2 Nov · 10.00–16.00' },
+      { name: 'Ruang karya bersama', org: 'Hima B', when: '30 Okt–2 Nov · 10.00–16.00' },
     ],
   },
   {
@@ -67,7 +67,7 @@ export const months: MonthPreview[] = [
     year: '2026',
     count: 1,
     tentative: 0,
-    events: [{ name: 'Refleksi akhir semester', org: 'BEM Contoh', when: '12 Des · 09.00–11.00' }],
+    events: [{ name: 'Refleksi akhir semester', org: 'BEM', when: '12 Des · 09.00–11.00' }],
   },
   { name: 'Januari', year: '2027', count: 0, tentative: 0, events: [] },
   {
@@ -76,10 +76,10 @@ export const months: MonthPreview[] = [
     count: 2,
     tentative: 1,
     events: [
-      { name: 'Temu semester baru', org: 'Hima A Contoh', when: '13 Feb · 09.00–11.00' },
+      { name: 'Temu semester baru', org: 'Hima A', when: '13 Feb · 09.00–11.00' },
       {
         name: 'Jelajah komunitas',
-        org: 'UKM Seni Contoh',
+        org: 'UKM Seni',
         when: 'Februari · tanggal belum ditentukan',
         tentative: true,
       },
@@ -91,11 +91,11 @@ export const months: MonthPreview[] = [
     count: 3,
     tentative: 1,
     events: [
-      { name: 'Ruang aspirasi', org: 'BEM Contoh', when: '06 Mar · 09.00–11.00' },
-      { name: 'Studio terbuka', org: 'UKM Seni Contoh', when: '20 Mar · 10.00–13.00' },
+      { name: 'Ruang aspirasi', org: 'BEM', when: '06 Mar · 09.00–11.00' },
+      { name: 'Studio terbuka', org: 'UKM Seni', when: '20 Mar · 10.00–13.00' },
       {
         name: 'Kelas pengembangan diri',
-        org: 'Hima A Contoh',
+        org: 'Hima A',
         when: 'Maret · tanggal belum ditentukan',
         tentative: true,
       },
@@ -109,10 +109,10 @@ export const months: MonthPreview[] = [
     events: [
       {
         name: 'Kolaborasi untuk sekitar',
-        org: 'BEM Contoh + Hima A Contoh',
+        org: 'BEM + Hima A',
         when: '10 Apr · 08.00–12.00',
       },
-      { name: 'Pameran karya mahasiswa', org: 'UKM Seni Contoh', when: '24 Apr · 10.00–16.00' },
+      { name: 'Pameran karya mahasiswa', org: 'UKM Seni', when: '24 Apr · 10.00–16.00' },
     ],
   },
   {
@@ -123,7 +123,7 @@ export const months: MonthPreview[] = [
     events: [
       {
         name: 'Pekan ekspresi',
-        org: 'UKM Seni Contoh',
+        org: 'UKM Seni',
         when: 'Mei · tanggal belum ditentukan',
         tentative: true,
       },
@@ -135,8 +135,8 @@ export const months: MonthPreview[] = [
     count: 2,
     tentative: 0,
     events: [
-      { name: 'Diskusi akhir semester', org: 'Hima A Contoh', when: '12 Jun · 09.00–11.00' },
-      { name: 'Forum evaluasi bersama', org: 'BEM Contoh', when: '19 Jun · 09.00–12.00' },
+      { name: 'Diskusi akhir semester', org: 'Hima A', when: '12 Jun · 09.00–11.00' },
+      { name: 'Forum evaluasi bersama', org: 'BEM', when: '19 Jun · 09.00–12.00' },
     ],
   },
   { name: 'Juli', year: '2027', count: 0, tentative: 0, events: [] },
@@ -148,7 +148,7 @@ export const months: MonthPreview[] = [
     events: [
       {
         name: 'Persiapan periode berikutnya',
-        org: 'BEM Contoh',
+        org: 'BEM',
         when: 'Agustus · tanggal belum ditentukan',
         tentative: true,
       },
@@ -176,8 +176,8 @@ export const himaScenario: Record<
 
 export const roomStatus = {
   planned: { label: 'Rencana', tone: 'info', detail: 'Belum diajukan ke kampus' },
-  pending: { label: 'Menunggu keputusan', tone: 'warning', detail: 'Menurut pembaruan PIC' },
-  approved: { label: 'Disetujui', tone: 'success', detail: 'Dilaporkan oleh PIC' },
-  rejected: { label: 'Ditolak', tone: 'danger', detail: 'Dilaporkan oleh PIC' },
-  cancelled: { label: 'Dibatalkan', tone: 'neutral', detail: 'Dibatalkan pada contoh skenario' },
+  pending: { label: 'Menunggu keputusan', tone: 'warning', detail: 'Menurut pembaruan pengurus' },
+  approved: { label: 'Disetujui', tone: 'success', detail: 'Dilaporkan oleh pengurus' },
+  rejected: { label: 'Ditolak', tone: 'danger', detail: 'Dilaporkan oleh pengurus' },
+  cancelled: { label: 'Dibatalkan', tone: 'neutral', detail: 'Rencana ini dibatalkan' },
 } as const

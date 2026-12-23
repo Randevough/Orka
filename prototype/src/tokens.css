@@ -20,12 +20,12 @@
   --info-bg: #f4f6f8;
   --info-border: #dce2e8;
   --info-dot: #64748b;
-  --warning-text: #8a5a00;
-  --warning-bg: #fef7e6;
+  --warning-text: #7a5208;
+  --warning-bg: #fef9eb;
   --warning-border: #efe0b4;
-  --warning-dot: #d97706;
-  --review-text: #9f1239;
-  --review-bg: #fdf2f4;
+  --warning-dot: #c4841d;
+  --review-text: #8a2c40;
+  --review-bg: #fdf3f5;
   --review-border: #f0cfd6;
   --review-dot: #c2415e;
   --success-text: #165740;
@@ -35,9 +35,19 @@
   --danger-bg: #fdf2f2;
   --danger-border: #f2cece;
   --danger-dot: #dc2626;
-  --font-small: 14px;
-  --font-label: 15px;
-  --font-body: 16px;
+  --well-soft: #f1f2f4;
+  --line-soft: #f0f1f3;
+  --surface-quiet: #fafbfc;
+  --skeleton: #e7e8eb;
+  --accent-wash: #f5faf7;
+  --text-xs: 12px;
+  --text-sm: 14px;
+  --text-md: 16px;
+  --text-lg: 20px;
+  --text-xl: 28px;
+  --text-2xl: 32px;
+  --hit-min: 36px;
+  --site-header-h: 64px;
   --radius-control: 10px;
   --radius-panel: 16px;
   --hairline: rgb(20 21 20 / 0.08);
@@ -47,9 +57,41 @@
   --shadow-card-hover: 0 8px 24px rgb(20 21 20 / 0.08), 0 2px 6px rgb(19 94 70 / 0.08);
   --shadow-pill: 0 1px 3px rgb(20 21 20 / 0.09), 0 1px 1px rgb(20 21 20 / 0.04);
   --shadow-sheet: -12px 0 40px rgb(20 21 20 / 0.14), -1px 0 0 rgb(20 21 20 / 0.06);
-  --fast: 160ms cubic-bezier(0.22, 1, 0.36, 1);
-  --dialog-enter: 260ms;
-  --dialog-exit: 180ms;
+  --dur-micro: 120ms;
+  --dur-base: 180ms;
+  --dur-sheet: 220ms;
   --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
   --ease-sheet: cubic-bezier(0.32, 0.72, 0, 1);
+}
+
+@media (pointer: coarse) {
+  :root {
+    --hit-min: 44px;
+  }
+}
+
+.org-blue {
+  --org-bg: #f8f8f7;
+  --org-ink: #135e46;
+  --org-line: #8ab8a8;
+}
+.org-violet {
+  --org-bg: #f8f8f7;
+  --org-ink: #27415e;
+  --org-line: #9cb0c4;
+}
+.org-rose {
+  --org-bg: #f8f8f7;
+  --org-ink: #7c2d3e;
+  --org-line: #cca0aa;
+}
+.org-ochre {
+  --org-bg: #f8f8f7;
+  --org-ink: #6f4b10;
+  --org-line: #c7b189;
+}
+.org-teal {
+  --org-bg: #f8f8f7;
+  --org-ink: #141514;
+  --org-line: #9a9c9a;
 }

@@ -87,7 +87,9 @@ async function inspect(directory) {
       )
       assert.doesNotMatch(
         source,
-        /@supabase|service.role|new Date\(/i,
+        path.endsWith('/lib/clock.ts')
+          ? /@supabase|service.role/i
+          : /@supabase|service.role|new Date\(/i,
         `Tidak ada integrasi/aturan waktu di ${path}`,
       )
     }
@@ -151,27 +153,43 @@ for (const match of revisionCss.matchAll(/\.org-(blue|violet|rose|ochre|teal)\s*
   console.log(`Ormawa ${match[1]}: ${ratio.toFixed(2)}:1`)
 }
 
-// Dataset ruangan dipilih statis; pastikan filter tidak menampilkan catatan yang salah.
-const { usageExamples, roomViews } = await import('../src/room-fixtures.ts')
+// Satu sumber jadwal: setiap catatan terbaca dari tanggal dan jam yang sama.
+const { usageExamples } = await import('../src/room-fixtures.ts')
+const { ROOMS, ROOM_IDS } = await import('../src/room-catalog.ts')
+const { allScheduled, usagesForWeek } = await import('../src/lib/schedule-source.ts')
 assert.equal(new Set(usageExamples.map((item) => item.id)).size, usageExamples.length)
 assert.deepEqual(
   new Set(usageExamples.map((item) => item.status)),
   new Set(['planned', 'pending', 'approved', 'rejected', 'cancelled']),
 )
-for (const [key, indices] of Object.entries(roomViews)) {
-  const [week, room, org] = key.split(':')
-  assert.equal(new Set(indices).size, indices.length)
-  for (const index of indices) {
-    const item = usageExamples[index]
-    assert.ok(item, `Catatan tersedia: ${key}/${index}`)
+assert.equal(allScheduled().length, usageExamples.length, 'Tanggal dan jam setiap catatan terbaca')
+for (const room of ['all', ...ROOM_IDS]) {
+  for (const item of usagesForWeek('2026-12-14', room, 'all')) {
     if (room !== 'all') assert.equal(item.room, room)
-    if (org !== 'all') assert.equal(item.org, org)
-    assert.equal(index < 5, week === 'week1', 'Rentang contoh tidak bercampur')
   }
 }
 assert.ok(usageExamples.some((item) => item.adjustment && item.status === 'approved'))
 assert.ok(usageExamples.some((item) => item.dispute && item.status === 'pending'))
-console.log('Lulus: cakupan status dan konsistensi dataset/filter ruangan statis.')
+console.log('Lulus: cakupan status dan konsistensi jadwal ruangan dari satu sumber.')
+
+// Katalog 12 ruangan: satu sumber untuk id, nama, penutupan, dan jadwal.
+const { roomClosures } = await import('../src/lib/schedule-source.ts')
+assert.equal(ROOMS.length, 12)
+assert.equal(new Set(ROOM_IDS).size, 12)
+assert.ok(ROOM_IDS.includes('aula') && ROOM_IDS.includes('rapat'))
+assert.equal(new Set(ROOMS.map((room) => room.name)).size, 12)
+for (const room of ROOMS) assert.doesNotMatch(room.name, /Contoh/)
+for (const item of usageExamples) assert.ok(ROOM_IDS.includes(item.room), `Ruangan ${item.room}`)
+for (const closure of roomClosures) assert.ok(ROOM_IDS.includes(closure.room))
+const approved = allScheduled().filter((item) => item.usage.status === 'approved')
+for (const a of approved) {
+  for (const b of approved) {
+    if (a.usage.id >= b.usage.id) continue
+    if (a.usage.room !== b.usage.room || a.isoDate !== b.isoDate) continue
+    assert.ok(a.end <= b.start || b.end <= a.start, `Izin bentrok ${a.usage.id}/${b.usage.id}`)
+  }
+}
+console.log('Lulus: 12 ruangan, penutupan, dan izin disetujui tidak saling bertumpuk.')
 
 // Vérifikasi hubungan fixture tampilan PIC; bukan bukti penegakan hak akses.
 const { managedPrograms, managedUsages } = await import('../src/manage-fixtures.ts')
@@ -212,11 +230,6 @@ assert.equal(
   new Set(platformOrganizations.map((item) => item.id)).size,
   platformOrganizations.length,
 )
-assert.equal(
-  new Set(platformOrganizations.map((item) => item.email)).size,
-  platformOrganizations.length,
-)
-assert.ok(platformOrganizations.every((item) => item.email.endsWith('@akun.invalid')))
 for (const [status, indices] of Object.entries(organizationViews)) {
   assert.equal(new Set(indices).size, indices.length)
   for (const index of indices) {
@@ -236,3 +249,76 @@ assert.equal(disputeUsages[0].time, disputeUsages[1].time)
 assert.equal(disputeUsages.filter((item) => item.status === 'approved').length, 1)
 assert.ok(archivedPrograms.length && archivedUsages.length)
 console.log('Lulus: dataset BEM, filter akun, periode, sengketa dan arsip contoh.')
+
+// Penjaga kebersihan token: gagal bila CSS/teks menyimpang dari token bersama.
+const cssDir = new URL('../src/', import.meta.url)
+const cssNames = (await readdir(cssDir)).filter((n) => n.endsWith('.css'))
+const cssSources = {}
+for (const name of cssNames) cssSources[name] = await readFile(new URL(name, cssDir), 'utf8')
+const stripComments = (css) => css.replace(/\/\*[\s\S]*?\*\//g, '')
+const offenders = (test) =>
+  Object.entries(cssSources).flatMap(([name, css]) =>
+    stripComments(css)
+      .split('\n')
+      .filter((line) => test(line, name))
+      .map((line) => `${name}: ${line.trim()}`),
+  )
+
+assert.deepEqual(
+  offenders((line, name) => name !== 'tokens.css' && /#[0-9a-fA-F]{3,8}\b/.test(line)),
+  [],
+  'Warna hex mentah hanya boleh ada di tokens.css',
+)
+assert.deepEqual(
+  offenders((line, name) => name !== 'tokens.css' && /font-size:\s*[0-9]/.test(line)),
+  [],
+  'font-size harus memakai token --text-*',
+)
+assert.deepEqual(
+  offenders(
+    (line) =>
+      /border-(left|right)(-width)?:\s(?!0\b|none)[^;]*/.test(line) &&
+      !/var\(--(hairline|hairline-strong|border|line-soft)\)/.test(line),
+  ),
+  [],
+  'Border aksen satu sisi tidak diizinkan',
+)
+const keyframeNames = Object.values(cssSources)
+  .flatMap((css) => [...stripComments(css).matchAll(/@keyframes\s+([\w-]+)/g)])
+  .map((m) => m[1])
+assert.deepEqual(
+  keyframeNames.filter((n, i) => keyframeNames.indexOf(n) !== i),
+  [],
+  '@keyframes ganda',
+)
+assert.deepEqual(
+  offenders((line, name) => {
+    if (name === 'tokens.css' || /infinite/.test(line)) return false
+    return [...line.matchAll(/(?<![\w.-])(\d*\.?\d+)(ms|s)\b/g)].some(
+      ([, n, unit]) => (unit === 's' ? Number(n) * 1000 : Number(n)) > 220,
+    )
+  }),
+  [],
+  'Durasi gerak lebih dari 220ms',
+)
+for (const name of cssNames) {
+  const css = cssSources[name]
+  assert.ok(!/--(fast|dialog-enter|dialog-exit|font-label)\b/.test(css), `${name}: token lama`)
+}
+const tsxFiles = []
+async function collect(url) {
+  for (const entry of await readdir(url, { withFileTypes: true })) {
+    const child = new URL(entry.name + (entry.isDirectory() ? '/' : ''), url)
+    if (entry.isDirectory()) await collect(child)
+    else if (/\.tsx$/.test(entry.name)) tsxFiles.push(child)
+  }
+}
+await collect(cssDir)
+const bannedCopy = [/\bFase\s*\d/i, /\bWave\s*\d/i, /\bPIC\b/, /\bContoh\b/, /\bmockup\b/i]
+for (const url of tsxFiles) {
+  const text = await readFile(url, 'utf8')
+  const strings = [...text.matchAll(/>([^<>{}\n]{3,})</g)].map((m) => m[1])
+  for (const rx of bannedCopy)
+    assert.ok(!strings.some((s) => rx.test(s)), `${url.pathname}: teks UI melanggar ${rx}`)
+}
+console.log('Lulus: penjaga token (hex, font, border aksen, keyframes, durasi, teks UI).')

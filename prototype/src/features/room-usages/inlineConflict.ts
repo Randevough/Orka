@@ -1,86 +1,27 @@
-import { intervalsOverlapHalfOpen, parseTimeToMinutes } from '../../lib/months'
-import { roomNames } from '../../room-fixtures'
+import { parseTimeToMinutes } from '../../lib/months'
+import { roomNames } from '../../room-catalog'
+import type { RoomId } from '../../room-catalog'
+import { checkRoomSlot } from '../../lib/schedule-source'
 
 export type InlineConflictResult = {
   blocked: boolean
-  kind: 'free' | 'pending' | 'approved' | 'closed' | 'invalid'
+  kind: 'free' | 'pending' | 'approved' | 'closed' | 'invalid' | 'error'
   title: string
   detail: string
   orgName?: string
-  waContactLabel?: string
+  orgId?: string
+  // Pesan WhatsApp berbahasa Indonesia untuk pengurus ormawa yang beririsan.
+  waMessage?: string
 }
 
-export type ClosureRangeFixture = {
-  room: 'aula' | 'rapat'
-  startDate: string // YYYY-MM-DD (inklusif)
-  endDate: string // YYYY-MM-DD (inklusif)
-  start: string // HH:MM
-  end: string // HH:MM (24:00 untuk penutupan sehari penuh)
-  orgName: string
-  label: string
-}
-
-type FixtureSlot = {
-  room: 'aula' | 'rapat'
-  date: string // YYYY-MM-DD
-  start: string // HH:MM
-  end: string // HH:MM
-  kind: 'pending' | 'approved'
-  orgName: string
-  label: string
-  waContactLabel?: string
-}
-
-// Satu sumber kebenaran rentang penutupan ruangan (D-48, Q-07) untuk banner inline & guard tombol Simpan.
-export const STATIC_CLOSURE_RANGES: ClosureRangeFixture[] = [
-  {
-    room: 'aula',
-    startDate: '2026-11-20',
-    endDate: '2026-11-22',
-    start: '00:00',
-    end: '24:00',
-    orgName: 'BEM Contoh',
-    label: 'Aula ditutup 20–22 November 2026 (perawatan berdasarkan informasi kampus).',
-  },
-]
-
-// Skenario statis cek bentrok inline (D-14, D-15, D-35, Q-01 WIB, Q-04, Q-07 [mulai, selesai)).
-export const STATIC_SLOTS: FixtureSlot[] = [
-  {
-    room: 'rapat',
-    date: '2026-11-18',
-    start: '13:00',
-    end: '15:00',
-    kind: 'approved',
-    orgName: 'BEM Contoh',
-    label: 'Koordinasi forum bersama · 13.00–15.00 WIB (Disetujui)',
-    waContactLabel: 'Hubungi PIC BEM Contoh via WhatsApp (simulasi terverifikasi)',
-  },
-  {
-    room: 'aula',
-    date: '2026-11-16',
-    start: '08:00',
-    end: '12:00',
-    kind: 'pending',
-    orgName: 'UKM Seni Contoh',
-    label: 'Persiapan pameran karya · 08.00–12.00 WIB (Rencana / menunggu)',
-    waContactLabel: 'Hubungi PIC UKM Seni Contoh via WhatsApp (simulasi terverifikasi)',
-  },
-  {
-    room: 'rapat',
-    date: '2026-12-05',
-    start: '09:00',
-    end: '11:00',
-    kind: 'pending',
-    orgName: 'UKM Seni Contoh',
-    label: 'Rapat persiapan akhir tahun · 09.00–11.00 WIB (Menunggu keputusan)',
-    waContactLabel: 'Hubungi PIC UKM Seni Contoh via WhatsApp (simulasi terverifikasi)',
-  },
-]
-
-function parseClosureMinutes(value: string): number | null {
-  if (value.trim() === '24:00') return 24 * 60
-  return parseTimeToMinutes(value)
+export function coordinationMessage(
+  orgName: string,
+  room: RoomId,
+  date: string,
+  start: string,
+  end: string,
+): string {
+  return `Halo pengurus ${orgName}, kami dari Hima A. Jadwal kami di ${roomNames[room]} pada ${date} pukul ${start.replace(':', '.')}–${end.replace(':', '.')} WIB beririsan dengan jadwal kalian. Boleh kita koordinasikan?`
 }
 
 export function evaluateInlineConflict({
@@ -89,19 +30,23 @@ export function evaluateInlineConflict({
   start,
   end,
   simulatedOutcome,
+  excludeId,
 }: {
-  room: 'aula' | 'rapat'
+  room: RoomId
   date: string
   start: string
   end: string
-  simulatedOutcome?: 'auto' | 'pending' | 'approved' | 'closed'
+  simulatedOutcome?: 'auto' | 'pending' | 'approved' | 'closed' | 'error'
+  excludeId?: string
 }): InlineConflictResult {
+  if (simulatedOutcome === 'error') throw new Error('slot check unavailable')
   if (simulatedOutcome === 'closed') {
     return {
       blocked: true,
       kind: 'closed',
       title: `${roomNames[room]} sedang ditutup`,
-      detail: 'BEM mencatat ruangan tidak tersedia pada rentang ini. Ubah ruangan atau waktu.',
+      detail:
+        'Admin utama mencatat ruangan tidak tersedia pada rentang ini. Ubah ruangan atau waktu.',
     }
   }
   if (simulatedOutcome === 'approved') {
@@ -109,9 +54,10 @@ export function evaluateInlineConflict({
       blocked: true,
       kind: 'approved',
       title: 'Beririsan dengan izin yang sudah disetujui',
-      detail: 'BEM Contoh · 13.00–15.00 WIB. Pengajuan baru ditolak sampai ruang atau jam diubah.',
-      orgName: 'BEM Contoh',
-      waContactLabel: 'Hubungi PIC BEM Contoh via WhatsApp (simulasi terverifikasi)',
+      detail: 'Admin utama · 13.00–15.00 WIB. Pengajuan baru ditolak sampai ruang atau jam diubah.',
+      orgName: 'BEM',
+      orgId: 'bem',
+      waMessage: coordinationMessage('BEM', room, date, start, end),
     }
   }
   if (simulatedOutcome === 'pending') {
@@ -119,32 +65,32 @@ export function evaluateInlineConflict({
       blocked: false,
       kind: 'pending',
       title: 'Beririsan dengan rencana / menunggu keputusan lain',
-      detail: 'UKM Seni Contoh · 08.00–12.00 WIB. Kamu tetap dapat menyimpan sambil berkoordinasi.',
-      orgName: 'UKM Seni Contoh',
-      waContactLabel: 'Hubungi PIC UKM Seni Contoh via WhatsApp (simulasi terverifikasi)',
+      detail: 'UKM Seni · 08.00–12.00 WIB. Kamu tetap dapat menyimpan sambil berkoordinasi.',
+      orgName: 'UKM Seni',
+      orgId: 'art',
+      waMessage: coordinationMessage('UKM Seni', room, date, start, end),
     }
   }
 
   const startMin = parseTimeToMinutes(start)
   const endMin = parseTimeToMinutes(end)
-  if (!date || startMin === null || endMin === null || endMin <= startMin) {
+  if (!date || startMin === null || endMin === null || endMin === startMin) {
     return {
       blocked: true,
       kind: 'invalid',
-      title: 'Jam selesai harus setelah jam mulai (WIB)',
+      title: 'Jam selesai tidak boleh sama dengan jam mulai (WIB)',
       detail:
-        'Gunakan interval setengah terbuka [mulai, selesai), termasuk persiapan dan beres-beres.',
+        'Isi jam mulai dan selesai. Jam selesai lebih awal dari mulai dihitung lewat tengah malam.',
     }
   }
 
-  const closed = STATIC_CLOSURE_RANGES.find((closure) => {
-    if (closure.room !== room) return false
-    if (date < closure.startDate || date > closure.endDate) return false
-    const cStart = parseClosureMinutes(closure.start)
-    const cEnd = parseClosureMinutes(closure.end)
-    if (cStart === null || cEnd === null) return false
-    return intervalsOverlapHalfOpen(startMin, endMin, cStart, cEnd)
-  })
+  const { closure: closed, overlaps: matching } = checkRoomSlot(
+    room,
+    date,
+    startMin,
+    endMin,
+    excludeId,
+  )
   if (closed) {
     return {
       blocked: true,
@@ -154,35 +100,32 @@ export function evaluateInlineConflict({
     }
   }
 
-  const matching = STATIC_SLOTS.filter((slot) => {
-    if (slot.room !== room || slot.date !== date) return false
-    const s = parseTimeToMinutes(slot.start)
-    const e = parseTimeToMinutes(slot.end)
-    if (s === null || e === null) return false
-    return intervalsOverlapHalfOpen(startMin, endMin, s, e)
-  })
+  const describe = (m: (typeof matching)[number]) =>
+    `${m.usage.title} · ${m.start.replace(':', '.')}–${m.end.replace(':', '.')} WIB`
 
-  const approved = matching.find((m) => m.kind === 'approved')
+  const approved = matching.find((m) => m.usage.status === 'approved')
   if (approved) {
     return {
       blocked: true,
       kind: 'approved',
       title: 'Beririsan dengan izin yang sudah disetujui',
-      detail: `${approved.orgName} · ${approved.label}. Ubah ruangan atau jam untuk menyimpan.`,
+      detail: `${approved.orgName} · ${describe(approved)} (Disetujui). Ubah ruangan atau jam untuk menyimpan.`,
       orgName: approved.orgName,
-      waContactLabel: approved.waContactLabel,
+      orgId: approved.usage.org,
+      waMessage: coordinationMessage(approved.orgName, room, date, start, end),
     }
   }
 
-  const pending = matching.find((m) => m.kind === 'pending')
+  const pending = matching[0]
   if (pending) {
     return {
       blocked: false,
       kind: 'pending',
       title: 'Beririsan dengan rencana lain yang belum disetujui',
-      detail: `${pending.orgName} · ${pending.label}. Kamu tetap boleh menyimpan sambil koordinasi PIC.`,
+      detail: `${pending.orgName} · ${describe(pending)} (Rencana / menunggu). Kamu tetap boleh menyimpan sambil koordinasi pengurus.`,
       orgName: pending.orgName,
-      waContactLabel: pending.waContactLabel,
+      orgId: pending.usage.org,
+      waMessage: coordinationMessage(pending.orgName, room, date, start, end),
     }
   }
 

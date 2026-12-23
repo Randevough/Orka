@@ -4,6 +4,8 @@ import { OverflowMenu } from '../../components/ui/OverflowMenu'
 import { OrgStack } from '../../components/Organizations'
 import { organizations } from '../../components/organizations-data'
 import { useToast } from '../../lib/toast-context'
+import { getAppNow } from '../../lib/clock'
+import { executedBlockReason } from '../../lib/schedule-source'
 import type { ProgramDetail } from '../../timeline-types'
 import {
   buildRefreshedImpactSnapshot,
@@ -20,6 +22,88 @@ function formatWorkRange(work: string): string {
     return parts[0].trim()
   }
   return work
+}
+
+type Change = { label: string; before: string; after: string }
+
+function collectChanges({
+  program,
+  name,
+  work,
+  openEnd,
+  collabBem,
+  collabArt,
+  sessions,
+  originalSessions,
+}: {
+  program: ProgramDetail
+  name: string
+  work: string
+  openEnd: boolean
+  collabBem: boolean
+  collabArt: boolean
+  sessions: EditableSession[]
+  originalSessions: ProgramDetail['occurrences']
+}): Change[] {
+  const list: Change[] = []
+  if (name !== program.name) list.push({ label: 'Nama proker', before: program.name, after: name })
+  if (work !== program.work) list.push({ label: 'Pengerjaan', before: program.work, after: work })
+  if (openEnd !== program.openEnd)
+    list.push({
+      label: 'Akhir pengerjaan',
+      before: program.openEnd ? 'Belum pasti' : 'Pasti',
+      after: openEnd ? 'Belum pasti' : 'Pasti',
+    })
+  const collab = (bem: boolean, art: boolean) =>
+    [bem && 'BEM', art && 'UKM Seni'].filter(Boolean).join(', ') || 'Tanpa kolaborator'
+  const beforeCollab = collab(program.orgIds.includes('bem'), program.orgIds.includes('art'))
+  const afterCollab = collab(collabBem, collabArt)
+  if (beforeCollab !== afterCollab)
+    list.push({ label: 'Kolaborator', before: beforeCollab, after: afterCollab })
+  sessions.forEach((session, index) => {
+    const original = originalSessions[index]
+    if (!original) {
+      list.push({ label: `Sesi ${index + 1}`, before: 'Belum ada', after: session.when })
+    } else if (session.when !== original.when || session.status !== original.status) {
+      list.push({
+        label: `Sesi ${index + 1}`,
+        before: `${original.when} (${original.status})`,
+        after: `${session.when} (${session.status})`,
+      })
+    }
+  })
+  return list
+}
+
+function ChangeSummary({ changes }: { changes: Change[] }) {
+  return (
+    <section className="change-summary" aria-label="Ringkasan perubahan">
+      <h3 className="section-title">Ringkasan perubahan</h3>
+      <ul>
+        {changes.map((c) => (
+          <li key={c.label}>
+            <strong>{c.label}</strong>
+            <span>
+              Sebelum: {c.before} → Sesudah: {c.after}
+            </span>
+          </li>
+        ))}
+      </ul>
+    </section>
+  )
+}
+
+function ExecutedButton({ when, onMark }: { when: string; onMark: () => void }) {
+  const reason = executedBlockReason(when, getAppNow())
+  return (
+    <div className="executed-action">
+      <Button className="one-click-btn" disabled={reason !== null} onClick={onMark}>
+        <Icon name="check" />
+        Tandai terlaksana
+      </Button>
+      {reason && <span className="field-help">{reason}</span>}
+    </div>
+  )
 }
 
 export function ProgramDrawer({
@@ -58,6 +142,7 @@ export function ProgramDrawer({
   const [staleConflict, setStaleConflict] = useState(false)
   const [impactVersion, setImpactVersion] = useState(1)
   const [impactSnapshot, setImpactSnapshot] = useState<ImpactSnapshot | null>(null)
+  const [confirmDiscard, setConfirmDiscard] = useState(false)
 
   const computedAffectedRooms = computeAffectedRoomUsages({
     sessions,
@@ -86,6 +171,23 @@ export function ProgramDrawer({
       ),
     )
     showToast('Sesi ditandai terlaksana.', 'success')
+  }
+
+  const originalSessions = program.occurrences
+  const changes = collectChanges({
+    program,
+    name,
+    work,
+    openEnd,
+    collabBem,
+    collabArt,
+    sessions,
+    originalSessions,
+  })
+
+  const handleCancel = () => {
+    if (changes.length === 0) onClose()
+    else setConfirmDiscard(true)
   }
 
   const handleSave = () => {
@@ -137,11 +239,25 @@ export function ProgramDrawer({
     </>
   ) : editable ? (
     <>
-      <Button onClick={onClose}>Batal</Button>
-      <Button variant="primary" onClick={handleSave}>
-        {hasRoomImpact ? 'Tinjau dampak & simpan' : 'Simpan perubahan'}
-        <Icon name="check" />
-      </Button>
+      {confirmDiscard ? (
+        <>
+          <span className="footer-note" role="alert">
+            Buang {changes.length} perubahan?
+          </span>
+          <Button onClick={() => setConfirmDiscard(false)}>Lanjut edit</Button>
+          <Button variant="danger" onClick={onClose}>
+            Buang perubahan
+          </Button>
+        </>
+      ) : (
+        <>
+          <Button onClick={handleCancel}>Batal</Button>
+          <Button variant="primary" disabled={changes.length === 0} onClick={handleSave}>
+            {hasRoomImpact ? 'Tinjau dampak & simpan' : 'Simpan perubahan'}
+            <Icon name="check" />
+          </Button>
+        </>
+      )}
     </>
   ) : undefined
 
@@ -166,6 +282,8 @@ export function ProgramDrawer({
                 : 'Perubahan, penundaan, atau pembatalan sesi ini akan membatalkan pemakaian ruangan nonterminal terkait.'}
             </span>
           </div>
+
+          {changes.length > 0 && <ChangeSummary changes={changes} />}
 
           {impactSnapshot?.refreshed && (
             <div className="feedback-panel" role="status" aria-live="polite">
@@ -318,7 +436,7 @@ export function ProgramDrawer({
                     checked={collabBem}
                     onChange={(e) => setCollabBem(e.target.checked)}
                   />
-                  BEM Contoh
+                  BEM
                 </label>
                 <label className="choice">
                   <input
@@ -326,7 +444,7 @@ export function ProgramDrawer({
                     checked={collabArt}
                     onChange={(e) => setCollabArt(e.target.checked)}
                   />
-                  UKM Seni Contoh
+                  UKM Seni
                 </label>
               </fieldset>
             </section>
@@ -376,6 +494,8 @@ export function ProgramDrawer({
             </section>
           )}
 
+          {editable && changes.length > 0 && <ChangeSummary changes={changes} />}
+
           <section>
             <div className="manage-section-heading" style={{ marginBottom: 12 }}>
               <h3 className="section-title" style={{ margin: 0 }}>
@@ -421,13 +541,10 @@ export function ProgramDrawer({
                   {editable && s.status !== 'Dibatalkan' && (
                     <div className="session-action-controls">
                       {s.status !== 'Terlaksana' && (
-                        <Button
-                          className="one-click-btn"
-                          onClick={() => markSessionExecuted(s.sessionId)}
-                        >
-                          <Icon name="check" />
-                          Tandai terlaksana
-                        </Button>
+                        <ExecutedButton
+                          when={s.when}
+                          onMark={() => markSessionExecuted(s.sessionId)}
+                        />
                       )}
                       {s.status !== 'Terlaksana' && (
                         <>

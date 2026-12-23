@@ -3,10 +3,6 @@
 
 :root {
   --ease-spring: cubic-bezier(0.22, 1, 0.36, 1);
-  --motion-micro: 160ms;
-  --motion-pill: 180ms;
-  --motion-morph: 220ms;
-  --motion-view: 240ms;
 }
 
 /* Hook 1: Sliding pill morph untuk tab dan filter */
@@ -45,17 +41,17 @@
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  min-height: 40px;
+  min-height: var(--hit-min);
   padding: 7px 14px;
   border: 0;
   border-radius: 8px;
   background: transparent;
   color: var(--muted);
-  font-size: var(--font-small);
-  font-weight: 560;
+  font-size: var(--text-sm);
+  font-weight: 500;
   white-space: nowrap;
   cursor: pointer;
-  transition: color var(--motion-micro) ease;
+  transition: color var(--dur-micro) ease;
 }
 
 .sliding-tabs-label {
@@ -75,8 +71,8 @@
   border-radius: 999px;
   background: var(--accent-soft);
   color: var(--accent);
-  font-size: 11.5px;
-  font-weight: 650;
+  font-size: var(--text-xs);
+  font-weight: 600;
   font-variant-numeric: tabular-nums;
 }
 .login-page-card {
@@ -89,8 +85,8 @@
   box-shadow: var(--shadow-card);
 }
 .login-page-title {
-  font-size: 24px;
-  font-weight: 700;
+  font-size: var(--text-xl);
+  font-weight: 600;
   letter-spacing: -0.025em;
   margin-bottom: 14px;
 }
@@ -122,20 +118,22 @@
   color: inherit;
   border-radius: 8px;
 }
-.agenda-unified-main-btn:hover .agenda-card-title {
-  color: var(--accent);
+@media (hover: hover) {
+  .agenda-unified-main-btn:hover .agenda-card-title {
+    color: var(--accent);
+  }
 }
 .agenda-card-title {
-  font-size: 17px;
-  font-weight: 620;
-  transition: color var(--fast);
+  font-size: var(--text-md);
+  font-weight: 600;
+  transition: color var(--dur-micro) var(--ease-out);
 }
 .status-pill-select {
-  min-height: 36px;
+  min-height: var(--hit-min);
   padding: 5px 10px;
   border-radius: 8px;
-  font-size: 13px;
-  font-weight: 560;
+  font-size: var(--text-sm);
+  font-weight: 500;
   gap: 8px;
 }
 .status-pill-select--success {
@@ -158,9 +156,10 @@
   color: var(--info-text);
   border-color: rgb(59 74 90 / 0.22);
 }
-
-.sliding-tabs > button:hover {
-  color: var(--text);
+@media (hover: hover) {
+  .sliding-tabs > button:hover {
+    color: var(--text);
+  }
 }
 
 .sliding-tabs > button[aria-pressed='true'] {
@@ -172,15 +171,15 @@
 ::view-transition-new(root),
 ::view-transition-old(orka-drawer),
 ::view-transition-new(orka-drawer) {
-  animation-duration: var(--motion-view);
+  animation-duration: var(--dur-sheet);
   animation-timing-function: var(--ease-spring);
 }
 
 .month-card {
   transition:
-    background-color var(--motion-micro) ease,
-    border-color var(--motion-micro) ease,
-    transform var(--motion-micro) var(--ease-spring);
+    background-color var(--dur-micro) ease,
+    border-color var(--dur-micro) ease,
+    transform var(--dur-micro) var(--ease-spring);
 }
 
 .month-card:active {
@@ -197,7 +196,7 @@
 }
 
 .morph-collapse[data-open='true'] .morph-collapse-inner {
-  animation: morph-reveal var(--motion-morph) var(--ease-spring);
+  animation: morph-reveal var(--dur-sheet) var(--ease-spring);
   will-change: transform, opacity, clip-path;
 }
 
@@ -221,10 +220,10 @@
 /* Hook 4: Tombol 1-klik morph & Toast */
 .button {
   transition:
-    background-color var(--motion-micro) ease,
-    border-color var(--motion-micro) ease,
-    color var(--motion-micro) ease,
-    transform var(--motion-micro) var(--ease-spring);
+    background-color var(--dur-micro) ease,
+    border-color var(--dur-micro) ease,
+    color var(--dur-micro) ease,
+    transform var(--dur-micro) var(--ease-spring);
 }
 
 .button:active:not(:disabled) {
@@ -258,10 +257,10 @@
   border: 1px solid var(--border);
   background: var(--surface);
   color: var(--text);
-  font-size: var(--font-small);
+  font-size: var(--text-sm);
   font-weight: 500;
   box-shadow: 0 8px 24px rgb(16 24 40 / 0.12);
-  animation: toast-in var(--motion-micro) var(--ease-spring);
+  animation: toast-in var(--dur-micro) var(--ease-spring);
 }
 
 .toast-item--success {
@@ -287,8 +286,8 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  min-width: 32px;
-  min-height: 32px;
+  min-width: var(--hit-min);
+  min-height: var(--hit-min);
   border: 0;
   border-radius: 6px;
   background: transparent;
@@ -308,54 +307,12 @@
 }
 
 /* Hook 5: Inline status pill morph */
-.status-select-inline {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  min-height: 44px;
-  padding: 6px 12px;
-  border-radius: 999px;
-  border: 1px solid var(--control-border);
-  background: var(--surface);
-  color: var(--text);
-  font-size: var(--font-small);
-  font-weight: 600;
-  cursor: pointer;
-  transition:
-    background-color var(--motion-micro) ease-out,
-    color var(--motion-micro) ease-out,
-    border-color var(--motion-micro) ease-out;
-}
-
-.status-select-inline[data-tone='info'] {
-  background: var(--info-bg);
-  color: var(--info-text);
-  border-color: var(--accent-border);
-}
-
-.status-select-inline[data-tone='warning'] {
-  background: var(--warning-bg);
-  color: var(--warning-text);
-  border-color: var(--warning-text);
-}
-
-.status-select-inline[data-tone='success'] {
-  background: var(--success-bg);
-  color: var(--success-text);
-  border-color: var(--success-text);
-}
-
-.status-select-inline[data-tone='danger'] {
-  background: var(--danger-bg);
-  color: var(--danger-text);
-  border-color: var(--danger-text);
-}
 
 /* Hook 6: Modal, drawer & dropdown spring-like entrance + backdrop blur */
 .dialog::backdrop {
   background: rgb(16 24 40 / 0.28);
   backdrop-filter: blur(6px);
-  animation: backdrop-in 240ms var(--ease-out);
+  animation: backdrop-in var(--dur-sheet) var(--ease-out);
 }
 
 .dialog--drawer {
@@ -367,11 +324,11 @@
   border: 1px solid var(--hairline);
   box-shadow: var(--shadow-sheet);
   view-transition-name: orka-drawer;
-  animation: drawer-in 260ms var(--ease-sheet);
+  animation: drawer-in var(--dur-sheet) var(--ease-sheet);
 }
 
 .dialog--drawer.is-closing {
-  animation: drawer-out 180ms ease forwards;
+  animation: drawer-out var(--dur-base) ease forwards;
 }
 
 @keyframes backdrop-in {
@@ -409,10 +366,11 @@
   .dialog--drawer {
     margin: auto 0 0;
     width: 100vw;
+    max-width: 100vw;
     height: auto;
     max-height: 92dvh;
     border-radius: 20px 20px 0 0;
-    animation: sheet-up 300ms var(--ease-sheet);
+    animation: sheet-up var(--dur-sheet) var(--ease-sheet);
   }
   @keyframes sheet-up {
     from {
@@ -451,7 +409,7 @@
   box-shadow: 0 10px 28px rgb(16 24 40 / 0.14);
   display: grid;
   gap: 2px;
-  animation: popover-in var(--motion-micro) var(--ease-spring);
+  animation: popover-in var(--dur-micro) var(--ease-spring);
 }
 
 @keyframes popover-in {
@@ -476,24 +434,32 @@
   border-radius: 7px;
   background: transparent;
   color: var(--text);
-  font-size: var(--font-small);
+  font-size: var(--text-sm);
   font-weight: 500;
   text-align: left;
   cursor: pointer;
 }
-
-.overflow-menu-item:hover,
 .overflow-menu-item:focus-visible {
   background: var(--subtle);
+}
+
+@media (hover: hover) {
+  .overflow-menu-item:hover {
+    background: var(--subtle);
+  }
 }
 
 .overflow-menu-item--danger {
   color: var(--danger-text);
 }
-
-.overflow-menu-item--danger:hover,
 .overflow-menu-item--danger:focus-visible {
   background: var(--danger-bg);
+}
+
+@media (hover: hover) {
+  .overflow-menu-item--danger:hover {
+    background: var(--danger-bg);
+  }
 }
 
 /* Urgent strip Perlu dicek & Unified Agenda cards */
@@ -519,8 +485,8 @@
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  font-size: 18px;
-  font-weight: 650;
+  font-size: var(--text-lg);
+  font-weight: 600;
 }
 
 .urgent-strip-list {
@@ -547,11 +513,11 @@
 }
 
 .urgent-row-info strong {
-  font-size: var(--font-body);
+  font-size: var(--text-md);
 }
 
 .urgent-row-info span {
-  font-size: var(--font-small);
+  font-size: var(--text-sm);
   color: var(--muted);
 }
 
@@ -592,7 +558,7 @@
   flex-wrap: wrap;
   align-items: center;
   gap: 8px;
-  font-size: var(--font-small);
+  font-size: var(--text-sm);
   color: var(--muted);
 }
 
@@ -625,7 +591,7 @@
   gap: 10px;
   padding: 12px 14px;
   border-radius: 10px;
-  font-size: var(--font-small);
+  font-size: var(--text-sm);
   border: 1px solid var(--border);
   background: var(--subtle);
   color: var(--text);
@@ -676,7 +642,7 @@
   padding: 40px 24px;
   text-align: center;
   color: var(--muted);
-  font-size: var(--font-body);
+  font-size: var(--text-md);
 }
 
 .session-action-row {
@@ -698,7 +664,7 @@
 }
 
 .session-index {
-  font-size: 13px;
+  font-size: var(--text-sm);
   font-weight: 600;
   color: var(--muted);
   font-variant-numeric: tabular-nums;
@@ -722,10 +688,6 @@
   .sliding-tabs > button {
     padding: 8px 10px;
   }
-  .dialog--drawer {
-    width: 100vw;
-    border-radius: 0;
-  }
   .agenda-unified-list {
     padding: 0 16px 16px;
   }
@@ -744,7 +706,7 @@
   .sliding-tabs > button {
     padding: 6px 8px;
     gap: 4px;
-    font-size: 13px;
+    font-size: var(--text-sm);
   }
   .sliding-tabs > button .icon {
     width: 14px;
@@ -752,25 +714,165 @@
   }
 }
 
-@media (prefers-reduced-motion: reduce) {
-  ::view-transition-old(root),
-  ::view-transition-new(root),
-  ::view-transition-old(orka-drawer),
-  ::view-transition-new(orka-drawer),
-  .sliding-tabs-indicator,
-  .morph-collapse,
-  .morph-collapse-inner,
-  .month-card,
-  .button,
-  .status-select-inline,
-  .dialog--drawer,
-  .toast-item,
-  .overflow-menu-popover {
-    animation-duration: 0.01ms !important;
-    transition-duration: 0.01ms !important;
-  }
-  .month-card:active,
-  .button:active:not(:disabled) {
-    transform: none;
-  }
+.urgent-strip-hint {
+  color: var(--muted);
+  font-size: var(--text-sm);
+}
+
+.batch-confirm-list {
+  display: grid;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.batch-confirm-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 12px 14px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+}
+
+.batch-confirm-row > div {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+
+.batch-confirm-row span {
+  color: var(--muted);
+  font-size: var(--text-sm);
+  font-variant-numeric: tabular-nums;
+}
+
+.batch-confirm-result {
+  font-weight: 600;
+  color: var(--success-text);
+}
+
+.batch-confirm-row .batch-confirm-result--fail {
+  color: var(--danger-text);
+}
+
+.batch-confirm-note {
+  margin-top: 14px;
+  color: var(--muted);
+  font-size: var(--text-sm);
+}
+
+.batch-confirm-live {
+  min-height: 1.4em;
+  margin-top: 8px;
+  font-weight: 600;
+}
+
+.dispute-compare {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 12px;
+}
+
+.dispute-report {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 14px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+}
+
+.dispute-report > span {
+  display: grid;
+  gap: 4px;
+}
+
+.dispute-report > span > span {
+  color: var(--muted);
+  font-size: var(--text-sm);
+}
+
+.option-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.option-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: var(--hit-min, 44px);
+  padding: 0 14px;
+  color: var(--text);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  font-size: var(--text-sm);
+}
+
+.option-chip[aria-pressed='true'] {
+  background: var(--accent-soft);
+  border-color: var(--accent-border);
+}
+
+.option-chip:disabled {
+  color: var(--muted);
+  cursor: not-allowed;
+}
+
+.session-fields,
+.session-room {
+  display: grid;
+  gap: 12px;
+}
+
+.inline-conflict-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.time-summary {
+  font-variant-numeric: tabular-nums;
+}
+
+.change-summary ul {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.change-summary li {
+  display: grid;
+  gap: 2px;
+  padding: 10px 12px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+}
+
+.change-summary li span,
+.executed-action .field-help {
+  color: var(--muted);
+  font-size: var(--text-sm);
+}
+
+.executed-action {
+  display: grid;
+  gap: 4px;
+}
+
+.footer-note {
+  margin-right: auto;
+  font-weight: 600;
 }

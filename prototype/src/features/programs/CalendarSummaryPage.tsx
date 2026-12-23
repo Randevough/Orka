@@ -1,3 +1,4 @@
+import { appAcademicMonthIndex } from '../../lib/clock'
 import { useState } from 'react'
 import { useNavigate } from 'react-router'
 import { motion } from 'motion/react'
@@ -28,8 +29,7 @@ const scenarioOptions = [
   { value: 'error', label: 'Gagal memuat' },
 ]
 
-// Desember 2026 = index 3 dalam tahun akademik Sep 2026–Agu 2027
-const CURRENT_MONTH_INDEX = 3
+const CURRENT_MONTH_INDEX = appAcademicMonthIndex()
 
 type Scenario = 'normal' | 'empty' | 'loading' | 'error'
 
@@ -55,7 +55,7 @@ const cardVariants = {
 }
 
 function formatEventCue(event: EventPreview): string {
-  if (event.tentative) return 'Tentatif'
+  if (event.tentative) return 'Perkiraan'
   const datePart = event.when.split('·')[0]?.trim()
   return datePart ? datePart.replace(/\s+\d{2}\.\d{2}.*$/, '') : event.when
 }
@@ -65,14 +65,12 @@ function MonthCard({
   isCurrent,
   onOpen,
   orgIds,
-  fallback,
   working,
 }: {
   month: MonthPreview
   isCurrent: boolean
   onOpen: () => void
   orgIds: OrgId[]
-  fallback: boolean
   working: number
 }) {
   const isEmpty = month.count === 0 && working === 0
@@ -128,7 +126,7 @@ function MonthCard({
             {working} pengerjaan
             {month.tentative > 0 ? `, ${month.tentative} tentatif` : ''}
           </span>
-          {orgIds.length > 0 && <OrgStack ids={orgIds} fallback={fallback} />}
+          {orgIds.length > 0 && <OrgStack ids={orgIds} />}
         </span>
       )}
     </motion.button>
@@ -137,7 +135,7 @@ function MonthCard({
 
 export default function CalendarSummaryPage() {
   const navigate = useNavigate()
-  const { period, fallbackLogos, setFallbackLogos } = useAccess()
+  const { period } = useAccess()
   const { filter, setLastMonthIndex, devMode } = useProgramsOutlet()
   const [scenario, setScenario] = useState<Scenario>('normal')
   const [drawerProgram, setDrawerProgram] = useState<ProgramDetail | null>(null)
@@ -255,7 +253,6 @@ export default function CalendarSummaryPage() {
                     isCurrent={!archive && index === CURRENT_MONTH_INDEX}
                     working={summaryItem.work}
                     orgIds={cardOrgs}
-                    fallback={fallbackLogos}
                     onOpen={() => openMonth(index)}
                   />
                 )
@@ -295,14 +292,6 @@ export default function CalendarSummaryPage() {
                 Buka drawer proker
               </Button>
             </div>
-            <label className="choice">
-              <input
-                type="checkbox"
-                checked={fallbackLogos}
-                onChange={(e) => setFallbackLogos(e.target.checked)}
-              />
-              Uji fallback inisial logo ormawa
-            </label>
           </div>
         </details>
       )}

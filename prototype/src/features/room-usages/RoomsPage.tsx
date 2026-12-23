@@ -1,31 +1,48 @@
 import { useState } from 'react'
-import { useNavigate } from 'react-router'
+import { useSearchParams } from 'react-router'
 import { Badge, Button, Icon } from '../../components/ui'
 import { Select } from '../../components/Select'
 import type { SelectOption } from '../../components/Select'
 import { OrgLogo } from '../../components/Organizations'
 import { organizations } from '../../components/organizations-data'
 import { roomStatus } from '../../fixtures'
-import { roomNames, roomViews, usageExamples } from '../../room-fixtures'
+import { ROOM_IDS, ROOMS, roomNames } from '../../room-catalog'
+import type { RoomId } from '../../room-catalog'
+import { closuresInWeek, usagesForWeek } from '../../lib/schedule-source'
+import { ShareMenu } from '../../components/ShareMenu'
+import { pickParam, withParams } from '../../lib/url-state.ts'
 import type { RoomUsage } from '../../room-fixtures'
 import { archiveRoomUsages } from '../../archive-fixtures'
-import { UsageDetail } from '../Rooms'
+import { addDays, appToday, formatDateRange, formatWeekLabel, weekStartOf } from '../../lib/clock'
+import { UsageDetail } from './UsageDetail'
 import { useAccess } from '../../app/access-context'
 import { UnifiedScheduleModal } from './UnifiedScheduleModal'
+import { FinderDialog } from './FinderDialog'
+import { AvailabilityBoard } from './RoomBoard'
 
 const periodOptions: SelectOption[] = [
   { value: '2026/2027', label: '2026 / 2027', description: 'Periode aktif' },
   { value: '2025/2026', label: '2025 / 2026', description: 'Arsip (hanya baca)' },
 ]
 
-const weekOptions: SelectOption[] = [
-  { value: 'week1', label: '16–22 Nov 2026', description: 'Minggu ini' },
-  { value: 'week2', label: '23–29 Nov 2026' },
+const thisWeekStart = weekStartOf(appToday())
+const weekOptions: (SelectOption & { param: string })[] = [
+  {
+    value: thisWeekStart,
+    param: thisWeekStart,
+    label: formatWeekLabel(thisWeekStart),
+    description: 'Minggu ini',
+  },
+  {
+    value: addDays(thisWeekStart, 7),
+    param: addDays(thisWeekStart, 7),
+    label: formatWeekLabel(addDays(thisWeekStart, 7)),
+  },
 ]
 
 const orgOptions: SelectOption[] = [
   { value: 'all', label: 'Semua ormawa', icon: <Icon name="filter" /> },
-  { value: 'hima', label: 'Hima A Contoh', icon: <OrgLogo id="hima" /> },
+  { value: 'hima', label: 'Hima A', icon: <OrgLogo id="hima" /> },
 ]
 
 function groupByDay(list: RoomUsage[]): { day: string; usages: RoomUsage[] }[] {
@@ -40,40 +57,76 @@ function groupByDay(list: RoomUsage[]): { day: string; usages: RoomUsage[] }[] {
 }
 
 export default function RoomsPage() {
-  const navigate = useNavigate()
   const { account, period, setPeriod } = useAccess()
-  const [week, setWeek] = useState('week1')
-  const [room, setRoom] = useState('all')
-  const [org, setOrg] = useState('all')
+  const [searchParams, setSearchParams] = useSearchParams()
+  // Minggu, ruangan, dan ormawa hidup di URL; nilai tak dikenal kembali ke bawaan.
+  const week = pickParam(
+    searchParams.get('minggu'),
+    weekOptions.map((opt) => opt.param),
+    weekOptions[0].param,
+  )
+  const room = pickParam(searchParams.get('ruangan'), ['all', ...ROOM_IDS] as const, 'all')
+  const org = pickParam(searchParams.get('ormawa'), ['all', 'hima'] as const, 'all')
+  const today = appToday()
+  const weekDays = Array.from({ length: 7 }, (_, i) => addDays(week, i)).filter((d) => d >= today)
+  const defaultDay = weekDays.includes(today) ? today : (weekDays[0] ?? week)
+  const day = pickParam(searchParams.get('hari'), weekDays, defaultDay)
+  const updateParams = (updates: Record<string, string | null>) =>
+    setSearchParams(
+      withParams(searchParams, updates, {
+        minggu: weekOptions[0].param,
+        ruangan: 'all',
+        ormawa: 'all',
+        hari: defaultDay,
+      }),
+      { replace: true },
+    )
+  const setWeek = (value: string) => updateParams({ minggu: value, hari: null })
+  const setDay = (value: string) => updateParams({ hari: value })
+  const setRoom = (value: string) => updateParams({ ruangan: value })
+  const setOrg = (value: string) => updateParams({ ormawa: value })
+  const [prefill, setPrefill] = useState<{
+    room: RoomId
+    date: string
+    start: string
+    end: string
+  } | null>(null)
   const [detail, setDetail] = useState<RoomUsage | null>(null)
   const [addOpen, setAddOpen] = useState(false)
+  const [finderOpen, setFinderOpen] = useState(false)
 
   const isArchive = period === '2025/2026'
-  const signedIn = account !== 'public'
+  const signedIn = account === 'active'
+  const selectedWeekStart = week
   const weekIndex = Math.max(
     0,
     weekOptions.findIndex((opt) => opt.value === week),
   )
 
+  const weekClosures = isArchive ? [] : closuresInWeek(selectedWeekStart, room)
   const roomOptions: SelectOption[] = [
     { value: 'all', label: 'Semua ruangan' },
-    {
-      value: 'aula',
-      label: roomNames.aula,
-      statusBadge: !isArchive && week === 'week1' ? 'Ditutup 20–22 Nov' : undefined,
-    },
-    { value: 'rapat', label: roomNames.rapat },
+    ...ROOMS.map((item) => {
+      const closure = isArchive ? undefined : closuresInWeek(selectedWeekStart, item.id)[0]
+      return {
+        value: item.id,
+        label: item.name,
+        description: `${item.type} · ${item.capacity} orang`,
+        statusBadge: closure
+          ? `Ditutup ${formatDateRange(closure.startDate, closure.endDate)}`
+          : undefined,
+      }
+    }),
   ]
 
   const items: RoomUsage[] = isArchive
     ? archiveRoomUsages.filter(
         (u) => (room === 'all' || u.room === room) && (org === 'all' || u.org === org),
       )
-    : (roomViews[`${week}:${room}:${org}`] ?? []).map((index) => usageExamples[index])
+    : usagesForWeek(selectedWeekStart, room, org)
 
   const grouped = groupByDay(items)
   const hasFilter = room !== 'all' || org !== 'all'
-  const showClosureBanner = !isArchive && (room === 'all' || room === 'aula') && week === 'week1'
 
   return (
     <div className="rooms-workspace">
@@ -94,14 +147,17 @@ export default function RoomsPage() {
             {isArchive && <Badge>Arsip (hanya baca)</Badge>}
           </div>
           <div className="manage-header-actions">
+            {!isArchive && (
+              <Button variant="secondary" onClick={() => setFinderOpen(true)}>
+                <Icon name="filter" />
+                Cari ruangan kosong
+              </Button>
+            )}
+            <ShareMenu summary={`Pemakaian ruangan ${formatWeekLabel(selectedWeekStart)}`} />
             {signedIn && !isArchive ? (
               <Button variant="primary" onClick={() => setAddOpen(true)}>
                 <Icon name="plus" />
                 Catat pemakaian ruangan
-              </Button>
-            ) : !signedIn ? (
-              <Button variant="secondary" onClick={() => navigate('/masuk')}>
-                Masuk sebagai PIC
               </Button>
             ) : null}
           </div>
@@ -143,11 +199,11 @@ export default function RoomsPage() {
                     <Icon name="arrow" />
                   </button>
                 </div>
-                {week !== 'week1' && (
+                {week !== weekOptions[0].value && (
                   <Button
                     variant="ghost"
                     className="week-jump-btn"
-                    onClick={() => setWeek('week1')}
+                    onClick={() => setWeek(weekOptions[0].value)}
                   >
                     Minggu ini
                   </Button>
@@ -183,8 +239,7 @@ export default function RoomsPage() {
                 variant="ghost"
                 className="reset-filter"
                 onClick={() => {
-                  setRoom('all')
-                  setOrg('all')
+                  updateParams({ ruangan: null, ormawa: null })
                 }}
               >
                 Reset
@@ -195,14 +250,37 @@ export default function RoomsPage() {
       </header>
 
       <section className="rooms-canvas" aria-label="Agenda pemakaian ruangan">
-        {showClosureBanner && (
-          <div className="rooms-closure-banner" role="status">
+        {weekClosures.map((closure) => (
+          <div
+            className="rooms-closure-banner"
+            role="status"
+            key={`${closure.room}-${closure.startDate}`}
+          >
             <Icon name="warning" />
             <p>
-              <strong>Aula Contoh ditutup 20–22 November 2026.</strong> Dicatat BEM berdasarkan
-              informasi perawatan kampus; pengajuan baru pada rentang ini diblokir.
+              <strong>
+                {roomNames[closure.room]} ditutup{' '}
+                {formatDateRange(closure.startDate, closure.endDate)} 2026.
+              </strong>{' '}
+              {closure.reason}. Dicatat Admin utama; pengajuan baru pada rentang ini diblokir.
             </p>
           </div>
+        ))}
+
+        {!isArchive && (
+          <AvailabilityBoard
+            weekStart={selectedWeekStart}
+            room={room}
+            account={account}
+            day={day}
+            onSelectDay={setDay}
+            onNextWeek={() =>
+              setWeek(weekOptions[Math.min(weekIndex + 1, weekOptions.length - 1)].value)
+            }
+            hasNextWeek={weekIndex < weekOptions.length - 1}
+            onPick={setPrefill}
+            onOpenUsage={setDetail}
+          />
         )}
 
         <div className="rooms-canvas-header">
@@ -270,6 +348,25 @@ export default function RoomsPage() {
       {detail && <UsageDetail usage={detail} archive={isArchive} onClose={() => setDetail(null)} />}
 
       {addOpen && <UnifiedScheduleModal initialMode="room" onClose={() => setAddOpen(false)} />}
+
+      {finderOpen && (
+        <FinderDialog
+          initial={{ date: appToday(), start: '13:00', end: '15:00' }}
+          onClose={() => setFinderOpen(false)}
+          onPick={(pick) => {
+            setFinderOpen(false)
+            setPrefill(pick)
+          }}
+        />
+      )}
+
+      {prefill && (
+        <UnifiedScheduleModal
+          initialMode="room"
+          prefill={prefill}
+          onClose={() => setPrefill(null)}
+        />
+      )}
     </div>
   )
 }

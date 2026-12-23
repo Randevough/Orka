@@ -1,11 +1,12 @@
 import type { OrgId } from './components/organizations-data'
 import type { RoomUsage } from './room-fixtures'
 import { usageExamples } from './room-fixtures.ts'
+import { ROOMS } from './room-catalog.ts'
+import type { RoomId } from './room-catalog.ts'
 
 export type PlatformOrg = {
   id: OrgId
   name: string
-  email: string
   status: 'pending' | 'active' | 'revoked'
   updated: string
   consent: boolean
@@ -13,42 +14,37 @@ export type PlatformOrg = {
 export const platformOrganizations: PlatformOrg[] = [
   {
     id: 'himab',
-    name: 'Hima B Contoh',
-    email: 'hima-b@akun.invalid',
+    name: 'Hima B',
     status: 'pending',
-    updated: '19 November 2026 · 09.00',
+    updated: '17 Desember 2026 · 09.00',
     consent: false,
   },
   {
     id: 'art',
-    name: 'UKM Seni Contoh',
-    email: 'seni@akun.invalid',
+    name: 'UKM Seni',
     status: 'pending',
-    updated: '18 November 2026 · 15.30',
+    updated: '16 Desember 2026 · 15.30',
     consent: false,
   },
   {
     id: 'hima',
-    name: 'Hima A Contoh',
-    email: 'hima-a@akun.invalid',
+    name: 'Hima A',
     status: 'active',
-    updated: '15 November 2026 · 10.00',
+    updated: '13 Desember 2026 · 10.00',
     consent: true,
   },
   {
     id: 'bem',
-    name: 'BEM Contoh',
-    email: 'bem@akun.invalid',
+    name: 'BEM',
     status: 'active',
-    updated: '12 November 2026 · 09.00',
+    updated: '10 Desember 2026 · 09.00',
     consent: true,
   },
   {
     id: 'sport',
-    name: 'UKM Olahraga Contoh',
-    email: 'olahraga@akun.invalid',
+    name: 'UKM Olahraga',
     status: 'revoked',
-    updated: '17 November 2026 · 11.00',
+    updated: '15 Desember 2026 · 11.00',
     consent: false,
   },
 ]
@@ -71,17 +67,18 @@ export type PlatformRoom = {
   active: boolean
   closure?: string
 }
-export const platformRooms: PlatformRoom[] = [
-  {
-    id: 'aula',
-    name: 'Aula Contoh',
-    location: 'Gedung utama contoh',
-    active: true,
-    closure: '20–22 November 2026 · perawatan',
-  },
-  { id: 'rapat', name: 'Ruang Rapat Contoh', location: 'Gedung organisasi contoh', active: true },
-  { id: 'studio', name: 'Studio Contoh', location: 'Gedung kegiatan contoh', active: false },
-]
+const platformClosures: Partial<Record<RoomId, string>> = {
+  aula: '18–20 Desember 2026 · perawatan',
+  'lab-komputer': '21–22 Desember 2026 · pembaruan perangkat',
+  'studio-musik': '23 Desember 2026 · perbaikan peredam suara',
+}
+export const platformRooms: PlatformRoom[] = ROOMS.map((room) => ({
+  id: room.id,
+  name: room.name,
+  location: room.location,
+  active: true,
+  closure: platformClosures[room.id],
+}))
 export type PlatformPeriod = {
   id: string
   name: string
@@ -101,52 +98,52 @@ export const disputeUsages: RoomUsage[] = [
     title: 'Koordinasi forum bersama',
     room: 'rapat',
     org: 'bem',
-    day: 'Rabu, 18 November',
-    date: '18 November 2026',
+    day: 'Rabu, 16 Desember',
+    date: '16 Desember 2026',
     time: '13.00–15.00',
     status: 'approved',
-    updated: '16 November 2026 · 08.30',
+    updated: '14 Desember 2026 · 08.30',
   },
 ]
 export const archivedPrograms = [
-  { name: 'Forum awal kepengurusan', owner: 'BEM Contoh', when: '12 Oktober 2025 · 09.00–12.00' },
+  { name: 'Forum awal kepengurusan', owner: 'BEM', when: '12 Oktober 2025 · 09.00–12.00' },
   {
     name: 'Kelas berbagi mahasiswa',
-    owner: 'Hima A Contoh',
+    owner: 'Hima A',
     when: '14 Februari 2026 · 13.00–16.00',
   },
 ]
 export const archivedUsages = [
   {
-    name: 'Aula Contoh · Forum awal kepengurusan',
-    owner: 'BEM Contoh',
+    name: 'Aula · Forum awal kepengurusan',
+    owner: 'BEM',
     when: '12 Oktober 2025 · 08.00–13.00',
-    status: 'Disetujui · laporan PIC pada periode tersebut',
+    status: 'Disetujui · laporan pengurus pada periode tersebut',
   },
 ]
 export const platformHistory = [
   {
-    date: '19 November 2026 · 14.00',
-    actor: 'Akun pengelola BEM Contoh',
+    date: '17 Desember 2026 · 14.00',
+    actor: 'Admin utama',
     title: 'Informasi penutupan aula dicatat',
     detail:
-      'Dua pemakaian pada 20–22 November perlu ditindaklanjuti PIC. Status izin tidak otomatis diubah.',
+      'Dua pemakaian pada 18–20 Desember perlu ditindaklanjuti pengurus. Status izin tidak otomatis diubah.',
   },
   {
-    date: '19 November 2026 · 09.00',
-    actor: 'Akun resmi Hima B Contoh',
+    date: '17 Desember 2026 · 09.00',
+    actor: 'Akun resmi Hima B',
     title: 'Akun resmi menunggu verifikasi',
     detail: 'Belum memperoleh hak pengelolaan ormawa.',
   },
   {
-    date: '17 November 2026 · 11.00',
-    actor: 'Akun pengelola BEM Contoh',
+    date: '15 Desember 2026 · 11.00',
+    actor: 'Admin utama',
     title: 'Akses akun ormawa dicabut',
-    detail: 'Catatan UKM Olahraga Contoh tetap dipertahankan.',
+    detail: 'Catatan UKM Olahraga tetap dipertahankan.',
   },
   {
-    date: '16 November 2026 · 09.30',
-    actor: 'Akun resmi Hima A Contoh',
+    date: '14 Desember 2026 · 09.30',
+    actor: 'Akun resmi Hima A',
     title: 'Laporan izin bertentangan diterima',
     detail: 'Status sebelumnya dipertahankan sambil menunggu klarifikasi kampus.',
   },
