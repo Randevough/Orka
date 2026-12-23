@@ -20,6 +20,9 @@ npm run dev
 
 Buka alamat lokal yang dicetak Vite. Preview hanya di-bind ke `127.0.0.1`. Tidak ada deployment atau akun layanan yang diperlukan.
 
+Konfigurasi Cloudflare Pages dan checklist sebelum publikasi ada di
+[`DEPLOYMENT.md`](../DEPLOYMENT.md).
+
 ```powershell
 npm run check
 npm run build

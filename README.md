@@ -29,6 +29,7 @@ Memberi manusia dan AI agent acuan yang sama untuk membangun kalender proker dan
 17. [TIMELINE_UI_REVIEW.md](TIMELINE_UI_REVIEW.md): hasil implementasi UI statis D-50, cara mencoba alur PIC/BEM, bukti, dan batas pemeriksaan.
 18. [PALETTE_REVIEW.md](PALETTE_REVIEW.md): riwayat penerapan ultramarine + ink blue D-54, kontras, dan bukti visual sebelum revisi D-55.
 19. [UI_READABILITY_REVIEW.md](UI_READABILITY_REVIEW.md): palet aktif D-55 ultramarine + paper, pembesaran teks, dropdown solid dan kalibrasi status. Catatan D-54 sebelumnya menjadi riwayat.
+20. [DEPLOYMENT.md](DEPLOYMENT.md): konfigurasi Cloudflare Pages dan gerbang publikasi.
 
 ## Cara membaca status keputusan
 
